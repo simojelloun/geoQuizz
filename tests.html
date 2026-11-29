@@ -99,7 +99,7 @@ group("Album de cartes",()=>{
  check("Toutes les cartes de monuments ont une photo",run("cPool().every(x=>!!x.img)"),true);
  check("Un nouvel album démarre vide, sans packs",run("(()=>{const c=cdOf({});return[c.m===CMK(),Object.keys(c.c).length,c.pk]})()"),[true,0,[0,0,0,0]]);
  check("Un album d'un mois passé est remis à zéro",run("cdOf({cd:{v:2,m:'2020-01',c:{m0:3},pk:[2,0,0,0]}}).pk"),[0,0,0,0]);
- check("Un pack bronze donne 3 cartes, argent 4, or 5, diamant 3",run("CDN"),[3,4,5,3]);
+ check("Un pack bronze donne 2 cartes, argent 3, or 4, diamant 2",run("CDN"),[2,3,4,2]);
  check("Un doublon donne 10 points par étoile",run("(()=>{const cd=cdOf({}),x=albumOf(cd.m)[0].cards[0];cd.c[x.c.id]=1;Math.random=()=>0;const o=cdDraw(cd,0);return o.filter(r=>r.dup).length?cd.p===o.filter(r=>r.dup).reduce((a,r)=>a+r.x.st*10,0):true})()"),true);
  check("Le pack diamant ne donne que des cartes manquantes",run("(()=>{const cd=cdOf({});const all=albumOf(cd.m).flatMap(s=>s.cards);all.slice(0,70).forEach(x=>cd.c[x.c.id]=1);const o=cdDraw(cd,3);return o.every(r=>!r.dup)})()"),true);
  check("Échanges de doublons : 200, 500, 700 points",run("CTR.map(t=>t[0])"),[200,500,700]);
@@ -113,21 +113,22 @@ group("Packs gagnés en jouant",()=>{
  check("3e jour de série : pack argent",run(`(()=>{const nd={sn:3,ms:{p:[]}};return cdStep({},nd,${job})})()`),[1]);
  check("7e jour de série : pack or",run(`(()=>{const nd={sn:7,ms:{p:[]}};return cdStep({},nd,${job})})()`),[2]);
  check("Pas de 2e pack « jour » dans la même journée",run(`(()=>{const nd={sn:1,ms:{p:[]}};cdStep({},nd,${job});const nd2={sn:1,ms:{p:[]}};return cdStep({cd:nd.cd},nd2,${job})})()`),[]);
- check("5e partie de la journée : 1 pack bronze en plus",run(`(()=>{let d={};let got=[];for(let i=0;i<5;i++){const nd={sn:1,ms:{p:[]}};got=cdStep(d,nd,${job});d={cd:nd.cd}}return got})()`),[0]);
+ check("10e partie de la journée : 1 pack bronze en plus",run(`(()=>{let d={};let got=[];for(let i=0;i<10;i++){const nd={sn:1,ms:{p:[]}};got=cdStep(d,nd,${job});d={cd:nd.cd}}return got})()`),[0]);
 });
 
 /* ---------- Tour du monde ---------- */
 group("Tour du monde",()=>{
- check("40 étapes",run("TOUR.length"),40);
+ check("60 étapes",run("TOUR.length"),60);
+ check("Les 5 premiers stages ne changent pas (40 pays), 2 nouveaux stages de 10 pays",run("[TOUR[39],TRCH.length,TRCH[5][1],TRCH[6][2],TOUR.filter(c=>PPI[c]).length]"),["IS",7,40,60,56]);
  check("Le parcours commence au Maroc",run("TOUR[0]"),"MA");
- check("Pas de pays en double",run("new Set(TOUR).size"),40);
+ check("Pas de pays en double",run("new Set(TOUR).size"),60);
  check("Tous les pays du parcours existent dans le jeu",run("TOUR.every(c=>C.some(x=>x.c===c))"),true);
  check("Chaque étape a au moins un monument en photo",run("TOUR.filter(c=>!cPool().some(x=>x.c===c))"),[]);
  check("Parties nécessaires : 3, 7, 11… de plus en plus",run("[1,2,3,5,10].map(trNeed)"),[3,7,11,21,55]);
  check("0 partie : étape 1",run("trAt({p:0})"),1);
  check("3 parties : étape 2",run("[trAt({p:2}),trAt({p:3})]"),[1,2]);
- check("L'étape ne dépasse jamais 40",run("trAt({p:10**6})"),40);
- check("Pack argent toutes les 5 étapes, or à la dernière",run("[trPk(0),trPk(4),trPk(9),trPk(39)]"),[0,1,1,2]);
+ check("L'étape ne dépasse jamais 60",run("trAt({p:10**6})"),60);
+ check("Pack argent toutes les 5 étapes, or à la dernière",run("[trPk(0),trPk(4),trPk(9),trPk(39),trPk(59)]"),[0,1,1,1,2]);
  check("Coordonnées de la carte entre 0 et 100 %",run("TOURD.every(t=>t.x>=0&&t.x<=100&&t.y>=0&&t.y<=100)"),true);
 });
 
@@ -155,13 +156,14 @@ group("Plus ou moins, L'intrus, Roue du jour",()=>{
  check("L'intrus en difficile : 6 choix",run("buildCult('odd',rng(3),LV[3],3).every(x=>x.o.length===6)"),true);
  check("Aucun pays interdit dans ces deux jeux",run("[...buildCult('hl',rng(1),LV[4],4).flatMap(x=>[x.a.c,x.ref.c]),...buildCult('odd',rng(1),LV[4],4).flatMap(x=>x.o.map(o=>o.c))].includes('IL')"),false);
  check("Roue : le tirage reste dans les 8 cases",run("[whPick(0),whPick(.999999),[0,.1,.3,.5,.7,.9].every(r=>whPick(r)>=0&&whPick(r)<WHL.length)]"),[0,7,true]);
- check("Roue : la gemme et le pack or restent rares (7 % au plus)",run("(WHL[3][2]+WHL[7][2])/WHL.reduce((a,x)=>a+x[2],0)<=.07"),true);
+ check("Roue : on peut ne rien gagner (au moins 40 % des tirages)",run("WHL.filter(w=>w[0]==='n').reduce((a,x)=>a+x[2],0)/WHL.reduce((a,x)=>a+x[2],0)>=.4"),true);
+ check("Roue : la gemme et le pack argent restent rares (7 % au plus)",run("(WHL[3][2]+WHL[7][2])/WHL.reduce((a,x)=>a+x[2],0)<=.07"),true);
  check("Roue : un seul tour par jour",run("[whDone({wh:dk()}),whDone({wh:dk(-1)}),whDone({})]"),[true,false,false]);
 });
 group("Pass de saison, gel de série, retour, semaine",()=>{
  const J="{mode:'flag',sk:'flag',score:1000,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:20,stars:3,lv:1,mast:[],miss:[],okc:[]}";
  check("Pass : une partie à 3 étoiles rapporte 25 points",run("applyJob({},"+J+").nd.bp.p"),25);
- check("Pass : 30 paliers de 40 points, plafonné à 30",run("[bpTier({p:39}),bpTier({p:40}),bpTier({p:99999})]"),[0,1,30]);
+ check("Pass : 30 paliers de 60 points, plafonné à 30",run("[bpTier({p:59}),bpTier({p:60}),bpTier({p:99999})]"),[0,1,30]);
  check("Pass : le palier 30 donne 5 gemmes, 5 parties et un pack or",run("bpR(30)"),[5,5,2]);
  check("Pass : pas plus de 8 gemmes sur tout le mois",run("Array.from({length:30},(x,k)=>bpR(k+1)[0]).reduce((a,b)=>a+b,0)<=8"),true);
  check("Pass : un nouveau mois repart de zéro",run("bpOf({bp:{m:'2000-01',p:500,c:9}}).p"),0);
@@ -181,7 +183,7 @@ group("Quêtes et bonus de parties",()=>{
  check("Quête de famille : seule la bonne famille compte",run("(()=>{let i=1;while(qcGoal(i).t!==3)i++;const G=qcGoal(i),inF=SEC[G.s][0],out=SEC[G.s==='d'?'c':'d'][0];const j=m=>({mode:m,sk:m,score:100,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:5,stars:0,lv:1,mast:[],miss:[],okc:[]});return[(applyJob({qc:{i,n:0}},j(inF)).nd.qc||{}).n,(applyJob({qc:{i,n:0}},j(out)).nd.qc||{n:0}).n]})()"),[1,0]);
  check("Les quêtes restent faisables : buts bornés sur 200 quêtes",run("Array.from({length:200},(x,i)=>qcGoal(i)).every(G=>G.g>=1&&(G.t===0?G.g<=5:G.t===1?G.g<=10:G.t===2?G.g<=55:G.g<=2))"),true);
  check("Récompenses des quêtes : 1 gemme toutes les 20 quêtes seulement",run("[Array.from({length:40},(x,i)=>qcR(i)[0]).reduce((a,b)=>a+b,0),qcR(19)]"),[2,[1,0,1]]);
- check("Niveau gagné avec des parties en réserve : 3 parties gardées en cadeau",run("(()=>{const e=n=>({n,d:enDay(tnow()),t:0}),a=applyJob({x:lvlAt(2)-10,en:e(1)},"+J("flag",3,20)+"),b=applyJob({x:lvlAt(2)-10,en:e(0)},"+J("flag",3,20)+");return[a.res.lvUp,a.res.lvG,a.nd.gft,a.nd.bg||0,b.nd.bg,b.nd.gft||0]})()"),[true,3,3,0,3,0]);
+ check("Niveau gagné avec des parties en réserve : 1 partie gardée en cadeau",run("(()=>{const e=n=>({n,d:enDay(tnow()),t:0}),a=applyJob({x:lvlAt(2)-10,en:e(1)},"+J("flag",3,20)+"),b=applyJob({x:lvlAt(2)-10,en:e(0)},"+J("flag",3,20)+");return[a.res.lvUp,a.res.lvG,a.nd.gft,a.nd.bg||0,b.nd.bg,b.nd.gft||0]})()"),[true,1,1,0,1,0]);
  check("Récompense en parties : 5 au plus, en cadeau s'il reste des parties, sinon dans la réserve",run("(()=>{const d=(n,o)=>({en:{n,d:enDay(tnow()),t:0},...o}),r=[];let nd={...d(2)};r.push(bgGive(nd,d(2),9).x,nd.gft);nd={...d(0)};r.push(bgGive(nd,d(0),9).a,nd.bg);nd={...d(3,{gft:18})};const g=bgGive(nd,d(3,{gft:18}),5);r.push(g.x,g.gm,nd.gft);return r})()"),[5,5,5,5,2,1,20]);
  check("Les parties en cadeau ne remplissent la réserve que s'il y a de la place",run("(()=>{const d=n=>({en:{n,d:enDay(tnow()),t:0}});return[gftRoom(d(5)),gftRoom(d(2)),gftRoom({...d(1),bg:2})]})()"),[0,3,2]);
  check("Pas de niveau gagné : pas de bonus",run("applyJob({x:lvlAt(2)+10},"+J("flag",0,1).replace("score:1000","score:1")+").res.lvG"),0);
