@@ -102,7 +102,10 @@ group("Album de cartes",()=>{
  check("Un pack bronze donne 3 cartes, argent 4, or 5, diamant 3",run("CDN"),[3,4,5,3]);
  check("Un doublon donne 10 points par étoile",run("(()=>{const cd=cdOf({}),x=albumOf(cd.m)[0].cards[0];cd.c[x.c.id]=1;Math.random=()=>0;const o=cdDraw(cd,0);return o.filter(r=>r.dup).length?cd.p===o.filter(r=>r.dup).reduce((a,r)=>a+r.x.st*10,0):true})()"),true);
  check("Le pack diamant ne donne que des cartes manquantes",run("(()=>{const cd=cdOf({});const all=albumOf(cd.m).flatMap(s=>s.cards);all.slice(0,70).forEach(x=>cd.c[x.c.id]=1);const o=cdDraw(cd,3);return o.every(r=>!r.dup)})()"),true);
- check("Échanges de doublons : 200, 300, 500 points",run("CTR.map(t=>t[0])"),[200,300,500]);
+ check("Échanges de doublons : 200, 500, 700 points",run("CTR.map(t=>t[0])"),[200,500,700]);
+ check("Packs en gemmes : 3, 6, 12, 25 ; une carte coûte 5 gemmes par étoile",run("[CPG,cdCardG({st:3})]"),[[3,6,12,25],15]);
+ check("Les nouveaux monuments n'entrent dans l'album qu'à partir de décembre 2026",run("[albumOf('2026-11').flatMap(s=>s.cards).filter(x=>x.c.x2).length,albumOf('2026-12').flatMap(s=>s.cards).filter(x=>x.c.x2).length>0,cPool().filter(x=>x.x2).length]"),[0,true,87]);
+ check("Aucun monument en Israël",run("cPool().filter(x=>x.c==='IL').length"),0);
 });
 group("Packs gagnés en jouant",()=>{
  const job="{t:dk(),wk:wkKey(),mode:'flag'}";
