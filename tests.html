@@ -70,11 +70,12 @@ group("Gemmes",()=>{
 
 /* ---------- Parties offertes ---------- */
 group("Réserve de parties offertes",()=>{
- check("10 parties au maximum, +1 toutes les 2 heures",run("[FREE_G,REGEN_H]"),[10,2]);
- check("Réserve vide qui se recharge d'une partie après 2 h",run("(()=>{const t=tnow()-2*36e5-1000;return enOf({en:{n:0,t}}).n})()"),1);
- check("La réserve ne dépasse jamais 10",run("enOf({en:{n:3,t:tnow()-100*36e5}}).n"),10);
- check("Une date dans le futur ne donne pas de parties en plus",run("enOf({en:{n:2,t:tnow()+50*36e5}}).n"),2);
- check("Parties bonus des coffres : comptées à part, 50 au plus",run("[bgOf({bg:5}),bgOf({bg:900}),bgOf({bg:-2}),bgOf({})]"),[5,50,0,0]);
+ check("5 parties offertes par jour",run("FREE_G"),5);
+ check("Nouveau jour : la réserve revient à 5",run("[enOf({en:{n:0,d:enDay(tnow())-1,t:0}}).n,enOf({}).n,enOf({en:{n:2,t:tnow()}}).n]"),[5,5,5]);
+ check("Même jour : la réserve ne se recharge pas",run("enOf({en:{n:2,d:enDay(tnow()),t:tnow()-20*36e5}}).n"),2);
+ check("La réserve ne dépasse jamais 5",run("enOf({en:{n:40,d:enDay(tnow()),t:0}}).n"),5);
+ check("Les parties gagnées remplissent la réserve sans dépasser 5",run("(()=>{const d=x=>({en:{n:x,d:enDay(tnow()),t:0}});return[bgAdd(d(5),3),bgAdd(d(3),3),bgAdd(d(0),3),bgAdd({...d(1),bg:2},9)]})()"),[0,2,3,4]);
+ check("Jamais plus de 5 parties jouables, même avec un gros bonus enregistré",run("(()=>{const m=S.adm;S.adm=false;const r=[freeLeft({bg:900}),freeLeft({en:{n:1,d:enDay(tnow()),t:0},bg:900}),freeLeft({en:{n:0,d:enDay(tnow()),t:0}})];S.adm=m;return r})()"),[5,5,0]);
 });
 
 /* ---------- Ligues ---------- */
@@ -168,6 +169,19 @@ group("Pass de saison, gel de série, retour, semaine",()=>{
  check("Cadeau de retour : après 3 jours d'absence, une seule fois",run("[cbOk({sd:dk(-3)}),cbOk({sd:dk(-2)}),cbOk({sd:dk(-5),cb:dk(-5)})]"),[true,false,false]);
  check("Semaine : seules les parties de la famille à l'honneur comptent",run("(()=>{const E=weNow(),inF=SEC[E[1]][0],out=Object.keys(SEC).filter(k=>k!==E[1]).map(k=>SEC[k][0])[0];const j=m=>({mode:m,sk:m,score:100,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:5,stars:0,lv:1,mast:[],miss:[],okc:[]});return[applyJob({},j(inF)).nd.we.n,(applyJob({},j(out)).nd.we||{n:0}).n]})()"),[1,0]);
  check("Cadre d'avatar : couleur de la ligue, doré après un pass terminé",run("[frOf({lg:{t:2}}).includes(LEAGUES[2][1]),frOf({bpf:1}).includes('#f59f00'),frOf({})]"),[true,true,""]);
+});
+group("Quêtes et bonus de parties",()=>{
+ const J=(m,st,g)=>"{mode:'"+m+"',sk:'"+m+"',score:1000,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:"+g+",stars:"+st+",lv:1,mast:[],miss:[],okc:[]}";
+ check("Première quête : jouer une partie",run("[qcGoal(0),applyJob({},"+J("flag",1,10)+").nd.qc]"),[{t:0,g:1},{i:0,n:1}]);
+ check("Une quête finie attend d'être récupérée, sans dépasser son but",run("applyJob({qc:{i:0,n:1}},"+J("flag",3,20)+").nd.qc"),{i:0,n:1});
+ check("Quête d'étoiles : les étoiles de la partie comptent",run("(()=>{let i=1;while(qcGoal(i).t!==1)i++;return applyJob({qc:{i,n:0}},"+J("flag",3,20)+").nd.qc.n})()"),3);
+ check("Quête de famille : seule la bonne famille compte",run("(()=>{let i=1;while(qcGoal(i).t!==3)i++;const G=qcGoal(i),inF=SEC[G.s][0],out=SEC[G.s==='d'?'c':'d'][0];const j=m=>({mode:m,sk:m,score:100,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:5,stars:0,lv:1,mast:[],miss:[],okc:[]});return[(applyJob({qc:{i,n:0}},j(inF)).nd.qc||{}).n,(applyJob({qc:{i,n:0}},j(out)).nd.qc||{n:0}).n]})()"),[1,0]);
+ check("Les quêtes restent faisables : buts bornés sur 200 quêtes",run("Array.from({length:200},(x,i)=>qcGoal(i)).every(G=>G.g>=1&&(G.t===0?G.g<=5:G.t===1?G.g<=10:G.t===2?G.g<=55:G.g<=2))"),true);
+ check("Récompenses des quêtes : 1 gemme toutes les 20 quêtes seulement",run("[Array.from({length:40},(x,i)=>qcR(i)[0]).reduce((a,b)=>a+b,0),qcR(19)]"),[2,[1,0,1]]);
+ check("Niveau gagné avec des parties en réserve : 3 parties gardées en cadeau",run("(()=>{const e=n=>({n,d:enDay(tnow()),t:0}),a=applyJob({x:lvlAt(2)-10,en:e(1)},"+J("flag",3,20)+"),b=applyJob({x:lvlAt(2)-10,en:e(0)},"+J("flag",3,20)+");return[a.res.lvUp,a.res.lvG,a.nd.gft,a.nd.bg||0,b.nd.bg,b.nd.gft||0]})()"),[true,3,3,0,3,0]);
+ check("Récompense en parties : 5 au plus, en cadeau s'il reste des parties, sinon dans la réserve",run("(()=>{const d=(n,o)=>({en:{n,d:enDay(tnow()),t:0},...o}),r=[];let nd={...d(2)};r.push(bgGive(nd,d(2),9).x,nd.gft);nd={...d(0)};r.push(bgGive(nd,d(0),9).a,nd.bg);nd={...d(3,{gft:18})};const g=bgGive(nd,d(3,{gft:18}),5);r.push(g.x,g.gm,nd.gft);return r})()"),[5,5,5,5,2,1,20]);
+ check("Les parties en cadeau ne remplissent la réserve que s'il y a de la place",run("(()=>{const d=n=>({en:{n,d:enDay(tnow()),t:0}});return[gftRoom(d(5)),gftRoom(d(2)),gftRoom({...d(1),bg:2})]})()"),[0,3,2]);
+ check("Pas de niveau gagné : pas de bonus",run("applyJob({x:lvlAt(2)+10},"+J("flag",0,1).replace("score:1000","score:1")+").res.lvG"),0);
 });
 group("Divers",()=>{
  check("esc protège le texte affiché",run("esc('<b>\"x\"&</b>')"),"&lt;b&gt;&quot;x&quot;&amp;&lt;/b&gt;");
