@@ -152,6 +152,12 @@ group("Moins de 15 ans et albums",()=>{
 });
 group("Plus ou moins, L'intrus, Roue du jour",()=>{
  check("Plus ou moins : 20 questions, réponse conforme aux populations",run("(()=>{S.mode='hl';const q=buildCult('hl',rng(7),LV[2],2);return[q.length,q.every(x=>x.truth===(POP[x.a.c]>POP[x.ref.c])),q.every(x=>Math.max(POP[x.a.c],POP[x.ref.c])/Math.min(POP[x.a.c],POP[x.ref.c])>=1.7)]})()"),[20,true,true]);
+ check("Superficies : 20 questions, réponse conforme aux superficies",run("(()=>{const q=buildCult('sup',rng(7),LV[2],2);return[q.length,q.every(x=>x.truth===(AREA[x.a.c]>AREA[x.ref.c])),q.every(x=>Math.max(AREA[x.a.c],AREA[x.ref.c])/Math.min(AREA[x.a.c],AREA[x.ref.c])>=1.7)]})()"),[20,true,true]);
+ check("Superficies : tous les pays du jeu ont une superficie, Maroc avec le Sahara",run("[C.every(x=>AREA[x.c]>0),AREA.MA>700000,AREA.RU>AREA.CA]"),[true,true,true]);
+ check("Gemmes : jamais « aucune gemme gagnée », et la raison est donnée",run("(()=>{const a=tkLine({tk:5,gg:0,gm:5,cost:0,ms:[]});const b=tkLine({tk:7,gg:2,gm:7,cost:0,ms:[],gr:[['sr',1,3],['lv',1,12]]});return[a,/Aucune gemme/.test(b),(b.match(/class=.gmr/g)||[]).length,b.includes('+2 ')]})()"),["",false,2,true]);
+ check("Gemmes : une série de 7 jours donne sa raison",run("(()=>{const r=applyJob({sd:dk(-1),sn:6,bd:{first:dk(-3)},x:0,p:1},{mode:'flag',sk:'flag',score:100,n:20,good:5,lv:1,stars:0,t:dk(),y:dk(-1),wk:wkKey(),miss:[],mast:[],okc:[],g:''}).res;return[r.gg>0,r.gr.length>0&&r.gr[0][0]==='sr',r.gr.reduce((a,x)=>a+x[1],0)===r.gg]})()"),[true,true,true]);
+ check("Superficies : rangé dans Culture",run("[SEC.u.includes('sup'),CULT.includes('sup'),!!MODES.sup]"),[true,true,true]);
+ check("Pass et Tour du monde : la partie qui fait passer un palier et un pays le signale",run("(()=>{const d={p:2,bp:{m:CMK(),p:55,c:0}};const r=applyJob(d,{mode:'flag',sk:'flag',score:1500,n:20,good:15,lv:1,stars:2,t:dk(),y:dk(-1),wk:wkKey(),miss:[],mast:[],okc:[],g:''}).res;return[r.bpT,r.trA]})()"),[1,2]);
  check("L'intrus : un seul pays hors du continent des autres",run("(()=>{const q=buildCult('odd',rng(9),LV[1],1);return[q.length,q.every(x=>x.o.length===4&&x.o.filter(o=>ZN[o.c]!==x.zo).length===1&&ZN[x.a.c]!==x.zo)]})()"),[20,true]);
  check("L'intrus en difficile : 6 choix",run("buildCult('odd',rng(3),LV[3],3).every(x=>x.o.length===6)"),true);
  check("Aucun pays interdit dans ces deux jeux",run("[...buildCult('hl',rng(1),LV[4],4).flatMap(x=>[x.a.c,x.ref.c]),...buildCult('odd',rng(1),LV[4],4).flatMap(x=>x.o.map(o=>o.c))].includes('IL')"),false);
