@@ -984,12 +984,12 @@ button.trtp{border:0;background:rgba(183,121,31,.12);padding:6px 10px;border-rad
 .th3d i.on.r{background:#ffd54a;box-shadow:0 0 8px rgba(255,213,74,.9)}
 .th3c{flex:none;display:grid;place-items:center;opacity:.92}
 .th3c.rdy{animation:cpwob 2.4s ease-in-out infinite;opacity:1}
-.th3g{position:relative;padding:16px 10px 14px;border-radius:24px;background:radial-gradient(rgba(255,255,255,.1) 1.2px,transparent 1.6px) 0 0/16px 16px,linear-gradient(165deg,color-mix(in srgb,var(--cc) 62%,#101a36),#0e1530 85%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 12px 26px rgba(0,0,0,.28),0 6px 0 rgba(10,20,45,.22)}
+.th3g{position:relative;padding:16px 10px 14px;border-radius:24px;background:radial-gradient(color-mix(in srgb,var(--cc) 30%,transparent) 1.2px,transparent 1.7px) 0 0/16px 16px,linear-gradient(165deg,color-mix(in srgb,var(--cc) 24%,#fff),color-mix(in srgb,var(--cc) 9%,#f6f8ff) 85%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),inset 0 8px 18px color-mix(in srgb,var(--cc) 14%,transparent),0 5px 0 color-mix(in srgb,var(--cc) 30%,#d9e1f2)}
 .th3g .cdg{gap:14px 9px}
-.th3g .cdc:not(.no){box-shadow:0 0 0 .14em var(--rc),0 .55em 1em rgba(0,0,0,.45)}
-.th3g .cdc.no{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .14em rgba(255,255,255,.22);color:rgba(255,255,255,.7)}
+.th3g .cdc:not(.no){box-shadow:0 0 0 .14em var(--rc),0 .45em .9em rgba(20,40,90,.22)}
+.th3g .cdc.no{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 .14em color-mix(in srgb,var(--cc) 30%,rgba(127,127,127,.3));color:var(--mute)}
 .th3g .cdc.no .cds{opacity:.55}
-.th3g .cdc.no b{background:rgba(255,255,255,.1);color:rgba(255,255,255,.78)}
+.th3g .cdc.no b{background:rgba(127,127,127,.1);color:var(--mute)}
 .th3g .cdb{transition:transform .16s cubic-bezier(.2,1.5,.4,1)}
 .th3g .cdb:active{transform:scale(.93)}
 .th3g .cdb:nth-child(odd) .cdc:not(.no){transform:rotate(-1.2deg)}
@@ -1300,6 +1300,36 @@ body[data-pop] .shi.on{background:color-mix(in srgb,var(--acc) 9%,var(--card))}
 :root[data-visual="lglass"] .hd{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 30px rgba(20,40,90,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 :root[data-visual="lglass"] .tdy .tdr:not(.ok){background:rgba(52,199,89,.16)!important;border-color:rgba(52,199,89,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 :root[data-visual="lglass"] body::before{opacity:.12!important}
+/* parties en réserve proposées avant les gemmes */
+.nres{display:flex;align-items:center;gap:12px;text-align:start;background:linear-gradient(135deg,color-mix(in srgb,#22a447 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#22a447 35%,var(--line))}.nres .nrsi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#22a447;color:#fff}.nres .nrsi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nres b{display:block;font:800 1.05rem/1.2 var(--D)}.nres small{display:block;margin-top:3px;color:var(--mute)}
+.nor{margin:4px 0 8px;text-align:center;font-size:.85rem}#ngft{display:flex;align-items:center;justify-content:center;gap:9px}#ngft svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== Record absolu : écran spectaculaire ===== */
+#tro{background:radial-gradient(circle at 50% 36%,rgba(255,200,40,.7),rgba(120,40,160,.55) 38%,rgba(12,10,40,.97) 70%),#0c0a28!important;gap:6px!important;overflow:hidden;padding:calc(20px + env(safe-area-inset-top,0px)) 22px calc(20px + env(safe-area-inset-bottom,0px))!important}
+#tro>*{position:relative}
+#tro .tror{top:36%!important}
+#tro .tror.r2{background:repeating-conic-gradient(from 4deg,rgba(255,255,255,.07) 0 5deg,transparent 5deg 15deg)!important;animation:trorot 22s linear infinite reverse!important}
+#tro .trfw{position:absolute!important;inset:0;pointer-events:none}
+#tro .trb{position:absolute;width:0;height:0}#tro .trb i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px currentColor;animation:trbu 1.3s cubic-bezier(.1,.7,.3,1) forwards;transform:rotate(var(--a)) translateY(0)}
+@keyframes trbu{0%{transform:rotate(var(--a)) translateY(0) scale(1.3);opacity:1}80%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) scale(.3);opacity:0}}
+#tro .trnw{font:800 .85rem/1 var(--D);font-style:normal;letter-spacing:.18em;text-transform:uppercase;padding:7px 16px;border-radius:99px;background:linear-gradient(90deg,#ff6b6b,#f783ac);box-shadow:0 4px 14px rgba(255,80,120,.5);animation:trdrop .6s .15s cubic-bezier(.2,1.6,.4,1) both;margin-bottom:10px}
+#tro .troc{width:min(50vw,210px)!important;height:min(50vw,210px)!important;overflow:hidden;box-shadow:0 0 0 8px rgba(255,255,255,.2),0 0 0 16px rgba(255,210,80,.18),0 0 110px 34px rgba(255,190,0,.7)!important}
+#tro .troc .trsh{position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:trshine 2.4s 1s ease-in-out infinite}
+@keyframes trshine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+#tro .trst{position:absolute;inset:-30px;pointer-events:none}#tro .trst i{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:trtw 1.6s ease-in-out infinite}
+#tro .trst i:nth-child(1){top:6%;left:14%}#tro .trst i:nth-child(2){top:2%;right:20%;animation-delay:.3s}#tro .trst i:nth-child(3){top:44%;right:-2%;animation-delay:.6s}#tro .trst i:nth-child(4){bottom:8%;right:12%;animation-delay:.9s}#tro .trst i:nth-child(5){bottom:2%;left:22%;animation-delay:.2s}#tro .trst i:nth-child(6){top:40%;left:-3%;animation-delay:.5s}#tro .trst i:nth-child(7){top:20%;left:46%;animation-delay:1.1s;width:9px;height:9px}#tro .trst i:nth-child(8){bottom:22%;left:6%;animation-delay:.8s;width:9px;height:9px}
+@keyframes trtw{0%,100%{transform:scale(.3) rotate(0);opacity:.3}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
+#tro .trtt{margin-top:16px!important;font:900 2.5rem/1.05 var(--D)!important;letter-spacing:-.01em;background:linear-gradient(180deg,#fff6c4 10%,#ffd43b 50%,#f59f00 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(120,60,0,.6)) drop-shadow(0 0 18px rgba(255,200,0,.5));animation:trzoom .7s .35s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes trzoom{from{transform:scale(2.6);opacity:0}}
+@keyframes trdrop{from{transform:translateY(-30px) scale(.6);opacity:0}}
+#tro .trmd{font:800 .9rem/1 var(--D);padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);animation:msup .5s .55s ease-out both}
+#tro .trsc{margin-top:8px;font:900 3.3rem/1 var(--D);color:#fff;text-shadow:0 0 24px rgba(255,210,60,.9),0 3px 0 rgba(0,0,0,.35);font-variant-numeric:tabular-nums;animation:msup .5s .6s ease-out both}
+#tro .trsc.done{animation:trbeat .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes trbeat{40%{transform:scale(1.18)}}
+#tro .trn1{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font:800 1.05rem/1.2 var(--D);color:#ffe066;animation:msup .5s 1.8s ease-out both}#tro .trn1 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tro .trpv{font-size:.92rem!important;opacity:.85!important;animation:msup .5s 2s ease-out both}
+#tro .trok{width:min(100%,300px);margin:20px 0 0;background:linear-gradient(180deg,#ffe066,#f5a400);color:#4a2f00;box-shadow:0 5px 0 #9a6400,0 10px 26px rgba(255,180,0,.45);animation:msup .5s 2.2s ease-out both}
+#tro.out{opacity:0;transform:scale(1.06);transition:opacity .4s,transform .4s}
+@media(prefers-reduced-motion:reduce){#tro *{animation:none!important}}
 </style></head>
 <body><div id="spl" role="status" aria-live="polite"><div class="splw"><img class="splph" src="accueil.jpg" alt="" onload="this.parentNode.classList.add('ph')" onerror="this.remove()"><i class="splr" aria-hidden="true"></i><i class="splo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12c0-1-.9-1.6-2-1.6h-4.6L9.5 3H7.6l2.6 7.4H6L4.4 8.3H3l1 3.7-1 3.7h1.4L6 13.6h4.2L7.6 21h1.9l4.9-7.4H19c1.1 0 2-.6 2-1.6z"/></svg></i><svg class="spg" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="#2f8fe6"/><path d="M34 34c8-6 18-4 22 2s-2 12-8 14-6 10-14 8-10-16 0-24zM70 58c8-4 18 0 20 8s-6 18-14 18-12-8-12-14 0-9 6-12zM74 22c6 0 12 4 14 8-6 2-12 0-14-8z" fill="#3fc77a"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="4"/><path d="M10 60h100" stroke="#fff" stroke-width="2.500" opacity=".7"/><ellipse class="mer" cx="60" cy="60" rx="24" ry="50" fill="none" stroke="#fff" stroke-width="2.500" opacity=".7"/><circle cx="42" cy="38" r="9" fill="#fff" opacity=".18"/></svg></div><h1>Geo Quizz<span>.</span></h1><div class="spb"><i></i></div><p id="splt">Chargement…</p></div>
 <script>(function(){try{var l=localStorage.getItem("gq-lang")||(navigator.language||"fr").slice(0,2),t={en:"Loading…",es:"Cargando…",ar:"جارٍ التحميل…"}[l];if(t)document.getElementById("splt").textContent=t;if(l==="ar")document.getElementById("spl").dir="rtl"}catch(e){}
@@ -1528,6 +1558,8 @@ function seasonApply(){try{const k=seasonAt(typeof tnow==="function"?new Date(tn
  const h=document.querySelector(".hb h1"),hb=document.querySelector(".hb");if(h&&k==="xmas"&&!h.querySelector(".hat"))h.insertAdjacentHTML("afterbegin",`<span class="sdeco hat" aria-hidden="true">${SSN_SVG.hat}</span>`);
  if(hb&&!hb.querySelector(".sdk"))hb.insertAdjacentHTML("beforeend",`<span class="sdeco sdk" aria-hidden="true">${k==="xmas"?`<span class="santa">${SSN_SVG.santa}</span><span class="gifts">${SSN_SVG.gifts}</span>`:`<span class="lan">${SSN_SVG.lan}</span><span class="moon">${SSN_SVG.moon}</span>`}</span>`)}catch(e){}}
 function home(fromX){
+ // on a quitté l'écran de fin vers un autre écran : en le fermant, on revient à l'écran de fin du dernier jeu (bouton Rejouer)
+ if(S.endBack&&S.endBack===S.gid&&S.qs&&S.qs.length&&!S.playing){S.view="end";return end()}
  setTimeout(()=>{S.gmP=gemsOf(S.me||{});seasonApply();try{tuto()}catch(e){}setTimeout(tourCheck,700)},0);giftSeen();
  const d=S.me||{},x=+d.x||0,L=lvlOf(x),a=lvlAt(L),b=lvlAt(L+1),st=streakOf(d),today=d.sd===dk(),dd=dayDone(d);
  const P0=+d.p||0,kinds=Object.keys(d.gc||{}).filter(k=>!["day","duel","rev","hw","tn"].includes(k)).length,fs=[P0>=1,kinds>=2,!!d.dr],BEG=!window.GQ_NOOB&&!d.ob&&P0<5&&!fs.every(Boolean);
@@ -2305,15 +2337,15 @@ function gemConfirm(n,what){return new Promise(res=>{const o=$("gco");if(o)o.rem
  app.insertAdjacentHTML("beforeend",`<div class="ov" id="gco"><div class="card" style="text-align:center"><b>Dépenser ${pl(n,"gemme","gemmes")} ?</b><p class="mute"><span>${what}</span> · <span>Il t’en restera ${Math.max(0,gemsOf(S.me)-n)}.</span></p><button class="btn" id="gcy">Dépenser <span class="tkb">${sv("gem")}${n}</span></button><button class="btn alt" id="gcn">Annuler</button></div></div>`);
  const end=v=>{const e=$("gco");if(e)e.remove();res(v)};$("gcy").onclick=()=>end(true);$("gcn").onclick=()=>end(false)})}
 function noTokens(){
- S.view="notk";const rv=((S.me&&S.me.rv)||[]).length,dd=dayDone(S.me),g=gemsOf(S.me),back=freeLeft(S.me)>0&&!!S.again,can=!back&&g>=XG&&!!S.again;
+ S.view="notk";const rv=((S.me&&S.me.rv)||[]).length,dd=dayDone(S.me),g=gemsOf(S.me),back=freeLeft(S.me)>0&&!!S.again,can=!back&&g>=XG&&!!S.again,res=!back&&AUTH?gftOf(S.me):0;
  app.innerHTML=`<div class="rh"><button class="bk" id="hm" aria-label="Accueil">‹</button><h1>À bientôt<span>.</span></h1></div>
- <p class="sub">${back?"Une partie offerte est de retour.":"Ta réserve de parties offertes est vide. Elle se remplit chaque jour à minuit."}</p>
+ <p class="sub">${back?"Une partie offerte est de retour.":res?"Tes parties du jour sont jouées, mais tu as des parties en réserve.":"Ta réserve de parties offertes est vide. Elle se remplit chaque jour à minuit."}</p>
  ${back?`<button class="btn" id="nfree">Jouer</button>`:""}
- ${!back&&AUTH&&gftOf(S.me)>0?`<button class="btn" id="ngft">${sv("gift")}<span>Utiliser mes parties en cadeau</span> <span class="tkb" translate="no">${gftOf(S.me)}</span></button>`:""}
+ ${res?`<div class="card nres"><span class="nrsi">${sv("gift")}</span><div><b><span>Parties en réserve</span> : <span translate="no">${res}</span></b><small>Utilise-les avant de dépenser des gemmes.</small></div></div><button class="btn" id="ngft">${sv("gift")}<span>Jouer avec mes parties en réserve</span></button><p class="mute nor">ou bien</p>`:""}
  <div class="card"><b class="h3">Continuer aujourd’hui</b>
  <div class="pl tap" id="nrow" role="button" tabindex="0"><span>Une partie de plus</span><b>${gem(XG)}</b></div>
  <div class="pl"><span>Tes gemmes</span><b>${gem(g)}</b></div>${back?"":`<div class="pl"><span>Prochaine partie offerte</span><b id="nxl" class="cd" translate="no" dir="ltr">${cdTxt(enOf(S.me).next)}</b></div>`}</div>
- ${can?`<button class="btn" id="npl">Jouer cette partie <span class="tkb">${sv("gem")}${XG}</span></button>`:""}${AUTH||NATIVE?`<button class="btn ${can?"alt":""}" id="ngem">Obtenir des gemmes</button>`:""}
+ ${can?`<button class="btn${res?" alt":""}" id="npl">Jouer cette partie <span class="tkb">${sv("gem")}${XG}</span></button>`:""}${AUTH||NATIVE?`<button class="btn ${can||res?"alt":""}" id="ngem">Obtenir des gemmes</button>`:""}
  <div class="card"><b class="h3">Toujours gratuit</b>
  <div class="pl"><span>Défi du jour</span>${dd?`<b>demain</b>`:`<button class="btn sm" id="dy">Jouer</button>`}</div>
  <div class="pl"><span>Révision</span>${rv?`<button class="btn sm" id="rvw">Réviser</button>`:`<b>–</b>`}</div>
@@ -2541,6 +2573,7 @@ const KES={"FR":"París","DE":"Berlín","IT":"Roma","GH":"Acra","GW":"Bisáu","G
 const MAN=[["Jouer une partie","Touche Jouer sur l’accueil, choisis une famille de jeux (Drapeaux, Capitales, Cartes, Culture, Défis), un jeu puis une difficulté. Dans Drapeaux et Capitales, tu peux te limiter à une région du monde. Une partie compte 20 questions, avec un temps limité par question : plus tu réponds vite, plus tu marques de points."],["Les jeux","Drapeaux, Capitales et Cartes pour reconnaître les pays. Culture pour les monuments, les langues, les pays voisins et la population. Défis pour la survie, le contre-la-montre et le vrai ou faux."],["Parties offertes et gemmes","Tu as 5 parties offertes chaque jour, remises à 5 à minuit. Ensuite, une partie coûte 1 gemme. Le défi du jour, la révision et le duel sont toujours gratuits. Une récompense en parties remplit ta réserve si elle est vide ; sinon elle est gardée en cadeau pour plus tard. Tu gagnes des gemmes avec la récompense du jour, le coffre, les badges, les séries, les thèmes de cartes et les classements."],["Album de cartes et packs", "Chaque mois, un nouvel album : 9 thèmes de 9 cartes. Tu gagnes des packs en jouant (première partie du jour, missions, séries, Tour du monde, pass). Un pack bronze contient 2 cartes, argent 3, or 4, et le pack diamant 2 cartes qui te manquent. Les doublons donnent des points : 200 pour un pack argent, 500 pour un pack or, 700 pour un pack diamant. Tu peux aussi acheter un pack ou une carte précise avec des gemmes. Un thème complet ouvre un coffre, l’album complet le grand coffre."],["Tour du monde et passeports", "Le parcours compte 60 pays en 7 stages. Chaque partie jouée te fait avancer ; chaque étape atteinte offre un pack. Touche un pays atteint pour voir sa fiche et lancer son défi : 8 questions sur sa capitale, son drapeau, ses monuments, ses voisins et sa population. Avec une seule erreur au plus, tu gagnes son passeport tamponné et une partie. Tu peux zoomer la carte avec deux doigts et toucher un passeport pour le voir en grand."],["Pass, quêtes, roue et cadeaux", "Le pass de saison a 30 paliers par mois : chaque partie le fait avancer. Les quêtes s’enchaînent une par une. La roue du jour offre un tour gratuit : parties, pack, gemme… ou rien. Les parties gagnées alors qu’il t’en reste vont dans « Parties en cadeau » : utilise-les quand ta réserve a de la place."],["Boutique", "Trois onglets : Packs (cartes à collectionner), Style (thème d’affichage, cadre d’avatar, couleurs, emblème) et Gemmes. Chaque dépense de gemmes demande une confirmation. Aucun article ne donne d’avantage en jeu."],["Niveaux de difficulté","Chaque jeu commence en Facile. Le niveau suivant s’ouvre quand tu as gagné assez d’XP dans ce jeu, ou tout de suite avec des gemmes. La barre sous les niveaux montre où tu en es."],["Chaque jour","Récupère ta récompense, joue le défi du jour et termine tes 3 missions pour ouvrir le coffre. Jouer tous les jours fait grandir ta série, qui rapporte des gemmes à 7, 30 et 100 jours."],["Classements et ligues","Chaque semaine, tu joues dans une ligue avec d’autres joueurs. Le premier quart monte dans la ligue supérieure, le dernier quart descend. Le week-end, un tournoi récompense les meilleurs."],["Réviser et Atlas","Les pays que tu rates vont dans Réviser. Un pays est maîtrisé après 3 bonnes réponses et s’ajoute à ton atlas."],["Duels, amis et groupes","Défie un ami avec un code ou lance un défi à tous les joueurs connectés. Crée un groupe pour ta famille ou ta classe : un enseignant peut y donner des devoirs."],["Compte et sécurité","Sans compte, ta progression reste sur cet appareil. Avec un compte, tu la retrouves partout. Pour signaler ou bloquer un joueur, touche son nom dans un classement. Tu peux supprimer ton compte dans Réglages, Mon compte."]];
 [["Parties illimitées","Unlimited games","مباريات غير محدودة","Partidas ilimitadas"],["Ce joueur a la réserve normale de parties offertes.","This player has the normal reserve of free games.","لدى هذا اللاعب الرصيد العادي من المباريات المجانية.","Este jugador tiene la reserva normal de partidas gratis."],["Touche deux fois pour confirmer.","Tap twice to confirm.","المس مرتين للتأكيد.","Toca dos veces para confirmar."],["1 jour","1 day","يوم واحد","1 día"],["7 jours","7 days","7 أيام","7 días"],["30 jours","30 days","30 يوماً","30 días"],["Toujours","Always","دائماً","Siempre"],["Retirer","Remove","إزالة","Quitar"],["Parties illimitées offertes.","Unlimited games given.","تم منح مباريات غير محدودة.","Partidas ilimitadas regaladas."],["Parties illimitées retirées.","Unlimited games removed.","تمت إزالة المباريات غير المحدودة.","Partidas ilimitadas retiradas."],["L’équipe Geo Quizz t’offre des parties illimitées.","The Geo Quizz team gives you unlimited games.","يهديك فريق جيو كويز مباريات غير محدودة.","El equipo de Geo Quizz te regala partidas ilimitadas."]].forEach(([f,e,a,s])=>{TRD.en.set(f,e);TRD.ar.set(f,a);TRD.es.set(f,s)});
 [[/^Parties illimitées jusqu’au (.+)$/,x=>"Unlimited games until "+x[1],x=>"مباريات غير محدودة حتى "+x[1],x=>"Partidas ilimitadas hasta el "+x[1]],[/^Parties illimitées jusqu’au (.+)\.$/,x=>"Unlimited games until "+x[1]+".",x=>"مباريات غير محدودة حتى "+x[1]+".",x=>"Partidas ilimitadas hasta el "+x[1]+"."]].forEach(([r,e,a,s])=>{TRP.push([r,e,a]);TRPES.set(r.source,s)});
+[["Record absolu !","All-time record!","رقم قياسي مطلق!","¡Récord absoluto!"],["Tu es n°1 de ce jeu","You're No. 1 in this game","أنت الأول في هذه اللعبة","Eres el n.º 1 de este juego"],["Ancien record","Previous record","الرقم السابق","Récord anterior"],["Génial !","Awesome!","رائع!","¡Genial!"],["Nouveau","New","جديد","Nuevo"],["Tes parties du jour sont jouées, mais tu as des parties en réserve.","You've played today's games, but you have games in reserve.","لعبت مباريات اليوم، لكن لديك مباريات احتياطية.","Ya jugaste las partidas de hoy, pero tienes partidas en reserva."],["Parties en réserve","Games in reserve","مباريات احتياطية","Partidas en reserva"],["Utilise-les avant de dépenser des gemmes.","Use them before spending gems.","استعملها قبل إنفاق الجواهر.","Úsalas antes de gastar gemas."],["Jouer avec mes parties en réserve","Play with my reserve games","العب بمبارياتي الاحتياطية","Jugar con mis partidas en reserva"],["ou bien","or","أو","o bien"]].forEach(([f,e,a,s])=>{if(!TRD.en.has(f))TRD.en.set(f,e);if(!TRD.ar.has(f))TRD.ar.set(f,a);if(!TRD.es.has(f))TRD.es.set(f,s)});
 [["Verre liquide","Clear Liquid Glass","زجاج سائل","Cristal líquido"],["Défi à jouer","Challenge to play","تحدٍّ للعب","Desafío por jugar"],["Tous les jeux","All games","كل الألعاب","Todos los juegos"],["Tournoi du week-end","Weekend tournament","بطولة نهاية الأسبوع","Torneo del fin de semana"],["essais restants","tries left","محاولات متبقية","intentos restantes"],["essai restant","try left","محاولة متبقية","intento restante"],["bonnes réponses","correct answers","إجابات صحيحة","respuestas correctas"],["20 questions, une seule tentative","20 questions, one try","20 سؤالاً، محاولة واحدة","20 preguntas, un solo intento"]].forEach(([f,e,a,s])=>{if(!TRD.en.has(f))TRD.en.set(f,e);if(!TRD.ar.has(f))TRD.ar.set(f,a);if(!TRD.es.has(f))TRD.es.set(f,s)});
 [["Nouveau badge","New badge","شارة جديدة","Nueva insignia"]].forEach(([f,e,a,s])=>{if(!TRD.en.has(f))TRD.en.set(f,e);if(!TRD.ar.has(f))TRD.ar.set(f,a);if(!TRD.es.has(f))TRD.es.set(f,s)});
 [[/^Série de (\d+) jours$/,x=>x[1]+"-day streak",x=>"سلسلة "+x[1]+" أيام",x=>"Racha de "+x[1]+" días"],[/^Niveau (\d+) atteint$/,x=>"Level "+x[1]+" reached",x=>"بلغت المستوى "+x[1],x=>"Nivel "+x[1]+" alcanzado"]].forEach(([r,e,a,s])=>{TRP.push([r,e,a]);TRPES.set(r.source,s)});
@@ -2933,9 +2966,28 @@ const tierPrev=(p,cur)=>p&&p.lg?(p.lg.w===cur?+(p.lg.f!==undefined?p.lg.f:p.lg.t
 const lgK=n=>n<2?0:Math.max(1,Math.floor((n+1)/4)),lgUp=n=>n<2?0:Math.max(3,lgK(n)),lgZone=(i,n,t,s)=>(t<4&&s>0&&i<lgUp(n))?"zu":(t>0&&n>=4&&i>=n-lgK(n))?"zd":"zs",lgSort=(a,b)=>b.s-a.s||String(a.n).localeCompare(String(b.n));
 const daysLeft=()=>7-(new Date().getDay()+6)%7;
 // trophée plein écran quand on bat le record absolu : disparaît après 4 s ou au premier toucher
-function trophyShow(){const o=document.getElementById("tro");if(o)o.remove();const e=document.createElement("div");e.id="tro";e.setAttribute("role","dialog");
- e.innerHTML=`<span class="tror"></span><span class="troc">${sv("trophy")}</span><b>${tr("Nouveau record absolu")}</b><small>${tr("Tu détiens le meilleur score de ce jeu.")}</small>`;
- document.body.appendChild(e);try{sfx("badge");confetti()}catch(x){}const end=()=>{if(!e.isConnected)return;e.classList.add("out");setTimeout(()=>e.remove(),300)};e.onclick=end;setTimeout(end,4000)}
+function trophyShow(st){const o=document.getElementById("tro");if(o)o.remove();const e=document.createElement("div");e.id="tro";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");
+ const me=+S.score||0,pv=st&&st.prev,from=pv?Math.max(0,+pv.s||0):0,mn=MODES[S.mode]||"";
+ e.innerHTML=`<span class="tror"></span><span class="tror r2"></span><span class="trfw" aria-hidden="true"></span>
+ <em class="trnw">Nouveau</em><span class="troc"><i class="trsh"></i>${sv("trophy")}<span class="trst" aria-hidden="true">${"<i></i>".repeat(8)}</span></span>
+ <b class="trtt">${tr("Record absolu !")}</b>${mn?`<span class="trmd">${tr(mn)}</span>`:""}
+ <strong class="trsc" translate="no" id="trsc">${fmt(from)}</strong>
+ <span class="trn1">${sv("crown")}<span>${tr("Tu es n°1 de ce jeu")}</span></span>
+ ${pv?`<small class="trpv"><span>${tr("Ancien record")}</span> : <span translate="no">${fmt(+pv.s||0)}</span> · <span translate="no">${esc(pv.n||"")}</span></small>`:""}
+ <button class="btn trok" id="trok">${tr("Génial !")}</button>`;
+ document.body.appendChild(e);
+ try{sfx("badge");setTimeout(()=>sfx("end"),700);setTimeout(()=>sfx("badge"),1500);navigator.vibrate&&navigator.vibrate([60,40,60,40,160])}catch(x){}
+ try{confetti();setTimeout(confetti,1100);setTimeout(confetti,2300)}catch(x){}
+ // feux d'artifice
+ const fw=e.querySelector(".trfw"),cols=["#ffd43b","#ff6b6b","#74c0fc","#63e6be","#f783ac","#ffffff"];
+ [[22,24,0],[78,20,450],[50,12,900],[18,62,1400],[82,58,1800],[50,30,2400]].forEach(([x,y,t])=>setTimeout(()=>{if(!e.isConnected)return;const g=document.createElement("span");g.className="trb";g.style.left=x+"%";g.style.top=y+"%";const c=cols[Math.floor(Math.random()*cols.length)];
+  for(let k=0;k<18;k++){const p=document.createElement("i");p.style.setProperty("--a",(k*20)+"deg");p.style.setProperty("--d",(60+Math.random()*50)+"px");p.style.background=k%3?c:"#fff";g.appendChild(p)}fw.appendChild(g);setTimeout(()=>g.remove(),1500)},t));
+ // le score monte de l'ancien record au nouveau
+ const el=e.querySelector("#trsc"),t0=performance.now(),T=1600,ease=u=>1-Math.pow(1-u,3);
+ const step=now=>{if(!e.isConnected)return;const u=Math.min(1,(now-t0-500)/T);el.textContent=fmt(Math.round(from+(me-from)*ease(Math.max(0,u))));if(u<1)requestAnimationFrame(step);else el.classList.add("done")};requestAnimationFrame(step);
+ const t1=Date.now(),end=()=>{if(!e.isConnected)return;e.classList.add("out");setTimeout(()=>e.remove(),400)};
+ e.onclick=ev=>{if(ev.target.id==="trok"||Date.now()-t1>2200)end()};setTimeout(end,9000);
+ if(LANG!=="fr")try{trNode(e)}catch(x){}}
 // coffres de ligue : or, argent, bronze pour les 3 premiers de chaque ligue à la fin de la semaine
 // [nom, gemmes, parties offertes] : contenu des coffres de ligue
 const LGC=[["Coffre d'or",3,5],["Coffre d'argent",2,3],["Coffre de bronze",1,2]];
@@ -3394,7 +3446,7 @@ async function standing(){
   const k=SK(),snap=await DB.collection("players").get(),rows=docsOf(snap).map(d=>({id:d.id,s:tv(d.data(),k),n:d.data().u||"Joueur"})).filter(r=>r.s>0&&!BL()[r.id]).sort((a,b)=>b.s-a.s),i=rows.findIndex(r=>r.id===S.uid);
   if(i<0)return null;
   const rec=!!(S.res&&S.res.rec),old=+(S.res&&S.res.old)||0,me=rows[i].s;
-  return{pos:i+1,n:rows.length,up:i>0?rows[i-1]:null,top:rows[0],newAbs:rec&&i===0&&rows.length>1&&old<=rows[1].s,passed:rec?rows.filter(r=>r.id!==S.uid&&r.s<me&&r.s>=old):[]};
+  return{pos:i+1,n:rows.length,up:i>0?rows[i-1]:null,top:rows[0],newAbs:rec&&i===0&&rows.length>1&&old<=rows[1].s,prev:i===0&&rows.length>1?rows[1]:null,passed:rec?rows.filter(r=>r.id!==S.uid&&r.s<me&&r.s>=old):[]};
  }catch(e){return null}
 }
 const ovTxt=l=>{const a=l.slice(0,3).map(r=>PN(r.n)),more=l.length-a.length;return `Tu viens de dépasser ${a.length>1&&!more?a.slice(0,-1).join(", ")+" et "+a[a.length-1]:a.join(", ")}${more?` et ${more} ${more>1?"autres joueurs":"autre joueur"}`:""}.`};
@@ -3850,9 +3902,10 @@ function endRev(){
 }
 function cuRun(){const T=900,f=()=>{const e=$("bigs");if(!e||S.view!=="end"||!S.cuT)return;const p=Math.min(1,(performance.now()-S.cuT)/T);e.textContent=fmt(Math.round(S.score*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f);else S.cuT=0};if(S.cuT&&S.score>0&&!matchMedia("(prefers-reduced-motion: reduce)").matches)f()}
 function end(){
+ S.endBack=S.gid;
  if(S.mode==="rev")return endRev();
  setTimeout(cuRun,0);
- const r=S.res&&S.res.best!==undefined?S.res:null,long=S.mode==="surv"||S.mode==="chr",day=S.mode==="day",sn=stars(),d=S.me||{},x=+d.x||0,L=lvlOf(x),a=lvlAt(L),b=lvlAt(L+1),st=S.st,sk=streakOf(d),first=!S.er,unl=r&&r.lvNew?[r.lvNew]:[];S.er=1;if(r&&r.rec&&st&&st.newAbs&&S.trG!==S.gid){S.trG=S.gid;setTimeout(trophyShow,400)}if(S.res&&typeof S.res==="object"&&S.msG!==S.gid){S.msG=S.gid;msCheck(S.res)}
+ const r=S.res&&S.res.best!==undefined?S.res:null,long=S.mode==="surv"||S.mode==="chr",day=S.mode==="day",sn=stars(),d=S.me||{},x=+d.x||0,L=lvlOf(x),a=lvlAt(L),b=lvlAt(L+1),st=S.st,sk=streakOf(d),first=!S.er,unl=r&&r.lvNew?[r.lvNew]:[];S.er=1;if(r&&r.rec&&st&&st.newAbs&&S.trG!==S.gid){S.trG=S.gid;setTimeout(()=>trophyShow(st),400)}if(S.res&&typeof S.res==="object"&&S.msG!==S.gid){S.msG=S.gid;msCheck(S.res)}
  app.innerHTML=`<h1>${sn===3?"Bravo":"Terminé"}<span>.</span></h1><p class="sub">${S.special==="tn"?"Tournoi du week-end":S.special==="hw"?"Devoir · "+(MODES[S.mode]||""):KL(SK())}${day?"":" · "+LV[S.lv].n}</p>
  <div class="card" style="text-align:center">${r&&r.rec?(st&&st.newAbs?`<div class="trf"><span class="trc">${sv("trophy")}</span><b>Nouveau record absolu</b><small>Tu détiens le meilleur score de ce jeu.</small></div>`:`<div class="badge">Nouveau record</div>`):""}<div class="stars ${first?"seq":""}" role="img" aria-label="${sn} étoiles sur 3">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=sn?"on":""}">${P.star}</svg>`).join("")}</div><div class="big ${first?"pop":""}" id="bigs">${fmt(S.score)}</div><p class="mute" style="margin:2px 0 14px">points</p>
  <div class="stats"><div class="st"><b>${S.good}${long?"":"/"+S.qs.length}</b><small>bonnes réponses</small></div><div class="st"><b>${S.maxCombo||0}</b><small>à la suite</small></div><div class="st"><b>${r&&!day&&!S.special?fmt(r.best):"+"+fmt(S.score)}</b><small>${r&&!day&&!S.special?"mon record":"XP gagnés"}</small></div></div>${(()=>{if(long||sn>=3)return"";const n=S.qs.length,need=Math.ceil(n*[.3,.6,.9][sn])-S.good;return need>0&&need<=3?`<p class="nmis">${sv("star")}<span>Tout près !</span> <span translate="no">${need}</span> <span>${need>1?"bonnes réponses de plus":"bonne réponse de plus"}</span> <span>${["pour la 1re étoile","pour la 2e étoile","pour la 3e étoile"][sn]}</span></p>`:""})()}
@@ -3870,13 +3923,13 @@ function end(){
  {const xb=$("xpb");if(xb)setTimeout(()=>{if(xb.isConnected)xb.style.width=xb.dataset.w+"%"},first?500:0)}
  if(r&&r.fz&&!S.fzT){S.fzT=1;setTimeout(()=>toast(tr("Gel utilisé : ta série est sauvée."),"good"),1500)}if(r&&r.fzNew&&!S.fzN){S.fzN=1;setTimeout(()=>toast(tr("Série de 7 jours : un gel de série offert."),"good"),2400)}
  if(r&&(r.rec||r.lvUp||(r.nb&&r.nb.length))&&!S.fx){S.fx=1;confetti()}
- if(S.res&&S.res.sg&&!S.sgT){S.sgT=1;setTimeout(()=>toast(tr(`Série de ${S.res.sk} jours : +${S.res.sg} ${S.res.sg>1?"gemmes":"gemme"}`),"good"),900)}if(st&&!S.ovT){S.ovT=1;if(st.newAbs){toast(tr("Nouveau record absolu"),"lead");confetti()}else if(st.passed&&st.passed.length)toast(tr(st.passed.length>1?`Tu viens de dépasser ${st.passed.length} joueurs`:`Tu viens de dépasser ${st.passed[0].n}`),"lead")}
+ if(S.res&&S.res.sg&&!S.sgT){S.sgT=1;setTimeout(()=>toast(tr(`Série de ${S.res.sk} jours : +${S.res.sg} ${S.res.sg>1?"gemmes":"gemme"}`),"good"),900)}if(st&&!S.ovT){S.ovT=1;if(st.newAbs){}else if(st.passed&&st.passed.length)toast(tr(st.passed.length>1?`Tu viens de dépasser ${st.passed.length} joueurs`:`Tu viens de dépasser ${st.passed[0].n}`),"lead")}
  app.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>fiche(b.dataset.fc,()=>{S.view="end";end()}));
  const ag=$("again"),up=$("up");
  if(ag)ag.onclick=()=>start(Date.now()%2147483647,S.lv);
  if(up)up.onclick=()=>start(Date.now()%2147483647,S.lv+1);
  if($("dsh"))$("dsh").onclick=e=>shareDay(e.currentTarget);
- if($("tna"))$("tna").onclick=tnStart;if($("rk"))$("rk").onclick=()=>{S.board=S.special==="tn"?"tn":SK();rank()};$("hm").onclick=()=>{S.view="home";home()};
+ if($("tna"))$("tna").onclick=tnStart;if($("rk"))$("rk").onclick=()=>{S.board=S.special==="tn"?"tn":SK();rank()};$("hm").onclick=()=>{S.endBack=0;S.view="home";home()};
 }
 (()=>{let last="";try{new MutationObserver(()=>{const v=S.view+"|"+(S.view==="home"?S.hv||"":"");app.dataset.gs=((S.view==="play"&&!S.special)||S.view==="menu")&&SEC[S.sec]?S.sec:"";if(v===last)return;last=v;app.classList.remove("vin");void app.offsetWidth;app.classList.add("vin");clearTimeout(S.vinT);S.vinT=setTimeout(()=>app.classList.remove("vin"),340)}).observe(app,{childList:true})}catch(e){}})();
 musicStart();
