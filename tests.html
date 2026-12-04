@@ -203,7 +203,7 @@ group("Quêtes et bonus de parties",()=>{
  check("Pas de niveau gagné : pas de bonus",run("applyJob({x:lvlAt(2)+10},"+J("flag",0,1).replace("score:1000","score:1")+").res.lvG"),0);
 });
 group("Nouveautés : carte, points faibles, week-ends, parrainage, partage",()=>{
- check("Trouve sur la carte : le jeu est proposé dans Cartes et son record est gardé",run("[SEC.m.includes('fm'),MK.includes('fm_world'),MK.includes('fm_af'),GK.some(k=>/^fm_/.test(k))]"),[true,true,true,false]);
+ check("Trouve sur la carte : le jeu n'est plus proposé",run("[SEC.m.includes('fm'),GAMES.some(g=>g[1].includes('fm')),MK.some(k=>/^fm_/.test(k))]"),[false,false,false]);
  check("Points faibles : les réponses s'ajoutent par famille et par continent",run("(()=>{const J={mode:'cap',sk:'cap',score:1000,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:10,stars:1,lv:1,mast:[],miss:[],okc:[],pw:{c_af:[2,8],d_eu:[9,10],x_zz:[1,1]}};const a=applyJob({},J).nd,b=applyJob(a,J).nd;return[pwOf(a).c_af,pwOf(b).c_af,pwOf(b).d_eu,pwOf(b).x_zz===undefined]})()"),[[2,8],[4,16],[18,20],true]);
  check("Points faibles : classés du plus faible au plus fort, 5 réponses au moins",run("pwList({sh:{pw:{c_af:[2,8],d_eu:[9,10],m_as:[1,4],c_sa:[5,10]}}}).map(x=>x.k+':'+x.r)"),["c_af:25","c_sa:50","d_eu:90"]);
  check("Points faibles : au-delà de 60 réponses, l'historique est divisé par deux",run("(()=>{const nd={sh:{pw:{d_af:[30,58]}}};pwStep(nd,{pw:{d_af:[4,4]}});return pwOf(nd).d_af})()"),[17,31]);
@@ -216,6 +216,11 @@ group("Nouveautés : carte, points faibles, week-ends, parrainage, partage",()=>
  check("Parrainage : le code d'invitation ne peut pas être un code de duel",run("[PARC.length,[...PARC].some(ch=>!CODEA.includes(ch)),PARN,PARMAX]"),[5,true,3,20]);
  check("Parrainage : nombre de filleuls et lien avec le pseudo",run("(()=>{const k=S.key,n=S.name;S.key='zineb';const l=parLink();S.key=k;S.name=n;return[parCount({sh:{pf:{a:1,b:1}}}),parCount({}),/\\?ami=zineb$/.test(l)]})()"),[2,0,true]);
  check("Partage du défi : le rang du jour s'affiche selon le nombre de joueurs",run("[dayRankTxt(null),dayRankTxt({pos:1,n:1}),/1\\D+8/.test(dayRankTxt({pos:1,n:8})),/3\\D+8/.test(dayRankTxt({pos:3,n:8})),/72/.test(dayRankTxt({pos:15,n:51})),/%|٪/.test(dayRankTxt({pos:3,n:8}))]"),["","",true,true,true,false]);
+});
+group("Suppression d'un compte Google ou Apple",()=>{
+ const J="const jw=p=>'x.'+btoa(JSON.stringify({firebase:{sign_in_provider:p}})).replace(/=+$/,'').replace(/[+]/g,'-').replace(/[/]/g,'_')+'.y';";
+ check("Le moyen de connexion est lu dans la session",run("(()=>{"+J+"const o=SES;const r=[];for(const p of ['apple.com','google.com','password']){SES={it:jw(p)};r.push(sesProv())}SES=null;r.push(sesProv());SES=o;return r})()"),["apple.com","google.com","password","password"]);
+ check("Compte Apple ou Google : pas de mot de passe demandé pour supprimer le compte",run("(()=>{"+J+"const o=SES,v=S.view,r=[];for(const p of ['apple.com','google.com','password']){SES={uid:'u',it:jw(p),exp:Date.now()+3e6,email:'a@b.c'};delScreen();r.push(!!document.getElementById('pw'))}SES=o;S.view=v;return r})()"),[false,false,true]);
 });
 group("Divers",()=>{
  check("esc protège le texte affiché",run("esc('<b>\"x\"&</b>')"),"&lt;b&gt;&quot;x&quot;&amp;&lt;/b&gt;");
