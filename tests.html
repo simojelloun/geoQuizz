@@ -70,11 +70,13 @@ group("Gemmes",()=>{
 
 /* ---------- Parties offertes ---------- */
 group("Réserve de parties offertes",()=>{
- check("5 parties offertes par jour",run("FREE_G"),5);
- check("Nouveau jour : la réserve revient à 5",run("[enOf({en:{n:0,d:enDay(tnow())-1,t:0}}).n,enOf({}).n,enOf({en:{n:2,t:tnow()}}).n]"),[5,5,5]);
- check("Même jour : la réserve ne se recharge pas",run("enOf({en:{n:2,d:enDay(tnow()),t:tnow()-20*36e5}}).n"),2);
- check("La réserve ne dépasse jamais 5",run("enOf({en:{n:40,d:enDay(tnow()),t:0}}).n"),5);
- check("Les parties gagnées remplissent la réserve sans dépasser 5",run("(()=>{const d=x=>({en:{n:x,d:enDay(tnow()),t:0}});return[bgAdd(d(5),3),bgAdd(d(3),3),bgAdd(d(0),3),bgAdd({...d(1),bg:2},9)]})()"),[0,2,3,4]);
+ check("Réserve de 5 parties, une partie toutes les 2 heures",run("[FREE_G,REGEN_H]"),[5,2]);
+ check("Ancien format : converti sans perte",run("[enOf({en:{n:0,d:enDay(tnow())-1,t:0}}).n,enOf({}).n,enOf({en:{n:2,t:tnow()}}).n,enOf({en:{n:2,d:enDay(tnow()),t:0}}).n]"),[5,5,5,2]);
+ check("Une partie revient toutes les 2 heures",run("[0,1,2,5].map(h=>enOf({en:{n:1,d:0,t:tnow()-h*36e5-1000}}).n)"),[1,1,2,3]);
+ check("Plafond 5, compteur arrêté quand la réserve est pleine",run("(()=>{const E=enOf({en:{n:3,d:0,t:tnow()-30*36e5}});return[E.n,E.next]})()"),[5,0]);
+ check("Les parties cadeaux comptent dans le plafond",run("[enOf({en:{n:3,d:0,t:tnow()-30*36e5},bg:2}).n,enOf({en:{n:2,d:0,t:tnow()-30*36e5},bg:2}).n]"),[3,3]);
+ check("La réserve ne dépasse jamais 5",run("enOf({en:{n:40,d:0,t:0}}).n"),5);
+ check("Les parties gagnées remplissent la réserve sans dépasser 5",run("(()=>{const d=x=>({en:{n:x,d:0,t:tnow()}});return[bgAdd(d(5),3),bgAdd(d(3),3),bgAdd(d(0),3),bgAdd({...d(1),bg:2},9)]})()"),[0,2,3,4]);
  check("Jamais plus de 5 parties jouables, même avec un gros bonus enregistré",run("(()=>{const m=S.adm;S.adm=false;const r=[freeLeft({bg:900}),freeLeft({en:{n:1,d:enDay(tnow()),t:0},bg:900}),freeLeft({en:{n:0,d:enDay(tnow()),t:0}})];S.adm=m;return r})()"),[5,5,0]);
 });
 
