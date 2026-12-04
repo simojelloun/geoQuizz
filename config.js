@@ -6,6 +6,8 @@
 // site : adresse publique du jeu, utilisée dans les liens partagés depuis l'app iOS.
 // rcIos / rcAndroid : clés publiques RevenueCat (achat de gemmes), « appl_… » et « goog_… ». Vides = gemmes pas encore en vente.
 // appStore / playStore : liens vers l'app dans les stores, facultatifs.
+// VIDÉOS PUBLICITAIRES VOLONTAIRES (app iPhone / Android seulement ; vides = aucun bouton vidéo) :
+//   adIos / adAndroid : identifiant AdMob du bloc « Avec récompense » (ca-app-pub-…/…). adTest : true = publicités de test de Google, à passer à false avant la mise en vente.
 // CONNEXION AVEC GOOGLE OU APPLE (vide ou false = bouton caché) :
 //   googleClientId : ID client OAuth « Web » (…apps.googleusercontent.com). Bouton Google sur le site web et dans l'app Android.
 //   appleServiceId : Services ID Apple (ex. com.mb.geoquizz.web). Bouton Apple sur le site web.
@@ -21,6 +23,9 @@ window.GQ_CONFIG={
   appleServiceId:"",
   appleNative:false,
   googleIosClientId:"179993013919-1p8vhou3uj6o2i1eiporla3ribio6thj.apps.googleusercontent.com",
+  adIos:"",
+  adAndroid:"",
+  adTest:true,
   rcIos:"",
   rcAndroid:"",
   appStore:"",
