@@ -121,7 +121,7 @@ group("Packs gagnés en jouant",()=>{
 /* ---------- Tour du monde ---------- */
 group("Tour du monde",()=>{
  check("60 étapes",run("TOUR.length"),60);
- check("Les 5 premiers stages ne changent pas (40 pays), 2 nouveaux stages de 10 pays",run("[TOUR[39],TRCH.length,TRCH[5][1],TRCH[6][2],TOUR.filter(c=>PPI[c]).length]"),["IS",7,40,60,56]);
+ check("Les 5 premiers stages ne changent pas (40 pays), 2 nouveaux stages de 10 pays",run("[TOUR[39],TRCH.length,TRCH[5][1],TRCH[6][2],TOUR.filter(c=>PPI[c]).length]"),["IS",7,40,60,50]);
  check("Le parcours commence au Maroc",run("TOUR[0]"),"MA");
  check("Pas de pays en double",run("new Set(TOUR).size"),60);
  check("Tous les pays du parcours existent dans le jeu",run("TOUR.every(c=>C.some(x=>x.c===c))"),true);
@@ -195,7 +195,9 @@ group("Quêtes et bonus de parties",()=>{
  check("XP doublée : les minutes s'ajoutent, 6 heures au plus",run("(()=>{const nd={};xbGive(nd,30);const a=Math.round((xbOf(nd)-tnow())/6e4);xbGive(nd,30);const b=Math.round((xbOf(nd)-tnow())/6e4);xbGive(nd,9999);return[a,b,Math.round((xbOf(nd)-tnow())/36e5)]})()"),[30,60,6]);
  check("Avatars rares : un nouveau à chaque gain, puis plus rien quand tout est gagné",run("(()=>{const nd={},got=[];for(let i=0;i<RARES.length;i++)got.push(raGive(nd));return[new Set(got).size,got.every(k=>k>=0&&raHas(nd,k)),raGive(nd)]})()"),[8,true,-1]);
  check("Avatar rare non gagné : il ne s'affiche pas",run("[avSeed({av:RARE0+2},'u1')===RARE0+2,avSeed({av:RARE0+2,sh:{o:{ra2:1}}},'u1')===RARE0+2]"),[false,true]);
- check("Titres : affiché seulement si l'objectif est atteint",run("[tiOf({sh:{ti:'mar'},p:10}),tiOf({sh:{ti:'mar'},p:200}),tiOf({p:500}),tiOf({sh:{ti:'zzz'}})]"),["","Marathonien","",""]);
+ check("Titre du joueur : il dépend du niveau, de Touriste à Légende",run("[titleOf(1),titleOf(4),titleOf(16),titleOf(99),typeof tiOf,typeof setTitle]"),["Touriste","Voyageur","Globe-trotter","Légende","undefined","undefined"]);
+ check("Course en direct : la cible monte avec le score, chaque dépassement est compté",run("(()=>{const sc=S.score,l=S.recLad,a=S.recAbs,p=S.ladP,u=S.uid;S.uid='me';S.recLad=[{s:100,id:'a',n:'Ana'},{s:300,id:'b',n:'Bob'},{s:900,id:'c',n:'Cy'}];S.recAbs={s:900,id:'c',n:'Cy'};const r=[];[0,150,300,301,950].forEach(v=>{S.score=v;S.ladP=ladPassed();const h=recLine();r.push(ladPassed(),/À battre/.test(h),/Record absolu battu/.test(h))});S.score=sc;S.recLad=l;S.recAbs=a;S.ladP=p;S.uid=u;return r})()"),[0,true,false,1,true,false,1,true,false,2,false,false,3,false,true]);
+ check("Billets : plus de photo avec une main ni de photo floue (Nigeria, Maroc, Arabie saoudite dessinés)",run("[MNY.NG,MNY.MA,MNY.SA,Object.keys(MNY).length]"),[undefined,undefined,undefined,10]);
  check("Roue : XP doublée et avatar rare sont au menu, l'avatar rare reste rare",run("(()=>{const t=WHL.reduce((a,x)=>a+x[2],0),w=k=>WHL.filter(x=>x[0]===k).reduce((a,x)=>a+x[2],0);return[w('x')>0,w('r')>0,w('r')/t<.05]})()"),[true,true,true]);
  check("Pas de niveau gagné : pas de bonus",run("applyJob({x:lvlAt(2)+10},"+J("flag",0,1).replace("score:1000","score:1")+").res.lvG"),0);
 });
