@@ -3517,12 +3517,12 @@ function dashCharts(st,plist){
  const W=640,H=200,L=38,R=10,T=10,B=24,iw=W-L-R,ih=H-T-B;
  const axes=(mx,labs)=>{let o="";for(let i=0;i<=4;i++){const y=T+ih-ih*i/4;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y+3}" text-anchor="end">${fmt(Math.round(mx*i/4))}</text>`}
   const n=labs.length,step=Math.ceil(n/6);labs.forEach((t,i)=>{if(i%step===0||(i===n-1&&(n-1)%step>=Math.ceil(step/2))){const x=n>1?L+iw*i/(n-1):L;o+=`<text x="${x}" y="${H-6}" text-anchor="middle">${t}</text>`}});return o};
- const line=(series,labs)=>{const mx=nice(Math.max(1,...series.flatMap(s=>s.v))),n=labs.length,X=i=>n>1?L+iw*i/(n-1):L,Y=v=>T+ih-ih*v/mx;
+ const line=(series,labs,fx,lbl)=>{const mx=fx||nice(Math.max(1,...series.flatMap(s=>s.v))),n=labs.length,X=i=>n>1?L+iw*i/(n-1):L,Y=v=>T+ih-ih*v/mx;
   let o=axes(mx,labs);series.forEach((s,k)=>{const pts=s.v.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
    if(k===0)o+=`<polygon points="${X(0)},${T+ih} ${pts} ${X(n-1)},${T+ih}" fill="${s.c}" opacity=".12"/>`;
    o+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
    const lv=s.v[n-1];o+=`<circle cx="${X(n-1)}" cy="${Y(lv)}" r="3.5" fill="${s.c}"/>`});
-  return `<svg class="cht" viewBox="0 0 ${W} ${H}" role="img">${o}</svg><div class="lgd">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n} <b>${fmt(s.v[s.v.length-1])}</b> aujourd’hui</span>`).join("")}</div>`};
+  return `<svg class="cht" viewBox="0 0 ${W} ${H}" role="img">${o}</svg><div class="lgd">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n} <b>${fmt(s.v[s.v.length-1])}</b> ${lbl||"aujourd’hui"}</span>`).join("")}</div>`};
  const bars=(vals,labs,c)=>{const mx=nice(Math.max(1,...vals)),n=vals.length,bw=iw/n,g=Math.min(4,bw*.2);let o=axes(mx,[]);
   vals.forEach((v,i)=>{const h=ih*v/mx,x=L+bw*i+g/2;o+=`<rect x="${x.toFixed(1)}" y="${(T+ih-h).toFixed(1)}" width="${Math.max(1,bw-g).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
    if(n<=12||i%Math.ceil(n/8)===0||(i===n-1&&(n-1)%Math.ceil(n/8)>=Math.ceil(n/8)-1))o+=`<text x="${(x+(bw-g)/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${labs[i]}</text>`;
@@ -3548,7 +3548,7 @@ function dashCharts(st,plist){
  return `<div class="card" style="text-align:center"><div class="stats">${kpi(fmt(reg),"inscrits")}${kpi(a7.size,"actifs sur 7 jours")}${kpi(a30.size,"actifs sur 30 jours")}${kpi(fmt(g7),"parties sur 7 jours")}${kpi(rAvg===null?"–":rAvg+" %","reviennent le lendemain")}${kpi(reg?Math.round(buyers/reg*100)+" %":"–","ont acheté des gemmes")}</div></div>
  ${card("Joueurs actifs et parties par jour","30 derniers jours",line([{n:"Parties",v:D.map(k=>V(k,"g")),c:PAL[0]},{n:"Joueurs",v:D.map(k=>P1(k).length),c:PAL[2]}],Dl))}
  ${card("Nouveaux joueurs par jour","Date de la première partie, 30 derniers jours",bars(D.map(k=>nw[k]||0),Dl,PAL[1]))}
- ${card("Retour des joueurs","Part des joueurs de la veille qui rejouent, en %",line([{n:"Retour",v:ret,c:PAL[4]}],Dl))}
+ ${card("Retour des joueurs","Part des joueurs de la veille qui rejouent, en %",line([{n:"Retour",v:ret.slice(0,-1),c:PAL[4]}],Dl.slice(0,-1),100,"hier"))}
  ${card("Jeux les plus joués","Parties sur 7 jours",donut(mTop,"parties"))}
  ${card("Joueurs par niveau","Tous les inscrits",donut(lvB,"joueurs"))}
  ${card("Parties jouées par joueur","Nombre de joueurs selon leur total de parties",bars(pB.map(x=>x.v),pB.map(x=>x.l),PAL[5]))}
