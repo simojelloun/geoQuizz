@@ -1305,6 +1305,7 @@ body[data-pop] .shi.on{background:color-mix(in srgb,var(--acc) 9%,var(--card))}
 .rvx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}.rvr{display:flex;align-items:center;gap:8px;min-width:0}.rvr .ava{width:26px;height:26px;margin:0;flex:none}.rvr>svg{width:22px;height:22px;flex:none;fill:none;stroke:#e0a100;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rvn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.rvn small{font-size:.68rem;color:var(--mute);font-weight:600}.rvn b{font:800 .92rem/1.15 var(--D);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rvr em{flex:none;font-style:normal;font:800 .78rem/1 var(--D);padding:4px 8px;border-radius:999px}.rvr.up em{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}.rvr.dn em{background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}
+.cht{width:100%;height:auto;display:block}.cht text{fill:var(--mute);font:10px system-ui,sans-serif}.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;text-align:start}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}.dnw{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}.dbr.md u{background:var(--acc)}
 /* tableau de bord : sélection de joueurs à réinitialiser */
 .dpt .dck{width:34px;padding-inline:6px 0}.dpt .dck input{width:20px;height:20px;margin:0;accent-color:var(--acc);vertical-align:middle}
 .gt.dpt th.dck:first-child{position:static;max-width:none}.gt.dpt th:nth-child(2){position:sticky;inset-inline-start:0;background:var(--card);text-align:start;max-width:170px;overflow:hidden;text-overflow:ellipsis}
@@ -1842,7 +1843,7 @@ function seasonApply(){try{const k=seasonAt(typeof tnow==="function"?new Date(tn
 function home(fromX){
  // on a quitté l'écran de fin vers un autre écran : en le fermant, on revient à l'écran de fin du dernier jeu (bouton Rejouer)
  if(S.endBack&&S.endBack===S.gid&&S.qs&&S.qs.length&&!S.playing){S.view="end";return end()}
- setTimeout(()=>{S.gmP=gemsOf(S.me||{});seasonApply();try{tuto()}catch(e){}setTimeout(tourCheck,700)},0);giftSeen();
+ setTimeout(()=>{S.gmP=gemsOf(S.me||{});seasonApply();try{tuto()}catch(e){}setTimeout(tourCheck,700);setTimeout(()=>{try{notifAsk((+(S.me||{}).p||0)>=1?"game":"start")}catch(e){}},2200)},0);giftSeen();
  const d=S.me||{},x=+d.x||0,L=lvlOf(x),a=lvlAt(L),b=lvlAt(L+1),st=streakOf(d),today=d.sd===dk(),dd=dayDone(d);
  const P0=+d.p||0,kinds=Object.keys(d.gc||{}).filter(k=>!["day","duel","rev","hw","tn"].includes(k)).length,fs=[P0>=1,kinds>=2,!!d.dr],BEG=!window.GQ_NOOB&&!d.ob&&P0<5&&!fs.every(Boolean);
  if(!d.ob&&!BEG&&S.uid&&DB&&!S.obW){S.obW=1;obDone(LS("gq-beg","")===S.uid)}
@@ -3506,16 +3507,66 @@ async function dashScreen(){
    dashDraw();
  }catch(e){if(S.view==="dash"){app.innerHTML=`<div class="rh"><button class="bk" id="bk" aria-label="Retour">‹</button><h1>Tableau de bord<span>.</span></h1></div><div class="card"><p class="mute">Tableau de bord indisponible. Vérifie ta connexion.</p></div>`;$("bk").onclick=settings}}
 }
+function dashCharts(st,plist){
+ const PAL=["#2563eb","#16a34a","#f59e0b","#dc2626","#8b5cf6","#06b6d4","#ec4899","#84cc16"],
+  D=Array.from({length:30},(_,i)=>dk(-(29-i))),Dl=D.map(k=>dmy(k)),
+  P1=k=>Object.keys(st[k]||{}),V=(k,f)=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v[f]||0),0),
+  nice=m=>{for(let p=1;;p*=10)for(const k of [1,2,5]){if(4*k*p>=m)return 4*k*p}},
+  kpi=(v,l)=>`<div class="st"><b>${v}</b><small>${l}</small></div>`,
+  card=(t,sub,inner)=>`<div class="card"><b class="h3">${t}</b>${sub?`<p class="mute" style="text-align:start;margin:4px 0 8px">${sub}</p>`:""}${inner}</div>`;
+ const W=640,H=200,L=38,R=10,T=10,B=24,iw=W-L-R,ih=H-T-B;
+ const axes=(mx,labs)=>{let o="";for(let i=0;i<=4;i++){const y=T+ih-ih*i/4;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y+3}" text-anchor="end">${fmt(Math.round(mx*i/4))}</text>`}
+  const n=labs.length,step=Math.ceil(n/6);labs.forEach((t,i)=>{if(i%step===0||(i===n-1&&(n-1)%step>=Math.ceil(step/2))){const x=n>1?L+iw*i/(n-1):L;o+=`<text x="${x}" y="${H-6}" text-anchor="middle">${t}</text>`}});return o};
+ const line=(series,labs)=>{const mx=nice(Math.max(1,...series.flatMap(s=>s.v))),n=labs.length,X=i=>n>1?L+iw*i/(n-1):L,Y=v=>T+ih-ih*v/mx;
+  let o=axes(mx,labs);series.forEach((s,k)=>{const pts=s.v.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+   if(k===0)o+=`<polygon points="${X(0)},${T+ih} ${pts} ${X(n-1)},${T+ih}" fill="${s.c}" opacity=".12"/>`;
+   o+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+   const lv=s.v[n-1];o+=`<circle cx="${X(n-1)}" cy="${Y(lv)}" r="3.5" fill="${s.c}"/>`});
+  return `<svg class="cht" viewBox="0 0 ${W} ${H}" role="img">${o}</svg><div class="lgd">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n} <b>${fmt(s.v[s.v.length-1])}</b> aujourd’hui</span>`).join("")}</div>`};
+ const bars=(vals,labs,c)=>{const mx=nice(Math.max(1,...vals)),n=vals.length,bw=iw/n,g=Math.min(4,bw*.2);let o=axes(mx,[]);
+  vals.forEach((v,i)=>{const h=ih*v/mx,x=L+bw*i+g/2;o+=`<rect x="${x.toFixed(1)}" y="${(T+ih-h).toFixed(1)}" width="${Math.max(1,bw-g).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
+   if(n<=12||i%Math.ceil(n/8)===0||(i===n-1&&(n-1)%Math.ceil(n/8)>=Math.ceil(n/8)-1))o+=`<text x="${(x+(bw-g)/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${labs[i]}</text>`;
+   if(n<=12&&v)o+=`<text x="${(x+(bw-g)/2).toFixed(1)}" y="${(T+ih-h-4).toFixed(1)}" text-anchor="middle" style="fill:var(--ink)">${fmt(v)}</text>`});
+  return `<svg class="cht" viewBox="0 0 ${W} ${H}" role="img">${o}</svg>`};
+ const donut=(items,unit)=>{items=items.filter(x=>x.v>0);const tot=items.reduce((a,x)=>a+x.v,0);if(!tot)return `<p class="mute" style="text-align:start">Pas encore de données.</p>`;
+  const r=54,C=2*Math.PI*r;let off=0,o="";items.forEach(x=>{const len=C*x.v/tot;o+=`<circle r="${r}" cx="80" cy="80" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 80 80)"/>`;off+=len});
+  return `<div class="dnw"><svg viewBox="0 0 160 160" width="150" height="150" role="img">${o}<text x="80" y="78" text-anchor="middle" style="fill:var(--ink);font:700 20px system-ui">${fmt(tot)}</text><text x="80" y="95" text-anchor="middle">${unit||""}</text></svg><div class="lgd" style="flex-direction:column;gap:6px;margin:0">${items.map(x=>`<span><i style="background:${x.c}"></i>${x.l} <b>${fmt(x.v)}</b> <small class="mute">${Math.round(x.v/tot*100)} %</small></span>`).join("")}</div></div>`};
+ const hbar=(rows,c)=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.length?rows.map(r=>`<div class="dbr md"><span>${r.l}</span><i><u style="width:${r.v/mx*100}%;background:${c}"></u></i><b>${fmt(r.v)}</b></div>`).join(""):`<p class="mute" style="text-align:start">Pas encore de données.</p>`};
+ const act=k=>new Set(P1(k)),d7=D.slice(-7),a7=new Set(),a30=new Set();d7.forEach(k=>P1(k).forEach(u=>a7.add(u)));D.forEach(k=>P1(k).forEach(u=>a30.add(u)));
+ const ret=D.map((k,i)=>{if(!i)return 0;const p=P1(D[i-1]);if(!p.length)return 0;const t=act(k);return Math.round(p.filter(u=>t.has(u)).length/p.length*100)});
+ const rv=ret.slice(1).filter((_,i)=>P1(D[i]).length);const rAvg=rv.length?Math.round(rv.reduce((a,v)=>a+v,0)/rv.length):null;
+ const buyers=plist.filter(x=>+x.d.gb>0).length,reg=plist.length,g7=d7.reduce((a,k)=>a+V(k,"g"),0);
+ const nw={};plist.forEach(x=>{const f=x.d.bd&&x.d.bd.first;if(f)nw[f]=(nw[f]||0)+1});
+ const md={};d7.forEach(k=>Object.values(st[k]||{}).forEach(v=>Object.entries(v.m||{}).forEach(([m,n])=>md[m]=(md[m]||0)+(+n||0))));
+ let mt=Object.entries(md).sort((a,b)=>b[1]-a[1]);const mTop=mt.slice(0,6).map(([m,n],i)=>({l:esc(ML(m)),v:n,c:PAL[i]})),mRest=mt.slice(6).reduce((a,[,n])=>a+n,0);if(mRest)mTop.push({l:"Autres",v:mRest,c:"#9ca3af"});
+ const lv=x=>lvlOf(+x.d.x||0),bin=(a,fs)=>fs.map(([l,f],i)=>({l,v:a.filter(f).length,c:PAL[i%PAL.length]}));
+ const lvB=bin(plist,[["Niveau 1",x=>lv(x)<=1],["Niveau 2",x=>lv(x)===2],["Niveau 3",x=>lv(x)===3],["Niveaux 4 à 5",x=>lv(x)>=4&&lv(x)<=5],["Niveaux 6 à 9",x=>lv(x)>=6&&lv(x)<=9],["Niveau 10 et +",x=>lv(x)>=10]]);
+ const pp=x=>+x.d.p||0,pB=[["0",x=>pp(x)===0],["1",x=>pp(x)===1],["2 à 5",x=>pp(x)>=2&&pp(x)<=5],["6 à 20",x=>pp(x)>=6&&pp(x)<=20],["21 à 50",x=>pp(x)>=21&&pp(x)<=50],["51 et +",x=>pp(x)>51||pp(x)===51]].map(([l,f])=>({l,v:plist.filter(f).length}));
+ const wk=(()=>{let k="";try{k=wkKey()}catch(e){}return k})(),
+  top=f=>plist.map(x=>({l:esc(x.d.u||"?"),v:f(x)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
+ const gemsBought=plist.reduce((a,x)=>a+(+x.d.gb||0),0),gemsCirc=plist.reduce((a,x)=>a+gemsOf(x.d),0);
+ return `<div class="card" style="text-align:center"><div class="stats">${kpi(fmt(reg),"inscrits")}${kpi(a7.size,"actifs sur 7 jours")}${kpi(a30.size,"actifs sur 30 jours")}${kpi(fmt(g7),"parties sur 7 jours")}${kpi(rAvg===null?"–":rAvg+" %","reviennent le lendemain")}${kpi(reg?Math.round(buyers/reg*100)+" %":"–","ont acheté des gemmes")}</div></div>
+ ${card("Joueurs actifs et parties par jour","30 derniers jours",line([{n:"Parties",v:D.map(k=>V(k,"g")),c:PAL[0]},{n:"Joueurs",v:D.map(k=>P1(k).length),c:PAL[2]}],Dl))}
+ ${card("Nouveaux joueurs par jour","Date de la première partie, 30 derniers jours",bars(D.map(k=>nw[k]||0),Dl,PAL[1]))}
+ ${card("Retour des joueurs","Part des joueurs de la veille qui rejouent, en %",line([{n:"Retour",v:ret,c:PAL[4]}],Dl))}
+ ${card("Jeux les plus joués","Parties sur 7 jours",donut(mTop,"parties"))}
+ ${card("Joueurs par niveau","Tous les inscrits",donut(lvB,"joueurs"))}
+ ${card("Parties jouées par joueur","Nombre de joueurs selon leur total de parties",bars(pB.map(x=>x.v),pB.map(x=>x.l),PAL[5]))}
+ ${card("Gemmes par jour","Dépensées et achetées, 30 derniers jours",line([{n:"Dépensées",v:D.map(k=>V(k,"s")),c:PAL[3]},{n:"Achetées",v:D.map(k=>V(k,"b")),c:PAL[1]}],Dl))}
+ ${card("Acheteurs",`${fmt(gemsBought)} gemmes achetées au total, ${fmt(gemsCirc)} en circulation`,donut([{l:"Ont acheté",v:buyers,c:PAL[1]},{l:"N’ont pas acheté",v:reg-buyers,c:"#9ca3af"}],"joueurs"))}
+ ${card("Top 10 niveau (XP)","Expérience totale",hbar(top(x=>+x.d.x||0),PAL[0]))}
+ ${card("Top 10 de la semaine","Score de la semaine en cours",hbar(top(x=>x.d.wk&&x.d.wk.w===wk?+x.d.wk.s||0:0),PAL[2]))}
+ ${card("Top 10 parties jouées","Nombre total de parties",hbar(top(x=>+x.d.p||0),PAL[5]))}`}
 function dashDraw(){
  if(S.view!=="dash"&&S.view!=="dashp")return;S.view="dash";const {st,plist,em}=S.dash,reg=plist.length;
   const days=Array.from({length:14},(_,i)=>dk(-i)),P1=k=>Object.keys(st[k]||{}),G1=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.g||0),0),GS=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.s||0),0),GB=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.b||0),0),gsm=Math.max(1,...days.map(GS)),mx=Math.max(1,...days.map(k=>P1(k).length));
   let rs=0,rn=0;days.slice(1).forEach((k,i)=>{const a=P1(k);if(!a.length)return;const b=new Set(P1(days[i]));rs+=a.filter(u=>b.has(u)).length/a.length;rn++});
   const md={};days.slice(0,7).forEach(k=>Object.values(st[k]||{}).forEach(v=>Object.entries(v.m||{}).forEach(([m,n])=>md[m]=(md[m]||0)+(+n||0))));const top=Object.entries(md).sort((a,b)=>b[1]-a[1]).slice(0,8),tm=Math.max(1,...top.map(t=>t[1]));
-  const tab=S.dtab||"act",d7=days.slice(0,7),act7=new Set();d7.forEach(k=>P1(k).forEach(u=>act7.add(u)));const g7=d7.reduce((a,k)=>a+G1(k),0),gm=Math.max(1,...days.map(G1));
+  const tab=S.dtab||"gr",d7=days.slice(0,7),act7=new Set();d7.forEach(k=>P1(k).forEach(u=>act7.add(u)));const g7=d7.reduce((a,k)=>a+G1(k),0),gm=Math.max(1,...days.map(G1));
   const kpi=(v,l)=>`<div class="st"><b>${v}</b><small>${l}</small></div>`;
   const totG=plist.reduce((a,x)=>a+gemsOf(x.d),0);
   const R=plist.map(x=>({x,g:gcOf(x)})).filter(r=>Object.keys(r.g).length).sort((a,b)=>(+b.x.d.p||0)-(+a.x.d.p||0)),tot={};R.forEach(r=>Object.entries(r.g).forEach(([m,n])=>tot[m]=(tot[m]||0)+n));const cols=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
-  const body=tab==="act"?`<div class="card" style="text-align:center"><div class="stats">${kpi(P1(days[0]).length,"joueurs aujourd’hui")}${kpi(G1(days[0]),"parties aujourd’hui")}${kpi(rn?Math.round(rs/rn*100)+" %":"–","reviennent le lendemain")}${kpi(act7.size,"actifs sur 7 jours")}${kpi(g7,"parties sur 7 jours")}${kpi(reg,"inscrits")}</div></div>
+  const body=tab==="gr"?dashCharts(st,plist):tab==="act"?`<div class="card" style="text-align:center"><div class="stats">${kpi(P1(days[0]).length,"joueurs aujourd’hui")}${kpi(G1(days[0]),"parties aujourd’hui")}${kpi(rn?Math.round(rs/rn*100)+" %":"–","reviennent le lendemain")}${kpi(act7.size,"actifs sur 7 jours")}${kpi(g7,"parties sur 7 jours")}${kpi(reg,"inscrits")}</div></div>
   <div class="card"><b class="h3">Parties par jour</b><p class="mute" style="text-align:start;margin:4px 0 8px">${fmt(Math.round(g7/7*10)/10)} parties par jour en moyenne cette semaine</p><div class="dbr dh"><span></span><span></span><small>parties</small><small>joueurs</small></div>${days.map(k=>`<div class="dbr"><span>${dmy(k)}</span><i><u style="width:${G1(k)/gm*100}%"></u></i><b>${G1(k)}</b><small>${P1(k).length}</small></div>`).join("")}</div>
   <div class="card"><b class="h3">Gemmes par jour</b><p class="mute" style="text-align:start;margin:4px 0 8px">7 derniers jours : ${fmt(d7.reduce((a,k)=>a+GS(k),0))} dépensées, ${fmt(d7.reduce((a,k)=>a+GB(k),0))} achetées</p><div class="dbr dh"><span></span><span></span><small>dépensées</small><small>achetées</small></div>${days.map(k=>`<div class="dbr"><span>${dmy(k)}</span><i><u style="width:${GS(k)/gsm*100}%"></u></i><b>${GS(k)||"·"}</b><small>${GB(k)||"·"}</small></div>`).join("")}</div>`
   :tab==="pl"?`<div class="card" style="text-align:center"><div class="stats">${kpi(fmt(totG),"gemmes en circulation")}${kpi(plist.filter(x=>+x.d.gb>0).length,"joueurs ayant acheté")}</div></div>${giftCard()}
@@ -3523,7 +3574,7 @@ function dashDraw(){
   :`<div class="card"><b class="h3">Jeux les plus joués</b><p class="mute" style="text-align:start;margin:4px 0 8px">Sur 7 jours</p>${top.length?top.map(([m,n])=>`<div class="dbr md"><span>${esc(ML(m))}</span><i><u style="width:${n/tm*100}%"></u></i><b>${n}</b></div>`).join(""):`<p class="mute" style="text-align:start">Aucune partie enregistrée pour l’instant.</p>`}</div>
   ${R.length?`<div class="card"><b class="h3">Parties par joueur et par jeu</b><p class="mute" style="text-align:start;margin:4px 0 8px">Fais glisser le tableau pour voir tous les jeux.</p><div class="gtw"><table class="gt"><thead><tr><th>Joueur</th><th>Total</th>${cols.map(m=>`<th>${esc(ML(m))}</th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr><th>${PN(r.x.d.u)}</th><td><b>${+r.x.d.p||0}</b></td>${cols.map(m=>`<td>${r.g[m]||"·"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`:""}`;
   app.innerHTML=`<div class="rh"><button class="bk" id="bk" aria-label="Retour">‹</button><h1>Tableau de bord<span>.</span></h1></div>
-  <div class="seg" role="tablist">${[["act","Activité"],["pl","Joueurs"],["gm","Jeux"]].map(([k,l])=>`<button role="tab" data-dt="${k}" class="${tab===k?"on":""}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+  <div class="seg" role="tablist">${[["gr","Graphiques"],["act","Activité"],["pl","Joueurs"],["gm","Jeux"]].map(([k,l])=>`<button role="tab" data-dt="${k}" class="${tab===k?"on":""}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
   ${(()=>{const RW={name:"Pseudo choquant",photo:"Photo choquante",cheat:"Triche",abuse:"Comportement abusif",group:"Groupe",clock:"Horloge avancée",quota:"Trop de parties offertes"},L=Object.entries(S.dash.rp||{}).map(([t,by])=>({t,l:Object.values(by||{}).filter(v=>v&&v.r)})).filter(x=>x.l.length);return L.length?`<div class="card msg down"><b>Signalements à traiter : ${L.length}</b><small>À examiner sous 24 heures.</small>${L.map(x=>`<div class="pl"><span><b>${PN((x.l[0]||{}).n||x.t)}</b><br><small class="mute">${esc([...new Set(x.l.map(v=>tr(RW[v.r]||v.r)+(v.x&&v.r==="clock"?` (+${v.x} min)`:v.x&&v.r==="quota"?` (${v.x})`:"")))].join(", "))} · ${x.l.length}</small></span><span class="gact">${x.t.startsWith("g_")?`<button class="lk" data-rgd="${esc(x.t)}">Supprimer le groupe</button>`:`<button class="lk" data-rv="${esc(x.t)}">Voir</button>`}<button class="lk" data-rd="${esc(x.t)}">Traité</button></span></div>`).join("")}<p class="err" id="rpe" role="alert"></p></div>`:""})()}
   ${body}
   <p class="mute">Les chiffres sont comptés à partir de la mise en ligne de cette version.</p>`;$("bk").onclick=settings;
@@ -4143,6 +4194,21 @@ async function natRem(){
   {const E=enOf(S.me);if(!ADM()&&E.next>0){const t=new Date(tnow()+E.next),h=t.getHours();if(h<9)t.setHours(9,0,0,0);else if(h>=22){t.setDate(t.getDate()+1);t.setHours(9,0,0,0)}add(5,RTF[LANG]||RTF.fr,t)}}
   {const N=evNext(60);if(N)add(4,evBody(N.e.k),at(N.i,10));else{const E=evAt(evNow());if(E&&!((S.me.ev||{})[E.id]||{}).c)add(4,evBody(E.k),at(0,10))}}
   if(ns.length)await nat("LocalNotifications","schedule",{notifications:ns})}catch(e){}
+}
+async function notifAsk(ctx){
+ try{
+  if(!NATIVE||!remSupport()||S.view!=="home"||document.querySelector(".ov"))return;
+  if(LS("gq-rem","0")==="1")return;
+  const n=+LS("gq-na","0")||0,t=+LS("gq-nat","0")||0;
+  if(n>=3)return;
+  if(n>0&&(Date.now()-t<864e5||!(ctx==="game"||ctx==="friend")))return;
+  let st="";try{const r=await nat("LocalNotifications","checkPermissions");st=(r&&r.display)||""}catch(e){}
+  if(st==="denied")return;
+  app.insertAdjacentHTML("beforeend",`<div class="ov" id="gna"><div class="card" style="text-align:center"><div style="font-size:42px;line-height:1">🔔</div><b>${tr("Activer les notifications ?")}</b><p class="mute">${tr("On te prévient quand un ami te défie, quand ta série est en jeu et pour le tournoi du week-end. Rien d’autre.")}</p><button class="btn" id="gny">${tr("Activer")}</button><button class="btn alt" id="gnn">${tr("Plus tard")}</button></div></div>`);
+  const end=()=>{const e=$("gna");if(e)e.remove()};
+  $("gnn").onclick=()=>{LSset("gq-na",String(n+1));LSset("gq-nat",String(Date.now()));end()};
+  $("gny").onclick=async()=>{LSset("gq-na","9");end();try{await remindersOn()}catch(e){}};
+ }catch(e){}
 }
 async function remindersOn(){
  if(!remSupport())return"no";
