@@ -1737,6 +1737,13 @@ body[data-pop] .rh.popm .bk:active{box-shadow:0 1px 0 #9f1239,0 3px 6px rgba(159
 /* accueil : défis en cours repliés après 4 lignes */
 .card.tdy.fold>.tdx{display:none}
 .tdmore{display:block;width:100%;margin:8px 0 2px;padding:9px 12px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font:700 .9rem/1.2 var(--D);cursor:pointer}
+
+/* ===== v18i : écran de question, la consigne et les réponses descendent vers le pouce ===== */
+:root.gq-play #app{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+:root.gq-play #app>*{flex:none}
+:root.gq-play #app>.top:has(+.opts){margin-top:auto;padding-top:12px}
+:root.gq-play #app>.card.pq:has(~.opts){margin-top:auto!important}
+:root.gq-play #app>.card.pq:has(~.opts)~.top:has(+.opts){margin-top:auto}
 /* v18j : croix et flèche bien centrées dans leur bouton */
 .bk,.hbk{position:relative!important;line-height:0!important}
 .bk::after,.hbk::after,body[data-pop] .rh.popm .bk::before{position:absolute!important;inset:0!important;margin:auto!important}
@@ -1887,8 +1894,9 @@ function buildCult(M,r,L,lv){
 }
 C.forEach(x=>BYC[x.c]=x);
 const capm=m=>m==="cap"||m==="cp"||m==="fc"||m==="wc";
+const NOTY=m=>m==="wf"?"flag":m==="wc"?"cap":m;/* v18l : plus de jeu où on écrit */
 const build=(seed,lv)=>{
- const r=rng(seed),L=LV[lv],M=S.mode,mp=M==="cm"||M==="mc",long=M==="surv"||M==="chr";
+ S.mode=NOTY(S.mode);const r=rng(seed),L=LV[lv],M=S.mode,mp=M==="cm"||M==="mc",long=M==="surv"||M==="chr";
  const fmSet=M==="fm"?new Set(gbCand(S.zone||"world")):null;
  const ok=x=>(!mp||(MAPS&&MAPS[x.n3]&&(S.zone==="world"||inZM(x.c,S.zone))))&&(!fmSet||fmSet.has(x.n3))&&(!capm(M)||x.k);
  let pool=C.filter(x=>x.t<=L.pool&&(!L.rare||x.t>=3)&&ok(x));
@@ -3075,8 +3083,8 @@ async function socialCheck(){
  S.scAt=Date.now();S.scBusy=0;if(ch&&S.view==="home")home(true);parClaim();
 }
 const hwTodo=()=>(S.hwp||[]).filter(h=>((S.me&&S.me.hw)||{})[h.c]===undefined||S.me.hw[h.c].t!==h.hw.t);
-const hwTxt=h=>`${(MODES[h.m]||h.m).split(" · ")[0]} · ${ZS[h.z]||ZS.world} · ${LV[h.lv]?LV[h.lv].n:""}`;
-function hwStart(h){S.mode=MODES[h.hw.m]&&h.hw.m!=="riv"&&h.hw.m!=="mnt"?h.hw.m:"flag";S.sec=null;S.zone=null;S.special="hw";S.hw={c:h.c,t:h.hw.t};S.zf=h.hw.z&&h.hw.z!=="world"?h.hw.z:null;start((+h.hw.t||1)%2147483647,LV[h.hw.lv]?+h.hw.lv:1)}
+const hwTxt=h=>`${(MODES[NOTY(h.m)]||h.m).split(" · ")[0]} · ${ZS[h.z]||ZS.world} · ${LV[h.lv]?LV[h.lv].n:""}`;
+function hwStart(h){S.mode=MODES[h.hw.m]&&h.hw.m!=="riv"&&h.hw.m!=="mnt"?NOTY(h.hw.m):"flag";S.sec=null;S.zone=null;S.special="hw";S.hw={c:h.c,t:h.hw.t};S.zf=h.hw.z&&h.hw.z!=="world"?h.hw.z:null;start((+h.hw.t||1)%2147483647,LV[h.hw.lv]?+h.hw.lv:1)}
 const TFREE=["day","rev","duel"],DRW=[[1,0],[0,5],[1,0],[0,10],[1,0],[0,15],[2,30]],drLab=a=>`${a[0]?`${sv("gem")}+${a[0]}`:""}${a[1]?`<u class="dru" translate="no">∞ ${a[1]}′</u>`:""}`,drStr=a=>[a[0]?"+"+a[0]+" 💎":"",a[1]?tr("Parties illimitées")+" · "+a[1]+" min":""].filter(Boolean).join(" · ");
 const gemsOf=d=>Math.max(0,+(d&&d.gm)||0),gem=n=>`<span class="tkc gmc">${sv("gem")}<b>${fmt(n)}</b></span>`;
 // ÉCONOMIE : une seule monnaie, les gemmes. Tout le jeu est ouvert à tous.
@@ -4213,7 +4221,11 @@ const MNY={US:"Obverse of the $100 Federal Reserve Note.jpg",FR:"Euro Series Ban
 const CSX="food|IT|🍕|Pizza|Pizza|بيتزا|Pizza;food|JP|🍣|Sushi|Sushi|سوشي|Sushi;food|MX|🌮|Tacos|Tacos|تاكو|Tacos;food|FR|🥐|Croissant|Croissant|كرواسون|Cruasán;food|ES|🥘|Paella|Paella|باييلا|Paella;food|US|🍔|Hamburger|Hamburger|همبرغر|Hamburguesa;food|IN|🍛|Curry|Curry|كاري|Curry;food|MA|@tajine|Tajine|Tagine|طاجين|Tayín;food|CH|🧀|Fondue|Fondue|فوندو|Fondue;food|DE|🥨|Bretzel|Pretzel|بريتزل|Pretzel;food|BE|🍫|Chocolat belge|Belgian chocolate|شوكولاتة بلجيكية|Chocolate belga;food|VN|🍜|Phở|Pho|فو|Pho;food|TR|🥙|Kebab|Kebab|كباب|Kebab;food|CN|🥟|Raviolis chinois|Dumplings|زلابية صينية|Dumplings;food|GB|☕|Thé à l’anglaise|English tea|شاي إنجليزي|Té inglés;money|US|$|Dollar américain|US dollar|دولار أمريكي|Dólar estadounidense;money|FR|€|Euro|Euro|يورو|Euro;money|GB|£|Livre sterling|Pound sterling|جنيه إسترليني|Libra esterlina;money|JP|¥|Yen|Yen|ين|Yen;money|IN|₹|Roupie indienne|Indian rupee|روبية هندية|Rupia india;money|MA|DH|Dirham marocain|Moroccan dirham|درهم مغربي|Dírham marroquí;money|KR|₩|Won|Won|وون|Won;money|RU|₽|Rouble|Rouble|روبل|Rublo;money|TR|₺|Livre turque|Turkish lira|ليرة تركية|Lira turca;money|BR|R$|Réal|Real|ريال برازيلي|Real;money|CH|CHF|Franc suisse|Swiss franc|فرنك سويسري|Franco suizo;money|SA|﷼|Riyal saoudien|Saudi riyal|ريال سعودي|Riyal saudí;money|VN|₫|Dong|Dong|دونغ|Dong;money|NG|₦|Naira|Naira|نايرا|Naira;money|CN|元|Yuan|Yuan|يوان|Yuan;animal|AU|🦘|Kangourou|Kangaroo|كنغر|Canguro;animal|CN|🐼|Panda géant|Giant panda|باندا عملاقة|Panda gigante;animal|KE|🦁|Lion|Lion|أسد|León;animal|TH|🐘|Éléphant d’Asie|Asian elephant|فيل آسيوي|Elefante asiático;animal|SA|🐪|Dromadaire|Dromedary|جمل عربي|Dromedario;animal|PE|🦙|Lama|Llama|لاما|Llama;animal|RU|🐻|Ours brun|Brown bear|دب بني|Oso pardo;animal|US|🦅|Pygargue à tête blanche|Bald eagle|نسر أصلع|Águila calva;animal|FR|🐓|Coq gaulois|Gallic rooster|ديك غالي|Gallo galo;animal|IN|🐯|Tigre du Bengale|Bengal tiger|نمر بنغالي|Tigre de Bengala;animal|TZ|🦒|Girafe|Giraffe|زرافة|Jirafa;animal|BW|🦓|Zèbre|Zebra|حمار وحشي|Cebra;animal|ES|🐂|Taureau|Bull|ثور|Toro;animal|FI|🦌|Renne|Reindeer|رنة|Reno;animal|BR|🦜|Ara|Macaw|ببغاء المكاو|Guacamayo".split(";").map((r,i)=>{const[k,c,em,f,e,a,es]=r.split("|");return{id:"s"+i,k,c,em,f,e,a,es,img:k==="money"?MNY[c]:undefined}});
 const CTS=[["food","Plats du monde","#d9480f"],["money","Monnaies du monde","#2b8a3e"],["animal","Animaux emblématiques","#a61e4d"]];
 let CPOOL=null;const cPool=()=>CPOOL||(CPOOL=MONU.map(x=>({...x})).filter(x=>x.img).concat(CMX));
-const cmName=x=>LANG==="es"&&x.es?x.es:x.em?(LANG==="en"?x.e:LANG==="ar"?x.a:x.f):monName(x),curl=(f,w=500)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width="+w;
+const cmName=x=>LANG==="es"&&x.es?x.es:x.em?(LANG==="en"?x.e:LANG==="ar"?x.a:x.f):monName(x),curl=(f,w=500)=>{const k=ckey(f);return CLOC.has(k)?"cards/"+k+".jpg":"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width="+w};
+// v18i : photos de l'album, des monuments, des monnaies et des passeports livrées avec le jeu (dossier cards/, liste cards/index.json,
+// fabriqués par outils/album-hors-ligne.mjs). Une photo absente de la liste vient toujours de Wikimedia.
+const ckey=f=>{let h=2166136261;for(const ch of String(f))h=Math.imul(h^ch.charCodeAt(0),16777619);return(h>>>0).toString(36)};
+const CLOC=new Set();try{fetch("cards/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(x=>CLOC.add(String(x)))}).catch(()=>{})}catch(e){};
 // album plus rapide : petites images (330 px), préchargées en arrière-plan (4 à la fois) avant que le joueur ouvre l'album ou un thème
 const CPRE=new Set();let cpreQ=[],cpreN=0;
 function cdPre(list){try{if(navigator.connection&&navigator.connection.saveData)return;for(const c of list){if(!c||!c.img)continue;const u=curl(c.img,330);if(!CPRE.has(u)){CPRE.add(u);cpreQ.push(u)}}const go=()=>{while(cpreN<4&&cpreQ.length){const im=new Image();cpreN++;im.onload=im.onerror=()=>{cpreN--;go()};im.decoding="async";im.src=cpreQ.shift()}};go()}catch(e){}}
