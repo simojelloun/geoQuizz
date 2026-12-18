@@ -2544,7 +2544,7 @@ function gbDraw(){
   if(!p)continue;
   const inz=!!o.c&&(z==="world"||inZM(o.c.c,z));
   ctx.fillStyle=o.id===okId?"#22c55e":o.id===noId?"#ef4444":o.id===10?GBICE:!o.c&&z!=="world"?GBOUT:inz||z==="world"?GBLAND:GBOUT;
-  ctx.fill(p,"evenodd");if(o.id===okId&&S.lastGood)gbFlag(ctx,p,o,M,R,cx,cy);ctx.strokeStyle=o.id===okId?"#0b6b2f":o.id===noId?"#8f1414":"rgba(24,84,52,.8)";ctx.stroke(p);
+  ctx.fill(p,"evenodd");if((o.id===okId&&S.lastGood)||(S.gbf&&S.gbf.g===S.gid&&S.gbf.s.has(o.id)))gbFlag(ctx,p,o,M,R,cx,cy);ctx.strokeStyle=o.id===okId?"#0b6b2f":o.id===noId?"#8f1414":"rgba(24,84,52,.8)";ctx.stroke(p);
   G.hit.push([o,p,inz]);
  }
  // ombre et reflet : l'effet de sphère
@@ -5621,7 +5621,7 @@ function joker(id){
 function answer(k){
  if(S.locked)return;S.locked=true;clearInterval(S.t);S.pick=k;
  const q=S.qs[S.i],good=k!==null&&(q.m==="fm"?+k===q.a.n3:q.m==="wf"||q.m==="wc"?typedOk(q,k):right(q,q.o[k])),el=TT()?TT()-S.left:(performance.now()-S.qt0)/1000;
- clearInterval(S.bt);S.lastGood=good;if(good)setTimeout(mapFlag,40);S.typed=typeof k==="string"?k:"";
+ clearInterval(S.bt);S.lastGood=good;if(good)setTimeout(mapFlag,40);if(good&&q.m==="fm"){if(!S.gbf||S.gbf.g!==S.gid)S.gbf={g:S.gid,s:new Set()};S.gbf.s.add(q.a.n3)}S.typed=typeof k==="string"?k:"";
  try{const pf=pwFam(q.m),pz=q.a&&ZN[q.a.c];if(pf&&PWZ.includes(pz)){const pk=pf+"_"+pz,po=(S.pwq=S.pwq||{})[pk]||[0,0];S.pwq[pk]=[po[0]+(good?1:0),po[1]+1]}}catch(e){}
  S.gain=0;
  if(good){if(q.a.c)(S.okc=S.okc||[]).push(q.a.c);S.good++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.gain=S.mode==="rev"?10:Math.round((100+(S.mode==="chr"?0:50*Math.max(0,BW()-el)/BW()))*(S.mode==="duel"?2:LV[S.lv].coef));S.score+=S.gain;if(S.mode==="rev")S.mast.push(q.a.c)}
