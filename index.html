@@ -2327,6 +2327,17 @@ function gbRing(p,g,M,R,cx,cy,tol){
  p.closePath();return true;
 }
 function gbMat(lon,lat){const l=lon*DEG,f=lat*DEG,sl=Math.sin(l),cl=Math.cos(l),sf=Math.sin(f),cf=Math.cos(f);return[cl,0,-sl,-sl*sf,cf,-cl*sf,sl*cf,sf,cl*cf]}
+// v18z : bonne réponse = le pays est rempli avec son drapeau
+const GBF={};
+function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let im=GBF[code];if(!im){im=GBF[code]=new Image();im.onload=()=>{im.ok=1;try{if(GBS)GBS.dirty=true}catch(e){}};im.src=furl(code)}if(!im.ok)return;
+ const c=o.ctr,sx=cx+R*(M[0]*c[0]+M[2]*c[2]),sy=cy-R*(M[3]*c[0]+M[4]*c[1]+M[5]*c[2]),r0=Math.max(R*Math.sin(Math.min(o.rad,1.2)),6),s=2*r0*1.08,nw=im.naturalWidth||640,nh=im.naturalHeight||480,k=Math.max(s/nw,s/nh),w=nw*k,h=nh*k;
+ ctx.save();ctx.clip(p,"evenodd");ctx.drawImage(im,sx-w/2,sy-h/2,w,h);ctx.restore()}catch(e){}}
+function mapFlag(){try{if(S.view!=="play"||!S.locked||!S.lastGood)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;
+ const sv=q.m==="cm"?app.querySelector(".opt.ok svg.cmap"):app.querySelector(".card.pq svg.cmap");if(!sv||sv.dataset.fl)return;const tg=sv.querySelector(".tg");if(!tg)return;sv.dataset.fl=1;
+ const b=tg.getBBox(),id="mf"+(S.gid||0)+"_"+S.i,NS="http://www.w3.org/2000/svg",df=document.createElementNS(NS,"defs"),pt=document.createElementNS(NS,"pattern"),im=document.createElementNS(NS,"image"),w=Math.max(b.width,8),h=Math.max(b.height,8);
+ pt.setAttribute("id",id);pt.setAttribute("patternUnits","userSpaceOnUse");pt.setAttribute("x",b.x);pt.setAttribute("y",b.y);pt.setAttribute("width",w);pt.setAttribute("height",h);
+ im.setAttribute("href",furl(q.a.c));im.setAttribute("width",w);im.setAttribute("height",h);im.setAttribute("preserveAspectRatio","xMidYMid slice");
+ pt.appendChild(im);df.appendChild(pt);sv.insertBefore(df,sv.firstChild);tg.style.setProperty("fill","url(#"+id+")","important");tg.style.setProperty("stroke","#0c1b2e","important");tg.setAttribute("stroke-width","1.2")}catch(e){}}
 function gbDraw(){
  const G=GBS,cv=G.cv,ctx=G.ctx,dpr=G.dpr,W=cv.width,H=cv.height,V=S.gb,cx=W/2,cy=H/2,R=G.base*V.k,M=gbMat(V.lon,V.lat),geo=gbGeo(),z=S.zone||"world";
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
@@ -2354,7 +2365,7 @@ function gbDraw(){
   if(!p)continue;
   const inz=!!o.c&&(z==="world"||inZM(o.c.c,z));
   ctx.fillStyle=o.id===okId?"#22c55e":o.id===noId?"#ef4444":o.id===10?GBICE:!o.c&&z!=="world"?GBOUT:inz||z==="world"?GBLAND:GBOUT;
-  ctx.fill(p,"evenodd");ctx.strokeStyle=o.id===okId?"#0b6b2f":o.id===noId?"#8f1414":"rgba(24,84,52,.8)";ctx.stroke(p);
+  ctx.fill(p,"evenodd");if(o.id===okId&&S.lastGood)gbFlag(ctx,p,o,M,R,cx,cy);ctx.strokeStyle=o.id===okId?"#0b6b2f":o.id===noId?"#8f1414":"rgba(24,84,52,.8)";ctx.stroke(p);
   G.hit.push([o,p,inz]);
  }
  // ombre et reflet : l'effet de sphère
@@ -2960,7 +2971,7 @@ const discPl=(d,k)=>{try{if(+((d&&d.gc)||{})[k]>0)return true;if(k==="mc")return
 const discOf=d=>{const done=DISC.filter(([k])=>discPl(d,k)).length;return{done,next:DISC.find(([k])=>!discPl(d,k)),on:!!d&&!!S.uid&&!ADM()&&!d.dsc&&(+d.p||0)>=1}};
 function discGo(k){const e=DISC.find(x=>x[0]===k);if(!e)return;S.mode=k;S.sec=e[1];S.special=0;S.zf=null;S.zone=e[1]==="m"?"world":null;S.lv=1;S.endBack=0;start(Date.now()%2147483647,1)}
 // ===== v18h : classes d'écran (partie, fin) pour le CSS, chrono qui rougit, défis repliés sur l'accueil =====
-setInterval(()=>{try{const r=document.documentElement,v=S.view;if(v==="play")qFit(1);else qFitOff();r.classList.toggle("gq-play",v==="play");xshAdd();r.classList.toggle("gq-end",v==="end");const t=document.getElementById("ts");if(t){const n=parseInt(t.textContent);t.classList.toggle("lo",v==="play"&&n>=0&&n<=3)}}catch(e){}},250);
+setInterval(()=>{try{const r=document.documentElement,v=S.view;if(v==="play"){qFit(1);mapFlag()}else qFitOff();r.classList.toggle("gq-play",v==="play");xshAdd();r.classList.toggle("gq-end",v==="end");const t=document.getElementById("ts");if(t){const n=parseInt(t.textContent);t.classList.toggle("lo",v==="play"&&n>=0&&n<=3)}}catch(e){}},250);
 function tdyFold(){try{const c=document.querySelector(".card.tdy");if(!c||c.dataset.fd)return;c.dataset.fd=1;const rows=[...c.children].filter(e=>!e.classList.contains("tdh")&&!e.classList.contains("tdf")&&!e.classList.contains("drc"));if(rows.length<=5)return;
  const ex=rows.slice(4);ex.forEach(e=>{e.classList.add("tdx");const n=e.nextElementSibling;if(n&&n.classList.contains("drc"))n.classList.add("tdx")});
  const b=document.createElement("button");b.type="button";b.className="tdmore";const lab=()=>S.tdyOpen?tr("Voir moins"):tr("Voir tous les défis")+" ("+rows.length+")";b.textContent=lab();
@@ -5423,7 +5434,7 @@ function joker(id){
 function answer(k){
  if(S.locked)return;S.locked=true;clearInterval(S.t);S.pick=k;
  const q=S.qs[S.i],good=k!==null&&(q.m==="fm"?+k===q.a.n3:q.m==="wf"||q.m==="wc"?typedOk(q,k):right(q,q.o[k])),el=TT()?TT()-S.left:(performance.now()-S.qt0)/1000;
- clearInterval(S.bt);S.lastGood=good;S.typed=typeof k==="string"?k:"";
+ clearInterval(S.bt);S.lastGood=good;if(good)setTimeout(mapFlag,40);S.typed=typeof k==="string"?k:"";
  try{const pf=pwFam(q.m),pz=q.a&&ZN[q.a.c];if(pf&&PWZ.includes(pz)){const pk=pf+"_"+pz,po=(S.pwq=S.pwq||{})[pk]||[0,0];S.pwq[pk]=[po[0]+(good?1:0),po[1]+1]}}catch(e){}
  S.gain=0;
  if(good){if(q.a.c)(S.okc=S.okc||[]).push(q.a.c);S.good++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.gain=S.mode==="rev"?10:Math.round((100+(S.mode==="chr"?0:50*Math.max(0,BW()-el)/BW()))*(S.mode==="duel"?2:LV[S.lv].coef));S.score+=S.gain;if(S.mode==="rev")S.mast.push(q.a.c)}
