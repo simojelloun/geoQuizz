@@ -2491,7 +2491,7 @@ function mapKd(x,w){const[l0,b0,l1,b1,W,H]=w,sx=W/(l1-l0),sy=H/(b1-b0);let s="";
   if(b+sh<l0||a+sh>l1||d<b0||c>b1)return;
   p.forEach(r=>{let lx=1e9,ly=1e9,n=0,t="";for(let i=0;i<r.length;i++){const X=(r[i][0]+sh-l0)*sx,Y=(b1-r[i][1])*sy;if(i&&i<r.length-1&&Math.abs(X-lx)<.4&&Math.abs(Y-ly)<.4)continue;t+=(n?"L":"M")+X.toFixed(1)+" "+Y.toFixed(1);lx=X;ly=Y;n++}if(n>2)s+=t+"Z"})});
  return s}
-function mapKeep(){try{if(S.view!=="play"||!MAPS)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;const F=S.mpf;if(!F||F.g!==S.gid||!F.s.size)return;
+function mapKeep(){return; /* v18nf : désactivé à la demande de Simo */ try{if(S.view!=="play"||!MAPS)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;const F=S.mpf;if(!F||F.g!==S.gid||!F.s.size)return;
  const NS="http://www.w3.org/2000/svg";
  app.querySelectorAll("svg.cmap[data-k]").forEach((sv,si)=>{if(sv.dataset.kp===String(F.s.size))return;sv.dataset.kp=F.s.size;sv.querySelectorAll(".kp,.kpd").forEach(e=>e.remove());
   const k=sv.dataset.k,w=MCW[k],own=k.slice(0,-1),tg=sv.querySelector(".tg");if(!w||!tg)return;
@@ -2503,7 +2503,7 @@ function mapKeep(){try{if(S.view!=="play"||!MAPS)return;const q=S.qs&&S.qs[S.i];
     im.setAttribute("href",furl(c));im.setAttribute("x",(w0+2-fw)/2-1);im.setAttribute("y",(h0+2-fh)/2-1);im.setAttribute("width",fw+2);im.setAttribute("height",fh+2);im.setAttribute("preserveAspectRatio","none");
     pt.appendChild(im);df.appendChild(pt);sv.insertBefore(df,sv.firstChild);pa.style.setProperty("fill","url(#"+id+")","important")}catch(e){}};
    pic.src=furl(c)})})}catch(e){}}
-function mapFlag(){try{if(S.view!=="play"||!S.locked||!S.lastGood)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;
+function mapFlag(){return; /* v18nf : désactivé à la demande de Simo */ try{if(S.view!=="play"||!S.locked||!S.lastGood)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;
  const sv=q.m==="cm"?app.querySelector(".opt.ok svg.cmap"):app.querySelector(".card.pq svg.cmap");if(!sv||sv.dataset.fl)return;const tg=sv.querySelector(".tg");if(!tg)return;sv.dataset.fl=1;
  const code=q.a.c,id="mf"+(S.gid||0)+"_"+S.i,NS="http://www.w3.org/2000/svg",pic=new Image();
  // le drapeau couvre tout le cadre du pays (taille calculée ici : aucune zone vide), un peu étiré si le pays est très allongé
