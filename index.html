@@ -2249,15 +2249,16 @@ const PLC={base:"",txt:null,at:0,seq:0,gen:0,pend:null,mine:new Map()};
 const plDrop=()=>{PLC.gen++;PLC.at=0;PLC.txt=null;PLC.pend=null};
 const plPut=(id,o)=>{const t=o==null?null:JSON.stringify(o);if(t&&t.includes('".sv"')){PLC.mine.delete(id);return plDrop()}PLC.mine.set(id,{n:++PLC.seq,t})};
 const plTouch=path=>{const m=/^players\/([^\/]+)(\/.*)?$/.exec(path);if(!m||m[2]==="/ts")return;PLC.mine.delete(m[1]);plDrop()};
-async function plGet(base,max){
- if(PLC.base!==base){PLC.base=base;PLC.mine.clear();plDrop()}
+async function plGet(base,max,full){
+ const src=PUBON()&&!full?"pub":"players",bk=base+"|"+src;
+ if(PLC.base!==bk){PLC.base=bk;PLC.mine.clear();plDrop()}
  let txt=PLC.txt;
  if(txt===null||!max||Date.now()-PLC.at>=max){
   let p=PLC.pend;
   if(!p||!max||Date.now()-p.t>15000){
    const gen=PLC.gen,s0=PLC.seq,t=Date.now();
    p={t,s0};PLC.pend=p;
-   p.q=(async()=>{try{const r=await fetch(`${base}/players.json`+await aq());if(!r.ok)throw 0;const body=await r.text();JSON.parse(body);
+   p.q=(async()=>{try{const r=await fetch(`${base}/${src}.json`+await aq());if(!r.ok)throw 0;const body=await r.text();JSON.parse(body);
      if(gen===PLC.gen&&t>=PLC.at){PLC.txt=body;PLC.at=t;for(const[k,v]of PLC.mine)if(v.n<=s0)PLC.mine.delete(k)}return body}
     finally{if(PLC.pend===p)PLC.pend=null}})();
   }
@@ -2267,12 +2268,27 @@ async function plGet(base,max){
  for(const[k,m]of PLC.mine){if(m.t===null)delete v[k];else v[k]=JSON.parse(m.t)}
  return v;
 }
+// ===== v18e : CLASSEMENT LÉGER (anti-triche + vitesse) =====
+// pub/<uid> = copie publique réduite de la fiche (pseudo, scores, ligue, avatar). Les classements la lisent au lieu de tout players/ quand cfg/pub = true.
+// Les règles Firebase valident pub/ (plafonds, une écriture toutes les 30 s) : un score impossible n'y entre pas.
+const PUBF=["u","k","x","m","b","wk","wkp","lg","dc","tn","hw","g","pm","av","ph","bpf","bn"];
+const pubOf=d=>{const o={};if(!d||typeof d!=="object")return o;PUBF.forEach(f=>{if(d[f]!=null)o[f]=d[f]});if(o.dc)o.dc={d:o.dc.d,s:+o.dc.s||0};if(o.m&&typeof o.m==="object"){const m={};for(const k in o.m)if(+o.m[k]>0)m[k]=+o.m[k];if(Object.keys(m).length)o.m=m;else delete o.m}const h=d.sh;if(h&&typeof h==="object"){const x={};["av","fr","o"].forEach(f=>{if(h[f]!=null)x[f]=h[f]});if(Object.keys(x).length)o.sh=x}return o};
+const PUBON=()=>!!AUTH&&LS("gq-pub","")==="1",PUBL=new Map(),PUBQ=new Map();
+function pubSync(base,id,o,retry){if(!AUTH||!SES||!id)return;const prev=PUBQ.get(id)||Promise.resolve();const job=prev.then(async()=>{try{
+  if(o==null){PUBL.delete(id);await fetch(`${base}/pub/${id}.json`+await aq(),{method:"DELETE"});return}
+  const p=pubOf(o),t=JSON.stringify(p);if(PUBL.get(id)===t)return;p.ts={".sv":"timestamp"};
+  const r=await fetch(`${base}/pub/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(p)});
+  if(r.ok)PUBL.set(id,t);else if(!retry&&r.status!==401)setTimeout(()=>pubSync(base,id,GPV[id]||o,1),31000)}catch(e){}});PUBQ.set(id,job)}
+function pubMir(path,o,patch){const m=/^players\/([^\/]+)(?:\/([^\/]+))?$/.exec(path);if(!m||!AUTH)return;const id=m[1],f=m[2];let url,body,meth="PUT";
+ if(f){if(!PUBF.includes(f))return;url=`pub/${id}/${f}`;body=o==null?null:f==="dc"?{d:o.d,s:+o.s||0}:o}
+ else if(patch&&o){const x={};Object.keys(o).forEach(k=>{if(PUBF.includes(k))x[k]=o[k]});if(!Object.keys(x).length)return;url=`pub/${id}`;body=x;meth="PATCH"}else return;
+ PUBL.delete(id);aq().then(q=>fetch(`${FBU()}/${url}.json`+q,{method:meth,body:JSON.stringify(body)})).catch(()=>{})}
 const RDB=base=>({collection:c=>({
  doc:id=>({
   get:async()=>{const r=await fetch(`${base}/${c}/${id}.json`+await aq());if(!r.ok)throw 0;const v=await r.json();if(c==="players")GPV[id]=v;return{exists:v!=null,data:()=>v}},
-  set:async o=>{const pv=c==="players"?GPV[id]:undefined;if(c==="players"&&o&&typeof o==="object"&&!ADM()){try{let cur=pv;if(!cur){const g=await fetch(`${base}/${c}/${id}.json`+await aq());if(g.ok)cur=await g.json()}if(cur&&typeof cur==="object"&&Object.keys(cur).length>=8&&Object.keys(o).length<Object.keys(cur).length/2){try{console.warn("gq: écriture du profil refusée (données incomplètes)")}catch(e){}throw 0}}catch(e){if(e===0)throw 0}}if(c==="players"&&o&&typeof o==="object"&&(o.pr!==undefined||o.pg!==undefined)){o={...o};delete o.pr;delete o.pg}const r=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});if(!r.ok){let ok2=false;try{if(c==="players"&&(r.status===401||r.status===403)&&o&&o.gd&&+o.gd.n>10){LSset("gq-cap",String(UD()));const ex=+o.gd.n-10;o.gd={...o.gd,n:10};o.gm=Math.max(0,(+o.gm||0)-ex);const r2=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});ok2=r2.ok}}catch(e){}if(!ok2)throw 0}if(c==="players"){plPut(id,o);GPV[id]=o;if(pv&&o&&typeof S!=="undefined"&&id===S.uid)gemStat(Math.max(0,gemsOf(pv)-gemsOf(o)),Math.max(0,(+o.gb||0)-(+pv.gb||0)))}},
-  delete:async()=>{const r=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"DELETE"});if(!r.ok)throw 0;if(c==="players")plPut(id,null)}}),
- get:async o=>{let v;if(c==="players")v=await plGet(base,o&&o.max!==undefined?o.max:180000);else{const r=await fetch(`${base}/${c}.json`+await aq());if(!r.ok)throw 0;v=(await r.json())||{}}return{docs:Object.entries(v).map(([id,x])=>({id,data:()=>x}))}}
+  set:async o=>{const pv=c==="players"?GPV[id]:undefined;if(c==="players"&&o&&typeof o==="object"&&!ADM()){try{let cur=pv;if(!cur){const g=await fetch(`${base}/${c}/${id}.json`+await aq());if(g.ok)cur=await g.json()}if(cur&&typeof cur==="object"&&Object.keys(cur).length>=8&&Object.keys(o).length<Object.keys(cur).length/2){try{console.warn("gq: écriture du profil refusée (données incomplètes)")}catch(e){}throw 0}}catch(e){if(e===0)throw 0}}if(c==="players"&&o&&typeof o==="object"&&(o.pr!==undefined||o.pg!==undefined)){o={...o};delete o.pr;delete o.pg}const r=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});if(!r.ok){let ok2=false;try{if(c==="players"&&(r.status===401||r.status===403)&&o&&o.gd&&+o.gd.n>10){LSset("gq-cap",String(UD()));const ex=+o.gd.n-10;o.gd={...o.gd,n:10};o.gm=Math.max(0,(+o.gm||0)-ex);const r2=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});ok2=r2.ok}}catch(e){}if(!ok2)throw 0}if(c==="players"){plPut(id,o);GPV[id]=o;pubSync(base,id,o);if(pv&&o&&typeof S!=="undefined"&&id===S.uid)gemStat(Math.max(0,gemsOf(pv)-gemsOf(o)),Math.max(0,(+o.gb||0)-(+pv.gb||0)))}},
+  delete:async()=>{const r=await fetch(`${base}/${c}/${id}.json`+await aq(),{method:"DELETE"});if(!r.ok)throw 0;if(c==="players"){plPut(id,null);pubSync(base,id,null)}}}),
+ get:async o=>{let v;if(c==="players")v=await plGet(base,o&&o.max!==undefined?o.max:180000,!!(o&&o.full));else{const r=await fetch(`${base}/${c}.json`+await aq());if(!r.ok)throw 0;v=(await r.json())||{}}return{docs:Object.entries(v).map(([id,x])=>({id,data:()=>x}))}}
 })});
 async function claimLocal(raw){
  const name=raw.trim().replace(/\s+/g," "),key=slug(name);
@@ -2732,8 +2748,8 @@ function rulesOv(){
 // ===== DUEL EN DIRECT & GROUPES PRIVÉS (Firebase) =====
 const FBU=()=>FIREBASE_URL.replace(/\/+$/,"");
 async function rget(path){const r=await fetch(`${FBU()}/${path}.json`+await aq());if(!r.ok)throw E("NET");return r.json()}
-async function rpatch(path,o){const r=await fetch(`${FBU()}/${path}.json`+await aq(),{method:"PATCH",body:JSON.stringify(o)});plTouch(path);if(!r.ok)throw E("WRITE")}
-async function rput(path,o){const r=await fetch(`${FBU()}/${path}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});plTouch(path);if(!r.ok)throw E("WRITE")}
+async function rpatch(path,o){const r=await fetch(`${FBU()}/${path}.json`+await aq(),{method:"PATCH",body:JSON.stringify(o)});plTouch(path);if(!r.ok)throw E("WRITE");pubMir(path,o,1)}
+async function rput(path,o){const r=await fetch(`${FBU()}/${path}.json`+await aq(),{method:"PUT",body:JSON.stringify(o)});plTouch(path);if(!r.ok)throw E("WRITE");pubMir(path,o,0)}
 const CODEA="ABCDEFGHJKMNPQRSTUVWXYZ23456789",mkCode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>CODEA[b%CODEA.length]).join("");
 function stopPoll(){clearInterval(S.dpoll);S.dpoll=null}
 const oneAtATime=f=>{let b=0;return async()=>{if(b&&Date.now()-b<10000)return;const me=b=Date.now();try{await f()}finally{if(b===me)b=0}}};
@@ -3234,6 +3250,7 @@ async function rsOnce(){
 async function metaSync(){
  const job=(async()=>{
   if(AUTH&&S.uid&&S.adm===undefined){try{S.adm=(await rget("admins/"+S.uid))===true}catch(e){}}
+   if(AUTH){try{const v=(await rget("cfg/pub"))===true?"1":"0";if(LS("gq-pub","")!==v){LSset("gq-pub",v);plDrop()}}catch(e){}}
   if(NATIVE&&RCK()){try{const id=AUTH&&S.uid?S.uid:null;
    if(!S.rcOn){await rcCall("configure",id?{apiKey:RCK(),appUserID:id}:{apiKey:RCK()});S.rcOn=id||"anon"}
    else if(id&&S.rcOn!==id){await rcCall("logIn",{appUserID:id});S.rcOn=id}}catch(e){}
@@ -3841,7 +3858,7 @@ function dashPlayer(uid){
 }
 async function dashScreen(){
  S.view="dash";app.innerHTML=`<div class="rh"><button class="bk" id="bk" aria-label="Retour">‹</button><h1>Tableau de bord<span>.</span></h1></div><div class="card"><p class="mute">Chargement…</p></div>`;$("bk").onclick=settings;
- try{const q=await aq(),r=await fetch(`${FBU()}/stats.json${q}${q?"&":"?"}orderBy=%22%24key%22&limitToLast=31`);if(!r.ok)throw E("NET");const st=await r.json()||{},snap=await DB.collection("players").get({max:0}),plist=docsAll(snap).filter(d=>d.data()&&d.data().u).map(d=>({id:d.id,d:d.data()})),reg=plist.length;let em={},rp={};try{em=await rget("emails")||{}}catch(e){}try{rp=await rget("reports")||{}}catch(e){}
+ try{const q=await aq(),r=await fetch(`${FBU()}/stats.json${q}${q?"&":"?"}orderBy=%22%24key%22&limitToLast=31`);if(!r.ok)throw E("NET");const st=await r.json()||{},snap=await DB.collection("players").get({max:0,full:1}),plist=docsAll(snap).filter(d=>d.data()&&d.data().u).map(d=>({id:d.id,d:d.data()})),reg=plist.length;let em={},rp={};try{em=await rget("emails")||{}}catch(e){}try{rp=await rget("reports")||{}}catch(e){}
   for(const x of plist){if(x.d.em){if(!em[x.id])em[x.id]=x.d.em;try{await rput("emails/"+x.id,x.d.em);await rput(`players/${x.id}/em`,null);delete x.d.em}catch(e){}}}S.dash={st,plist,em,rp};
   if(S.view!=="dash")return;
    dashDraw();
@@ -3897,6 +3914,14 @@ function dashCharts(st,plist){
  ${card("Top 10 niveau (XP)","Expérience totale",hbar(top(x=>+x.d.x||0),PAL[0]))}
  ${card("Top 10 de la semaine","Score de la semaine en cours",hbar(top(x=>x.d.wk&&x.d.wk.w===wk?+x.d.wk.s||0:0),PAL[2]))}
  ${card("Top 10 parties jouées","Nombre total de parties",hbar(top(x=>+x.d.p||0),PAL[5]))}`}
+// v18e : carte admin du tableau de bord pour remplir pub/ et activer la lecture du classement léger
+async function pubCard(){if(!ADM()||S.view!=="dash"||!S.dash||$("pubc"))return;const pl=S.dash.plist;let n="?";try{const q=await aq(),r=await fetch(`${FBU()}/pub.json${q}${q?"&":"?"}shallow=true`);if(r.ok)n=Object.keys((await r.json())||{}).length}catch(e){}
+ if(S.view!=="dash"||$("pubc"))return;const on=LS("gq-pub","")==="1";
+ app.insertAdjacentHTML("beforeend",`<div class="card" id="pubc"><b class="h3">Classement léger</b><p class="mute" style="text-align:left;margin:4px 0 8px">${n} fiches publiques pour ${pl.length} joueurs. Lecture du classement léger : ${on?"activée":"désactivée"}.</p><button class="btn alt" id="pubf">Remplir les fiches publiques</button><button class="btn alt" id="pubt">${on?"Désactiver":"Activer"} la lecture</button><p class="mute" id="pubm" role="status"></p></div>`);
+ $("pubf").onclick=async()=>{const b=$("pubf");b.disabled=true;let ok=0,ko=0;for(const x of pl){try{const p=pubOf(x.d);p.ts={".sv":"timestamp"};const r=await fetch(`${FBU()}/pub/${x.id}.json`+await aq(),{method:"PUT",body:JSON.stringify(p)});if(r.ok)ok++;else ko++}catch(e){ko++}const m=$("pubm");if(m)m.textContent=`${ok} écrites, ${ko} refusées`}b.disabled=false};
+ $("pubt").onclick=async()=>{try{await rput("cfg/pub",!on);LSset("gq-pub",on?"0":"1");plDrop();const c=$("pubc");if(c)c.remove();pubCard()}catch(e){const m=$("pubm");if(m)m.textContent="Écriture refusée : colle d’abord les nouvelles règles Firebase."}};
+}
+{const dd0=dashDraw;dashDraw=function(){const r=dd0.apply(this,arguments);try{pubCard()}catch(e){}return r}}
 function dashDraw(){
  if(S.view!=="dash"&&S.view!=="dashp")return;S.view="dash";const {st,plist,em}=S.dash,reg=plist.length;
   const days=Array.from({length:14},(_,i)=>dk(-i)),P1=k=>Object.keys(st[k]||{}),G1=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.g||0),0),GS=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.s||0),0),GB=k=>Object.values(st[k]||{}).reduce((a,v)=>a+(+v.b||0),0),gsm=Math.max(1,...days.map(GS)),mx=Math.max(1,...days.map(k=>P1(k).length));
@@ -4039,14 +4064,14 @@ function statBump(job){if(!AUTH)return;try{const st=stCur();st.g++;const k=job.t
 function gemStat(sp,bu){if(!AUTH||!S.uid||!(sp>0||bu>0))return;try{const st=stCur();st.s=(+st.s||0)+sp;st.b=(+st.b||0)+bu;stPut(st)}catch(e){}}
 const Q={get:()=>{try{return JSON.parse(LS("gq-q","[]"))}catch(e){return[]}},set:a=>LSset("gq-q",JSON.stringify(a))};
 async function flushQueue(){
- if(!DB||!S.uid||S.flushing)return;const q=Q.get().filter(j=>j.uid===S.uid);if(!q.length)return;S.flushing=1;
+ if(!DB||!S.uid||S.flushing)return;const q=Q.get().filter(j=>j.uid===S.uid&&Date.now()-parseInt(j.id)<864e5).slice(-3);Q.set(q);if(!q.length)return;S.flushing=1;
  try{for(const j of q){await saveJob(j);Q.set(Q.get().filter(x=>x.id!==j.id))}}catch(e){}S.flushing=0;
 }
 window.addEventListener("online",()=>flushQueue().then(()=>{if(S.view==="home")home()}));
 async function save(){
  if(!DB||!S.uid)return null;
  const job=jobOf();
- try{return await saveJob(job)}catch(e){if(REMOTE){Q.set([...Q.get(),{...job,uid:S.uid,id:Date.now()+"-"+Math.random()}]);return"queued"}return"err"}
+ try{return await saveJob(job)}catch(e){if(REMOTE){Q.set([...Q.get(),{...job,uid:S.uid,id:Date.now()+"-"+Math.random()}].slice(-3));return"queued"}return"err"}
 }
 const LEAGUES=[["Bronze","#b7793f"],["Argent","#7f8fa6"],["Or","#d49a00"],["Saphir","#0b5cad"],["Diamant","#12a594"]];
 const wkScore=(p,w)=>p&&p.wk&&p.wk.w===w?+p.wk.s||0:p&&p.wkp&&p.wkp.w===w?+p.wkp.s||0:0;
