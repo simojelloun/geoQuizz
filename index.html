@@ -2330,14 +2330,27 @@ function gbMat(lon,lat){const l=lon*DEG,f=lat*DEG,sl=Math.sin(l),cl=Math.cos(l),
 // v18z : bonne réponse = le pays est rempli avec son drapeau
 const GBF={};
 function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let im=GBF[code];if(!im){im=GBF[code]=new Image();im.onload=()=>{im.ok=1;try{if(GBS)GBS.dirty=true}catch(e){}};im.src=furl(code)}if(!im.ok)return;
- const c=o.ctr,sx=cx+R*(M[0]*c[0]+M[2]*c[2]),sy=cy-R*(M[3]*c[0]+M[4]*c[1]+M[5]*c[2]),r0=Math.max(R*Math.sin(Math.min(o.rad,1.2)),6),s=2*r0*1.08,nw=im.naturalWidth||640,nh=im.naturalHeight||480,k=Math.max(s/nw,s/nh),w=nw*k,h=nh*k;
- ctx.save();ctx.clip(p,"evenodd");ctx.drawImage(im,sx-w/2,sy-h/2,w,h);ctx.restore()}catch(e){}}
+ // un drapeau sur les grandes parties du pays réunies, et un drapeau à part sur chaque partie éloignée (îles, Alaska…) : aucune zone ne reste sans drapeau
+ const nw=im.naturalWidth||640,nh=im.naturalHeight||480,B=[];let mx=0;
+ for(const r of o.rings){if(M[6]*r.c[0]+M[7]*r.c[1]+M[8]*r.c[2]<=-r.sr)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const v=r.v;
+  for(let i=0;i<r.n;i++){const X=v[i*3],Y=v[i*3+1],Z=v[i*3+2];if(M[6]*X+M[7]*Y+M[8]*Z<=0)continue;const x=cx+R*(M[0]*X+M[2]*Z),y=cy-R*(M[3]*X+M[4]*Y+M[5]*Z);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<x0)continue;B.push([x0-1,y0-1,x1+1,y1+1,r.sr]);if(r.sr>mx)mx=r.sr}
+ if(!B.length)return;const m=[1e9,1e9,-1e9,-1e9];B.forEach(b=>{if(b[4]>=mx*.6){m[0]=Math.min(m[0],b[0]);m[1]=Math.min(m[1],b[1]);m[2]=Math.max(m[2],b[2]);m[3]=Math.max(m[3],b[3])}});
+ // pays très allongé : le drapeau est un peu étiré (1,8 fois au plus) pour qu'on en voie davantage
+ const put=b=>{const w0=Math.max(b[2]-b[0],4),h0=Math.max(b[3]-b[1],4),f=nw/nh*Math.max(1/1.8,Math.min(1.8,(w0/h0)/(nw/nh))),k=Math.max(w0/f,h0),w=f*k,h=k;ctx.drawImage(im,(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h)};
+ ctx.save();ctx.clip(p,"evenodd");
+ B.forEach(b=>{if(b[4]<mx*.6&&!(b[0]>=m[0]&&b[1]>=m[1]&&b[2]<=m[2]&&b[3]<=m[3])){ctx.save();ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();put(b);ctx.restore()}});
+ ctx.save();ctx.beginPath();ctx.rect(m[0],m[1],m[2]-m[0],m[3]-m[1]);ctx.clip();put(m);ctx.restore();
+ ctx.restore()}catch(e){}}
 function mapFlag(){try{if(S.view!=="play"||!S.locked||!S.lastGood)return;const q=S.qs&&S.qs[S.i];if(!q||(q.m!=="cm"&&q.m!=="mc"))return;
  const sv=q.m==="cm"?app.querySelector(".opt.ok svg.cmap"):app.querySelector(".card.pq svg.cmap");if(!sv||sv.dataset.fl)return;const tg=sv.querySelector(".tg");if(!tg)return;sv.dataset.fl=1;
- const b=tg.getBBox(),id="mf"+(S.gid||0)+"_"+S.i,NS="http://www.w3.org/2000/svg",df=document.createElementNS(NS,"defs"),pt=document.createElementNS(NS,"pattern"),im=document.createElementNS(NS,"image"),w=Math.max(b.width,8),h=Math.max(b.height,8);
- pt.setAttribute("id",id);pt.setAttribute("patternUnits","userSpaceOnUse");pt.setAttribute("x",b.x);pt.setAttribute("y",b.y);pt.setAttribute("width",w);pt.setAttribute("height",h);
- im.setAttribute("href",furl(q.a.c));im.setAttribute("width",w);im.setAttribute("height",h);im.setAttribute("preserveAspectRatio","xMidYMid slice");
- pt.appendChild(im);df.appendChild(pt);sv.insertBefore(df,sv.firstChild);tg.style.setProperty("fill","url(#"+id+")","important");tg.style.setProperty("stroke","#0c1b2e","important");tg.setAttribute("stroke-width","1.2")}catch(e){}}
+ const code=q.a.c,id="mf"+(S.gid||0)+"_"+S.i,NS="http://www.w3.org/2000/svg",pic=new Image();
+ // le drapeau couvre tout le cadre du pays (taille calculée ici : aucune zone vide), un peu étiré si le pays est très allongé
+ pic.onload=()=>{try{if(!sv.isConnected)return;const b=tg.getBBox(),w0=Math.max(b.width,8),h0=Math.max(b.height,8),fa=(pic.naturalWidth||3)/(pic.naturalHeight||2),f=fa*Math.max(1/1.8,Math.min(1.8,(w0/h0)/fa)),k=Math.max(w0/f,h0),w=f*k,h=k,df=document.createElementNS(NS,"defs"),pt=document.createElementNS(NS,"pattern"),im=document.createElementNS(NS,"image");
+  pt.setAttribute("id",id);pt.setAttribute("patternUnits","userSpaceOnUse");pt.setAttribute("x",b.x-1);pt.setAttribute("y",b.y-1);pt.setAttribute("width",w0+2);pt.setAttribute("height",h0+2);
+  im.setAttribute("href",furl(code));im.setAttribute("x",(w0+2-w)/2-1);im.setAttribute("y",(h0+2-h)/2-1);im.setAttribute("width",w+2);im.setAttribute("height",h+2);im.setAttribute("preserveAspectRatio","none");
+  pt.appendChild(im);df.appendChild(pt);sv.insertBefore(df,sv.firstChild);tg.style.setProperty("fill","url(#"+id+")","important");tg.style.setProperty("stroke","#0c1b2e","important");tg.setAttribute("stroke-width","1.2")}catch(e){}};
+ pic.src=furl(code)}catch(e){}}
 function gbDraw(){
  const G=GBS,cv=G.cv,ctx=G.ctx,dpr=G.dpr,W=cv.width,H=cv.height,V=S.gb,cx=W/2,cy=H/2,R=G.base*V.k,M=gbMat(V.lon,V.lat),geo=gbGeo(),z=S.zone||"world";
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
