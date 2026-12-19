@@ -4121,7 +4121,8 @@ async function adDgRun(){/*v19dg*/if(!ADM()||S.adDg)return;S.adDg=1;const out=[]
  await t1("3 interstitiel test","prepareInterstitial",{adId:"ca-app-pub-3940256099942544/4411468910",isTesting:true,npa:false});
  await t1("4 interstitiel récompensé test","prepareRewardInterstitialAd",{adId:"ca-app-pub-3940256099942544/6978759866",isTesting:true,npa:false});
  await t1("5 vraie vidéo (bloc réel)","prepareRewardVideoAd",{adId:AD_UNIT(),isTesting:false,npa:true});
- w("fin. Envoie une capture.");S.adDg=0}
+ w("fin. Envoie une capture.");S.adDg=0;
+ try{const e=b();if(e&&!e.querySelector("#addgb")){const k=document.createElement("button");k.id="addgb";k.textContent="Refaire le consentement";k.style.cssText="margin-top:10px;padding:10px 14px;border:0;border-radius:10px;background:#f59e0b;color:#111;font:700 14px system-ui";k.onclick=async ev=>{ev.stopPropagation();k.disabled=true;try{await nat("AdMob","resetConsentInfo");w("consentement effacé")}catch(x){w("effacement : "+er(x))}S.adInit=0;S.adCons="";try{await adSetup()}catch(x){w("initialisation : "+er(x))}w("consentement : "+(S.adCons||"?"));await t1("6 vidéo test après consentement","prepareRewardVideoAd",{adId:AD_UNIT(),isTesting:true,npa:false});k.disabled=false};e.appendChild(k)}}catch(x){}}
 function adDiag(t){if(!GQC.adTest&&!ADM())return;try{let b=document.getElementById("addiag");if(!b){b=document.createElement("div");b.id="addiag";b.setAttribute("dir","ltr");b.style.cssText="position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#111827;color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:12px;font:13px/1.4 monospace;word-break:break-word";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="TEST PUB ("+t+") — "+(S.adErr||"aucune erreur renvoyée")+" | consentement : "+(S.adCons||"?")+" | toucher pour fermer"}catch(e){}}
 // ne bloque jamais le jeu : sans réseau ou sans publicité disponible, la partie démarre et on réessaiera à la suivante
 async function interShow(){const id=INTER_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)return false;
@@ -4139,7 +4140,7 @@ async function interShow(){const id=INTER_UNIT(),A=window.Capacitor&&Capacitor.P
 async function adSetup(){if(S.adInit)return;
  await within(nat("AdMob","initialize",{initializeForTesting:false,tagForChildDirectedTreatment:false,tagForUnderAgeOfConsent:false,maxAdContentRating:"General"}),30000);/*v19nv*/
   // Europe : formulaire de consentement de Google, s'il est exigé
-  try{const c=await within(nat("AdMob","requestConsentInfo"),20000);S.adCons=c?c.status+", formulaire "+!!c.isConsentFormAvailable+", demandes "+c.canRequestAds:"?";if(c&&c.isConsentFormAvailable&&c.status==="REQUIRED")await nat("AdMob","showConsentForm")}catch(e){S.adCons="erreur "+((e&&e.message)||e)}
+  try{const c=await within(nat("AdMob","requestConsentInfo"),20000);S.adCons=c?c.status+", formulaire "+!!c.isConsentFormAvailable+", demandes "+c.canRequestAds:"?";if(c&&c.isConsentFormAvailable&&c.status==="REQUIRED"){/*v19dh*/try{const r=await nat("AdMob","showConsentForm");S.adCons+=" > après formulaire : "+(r?r.status+", demandes "+r.canRequestAds:"?")}catch(e){S.adCons+=" > formulaire en erreur : "+((e&&e.message)||e)}}}catch(e){S.adCons="erreur "+((e&&e.message)||e)}
  S.adInit=1}
 // affiche la vidéo ; répond true seulement si elle a été regardée jusqu'à la récompense
 // lève une erreur quand aucune vidéo ne peut être chargée (module absent, pas de réseau, pas de publicité disponible) : délais pour ne jamais rester bloqué
