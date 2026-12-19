@@ -2365,7 +2365,7 @@ html,body{overflow-x:clip}
 
 
 /* ===== v19l : la semaine en flammes (compacte) ===== */
-.sfw7{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:3px;margin:0 0 12px;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 color-mix(in srgb,var(--line) 80%,#000 6%)}
+.sfw7{margin-top:12px!important;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:3px;margin:0 0 12px;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 color-mix(in srgb,var(--line) 80%,#000 6%)}
 .sfw7n{display:flex;align-items:center;gap:3px;font:800 1.25rem/1 var(--D);color:#e8590c}
 .sfw7n svg{width:22px;height:22px;fill:#ff922b;stroke:#e8590c;stroke-width:1.6;stroke-linejoin:round}
 .sfw7d{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -2961,8 +2961,8 @@ function home(fromX){
  ${(()=>{return"";const B=S.lgB;if(!AUTH||BEG||!B||B.t!==tierOf(d)||B.rows.length<2)return"";const i=B.rows.findIndex(r=>r.id===S.uid);if(i<0)return"";const me=B.rows[i],up=B.rows[i-1],dn=B.rows[i+1];
   return `<button class="card rvl" id="rvl" style="--lc:${LEAGUES[B.t][1]}"><span class="rvp"><small><span>Ligue</span> <span>${LEAGUES[B.t][0]}</span></small><b translate="no">n° ${i+1}<i>/${B.rows.length}</i></b></span><span class="rvx">${up?`<span class="rvr up">${up.av}<span class="rvn"><small>À battre</small><b translate="no">${PN(up.n)}</b></span><em translate="no">+${fmt(up.s-me.s+1)} pts</em></span>`:`<span class="rvr top">${sv("crown")}<span class="rvn"><b>Tu es en tête de ta ligue !</b></span></span>`}${dn?`<span class="rvr dn">${dn.av}<span class="rvn"><small>Derrière toi</small><b translate="no">${PN(dn.n)}</b></span><em translate="no">−${fmt(me.s-dn.s)} pts</em></span>`:""}</span></button>`})()}
  ${BEG?fst:""}
- ${!BEG?sfw7Card(st,today):""}
  ${hero}
+ ${!BEG?sfw7Card(st,today):""}
  ${BEG?"":discCard(d)}
  ${BEG||GL<3?"":cmpqCard(d,dd,cDyS,cDyA)}
  ${AUTH&&GL>=4?`<div class="hq">${albNav(d)}${trNav(d)}${false?`<button class="hqb" id="tnb"><span class="hqi" style="background:linear-gradient(160deg,#f6b73c,#b7791f)">${sv("trophy")}</span><b>Tournoi</b><small>${tnBest()?fmt(tnBest()):`<span>Week-end</span>`}</small></button>`:""}</div>`:""}
