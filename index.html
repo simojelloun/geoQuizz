@@ -5384,6 +5384,13 @@ async function pushReg(){
   if(!S.pushL){S.pushL=1;P.addListener("registration",t=>{const v=t&&t.value,k=(S.uid||"")+":"+v;if(v&&S.uid&&LS("gq-pt","")!==k)pushPost("/register",{token:v}).then(ok=>{if(ok)LSset("gq-pt",k)})})}
   P.addListener("registrationError",e=>{try{LSset("gq-perr","reg:"+JSON.stringify(e).slice(0,80))}catch(x){}});await P.register()}catch(e){try{LSset("gq-perr","exc:"+String(e&&e.message||e).slice(0,80))}catch(x){}}finally{S.pushBusy=0}
 }
+/* v19nt : au plus NTMAX rappels par soir (17 h et après). Ordre : série, fin du tournoi, Ramadan, coffre, défi du jour, cadeau de retour, le reste. Deux rappels gardés à la même minute : le second part 30 min plus tard. */
+const NTMAX=2,NTPR=[1,3,10,8,7,6];
+function ntCap(ns){try{const pr=n=>{const i=NTPR.indexOf(n.id);return i<0?99:i},dy=t=>{const d=new Date(t);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()},by={},out=[];
+ ns.forEach(n=>{const d=new Date(n.schedule.at);if(d.getHours()<17)return out.push(n);(by[dy(d)]=by[dy(d)]||[]).push(n)});
+ Object.keys(by).forEach(k=>{const l=by[k].sort((a,b)=>pr(a)-pr(b)).slice(0,NTMAX);if(l.length>1&&Math.abs(+new Date(l[0].schedule.at)-+new Date(l[1].schedule.at))<6e4)l[1].schedule.at=new Date(+new Date(l[1].schedule.at)+18e5);out.push(...l)});
+ out.sort((a,b)=>+new Date(a.schedule.at)-+new Date(b.schedule.at));for(let i=1;i<out.length;i++)if(+new Date(out[i].schedule.at)-+new Date(out[i-1].schedule.at)<6e4)out[i].schedule.at=new Date(+new Date(out[i-1].schedule.at)+18e5);
+ return out}catch(e){return ns}}
 async function natRem(){
  if(!NATIVE)return;
  try{pushReg()}catch(e){}try{goPend()}catch(e){}
@@ -5398,7 +5405,7 @@ async function natRem(){
   if(AUTH){let t=at((6-g+7)%7,10);if(+t<=now+6e4)t=at(7,10);add(2,RTA[LANG]||RTA.fr,t);if((g===6||g===0)&&tnLeft()>0)add(3,RTB[LANG]||RTB.fr,at(g===0?0:1,18))}
   {const E=enOf(S.me);if(!ADM()&&E.next>0){const t=new Date(tnow()+E.next),h=t.getHours();if(h<9)t.setHours(9,0,0,0);else if(h>=22){t.setDate(t.getDate()+1);t.setHours(9,0,0,0)}add(5,RTF[LANG]||RTF.fr,t)}}
   {const N=evNext(60);if(N)add(4,evBody(N.e.k),at(N.i,10));else{const E=evAt(evNow());if(E&&!((S.me.ev||{})[E.id]||{}).c)add(4,evBody(E.k),at(0,10))}}
-  if(ns.length)await nat("LocalNotifications","schedule",{notifications:ns})}catch(e){}
+  const nk=ntCap(ns);if(nk.length)await nat("LocalNotifications","schedule",{notifications:nk})}catch(e){}
 }
 async function notifAsk(ctx){
  try{
@@ -5410,7 +5417,7 @@ async function notifAsk(ctx){
   let st="";try{const r=await nat("LocalNotifications","checkPermissions");st=(r&&r.display)||""}catch(e){}
   if(st==="denied")return;
   if(ctx==="login")LSset("gq-nlg",S.uid);
-  app.insertAdjacentHTML("beforeend",`<div class="ov" id="gna"><div class="card" style="text-align:center"><div style="font-size:42px;line-height:1">🔔</div><b>${tr("Activer les notifications ?")}</b><p class="mute">${tr("On te prévient quand un ami te défie, quand ta série est en jeu et pour le tournoi du week-end. Rien d’autre.")}</p><button class="btn" id="gny">${tr("Activer")}</button><button class="btn alt" id="gnn">${tr("Plus tard")}</button></div></div>`);
+  app.insertAdjacentHTML("beforeend",`<div class="ov" id="gna"><div class="card" style="text-align:center"><div style="font-size:42px;line-height:1">🔔</div><b>${tr("Activer les notifications ?")}</b><p class="mute">${tr("On te prévient quand un ami te défie, quand ta série est en jeu et quand un défi ou un cadeau t’attend. Jamais plus de 2 rappels par soir.")}</p><button class="btn" id="gny">${tr("Activer")}</button><button class="btn alt" id="gnn">${tr("Plus tard")}</button></div></div>`);
   const end=()=>{const e=$("gna");if(e)e.remove()};
   $("gnn").onclick=()=>{LSset("gq-na",String(n+1));LSset("gq-nat",String(Date.now()));end()};
   $("gny").onclick=async()=>{LSset("gq-na","9");end();try{await remindersOn()}catch(e){}};
@@ -6279,4 +6286,5 @@ W("passScreen",()=>{const at=trAt(S.me||{}),cur=Math.max(0,trChOf(Math.max(0,at-
 W("tnScreen",()=>{const f=()=>app.querySelectorAll(".tnpdq").forEach(q=>{const a=q.parentElement;a.innerHTML=`<span class="v19pm">${msc("happy")}</span>`;const n=a.parentElement.querySelector(".tnpdn");if(n&&n.textContent.trim()==="…"){n.textContent=tr("Place libre");n.removeAttribute("translate")}});f();setTimeout(f,600);setTimeout(f,1600)});
 })();
 </script>
+<script>/* v19nt */try{const f="On te prévient quand un ami te défie, quand ta série est en jeu et quand un défi ou un cadeau t’attend. Jamais plus de 2 rappels par soir.";TRD.en.set(f,"We let you know when a friend challenges you, when your streak is at stake and when a challenge or a gift is waiting. Never more than 2 reminders per evening.");TRD.ar.set(f,"ننبّهك عندما يتحدّاك صديق، وعندما تكون سلسلتك مهدّدة، وعندما ينتظرك تحدٍّ أو هدية. لا أكثر من تذكيرين في المساء.");TRD.es.set(f,"Te avisamos cuando un amigo te reta, cuando tu racha está en juego y cuando te espera un reto o un regalo. Nunca más de 2 avisos por noche.");}catch(e){}</script>
 </body></html>

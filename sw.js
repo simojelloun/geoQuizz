@@ -27,9 +27,9 @@ self.addEventListener("fetch",e=>{
   }
 });
 // Rappels : série en jeu le soir, tournoi du week-end (ouverture le samedi, fin le dimanche soir).
-const TXT={fr:n=>`Ta série de ${n} jours se termine ce soir. Une partie suffit pour la garder.`,en:n=>`Your ${n}-day streak ends tonight. One game is enough to keep it.`,ar:n=>`سلسلتك من ${n} أيام تنتهي الليلة. لعبة واحدة تكفي للحفاظ عليها.`};
-const TNA={fr:"Le tournoi du week-end est ouvert : 3 essais, 100 jetons pour le 1er.",en:"The weekend tournament is open: 3 tries, 100 tokens for 1st place.",ar:"بطولة نهاية الأسبوع مفتوحة: 3 محاولات و100 رمز للأول."};
-const TNB={fr:"Le tournoi se termine ce soir. Il te reste des essais.",en:"The tournament ends tonight. You still have tries left.",ar:"تنتهي البطولة الليلة. ما زالت لديك محاولات."};
+const TXT={fr:n=>`Ta série de ${n} jours se termine ce soir. Une partie suffit pour la garder.`,en:n=>`Your ${n}-day streak ends tonight. One game is enough to keep it.`,ar:n=>`سلسلتك من ${n} أيام تنتهي الليلة. لعبة واحدة تكفي للحفاظ عليها.`,es:n=>`Tu racha de ${n} días termina esta noche. Basta una partida para conservarla.`};
+/* v19nt : textes alignés sur l'app */const TNA={fr:"Le tournoi du week-end est ouvert : 5 essais, 5 gemmes pour le 1er.",en:"The weekend tournament is open: 5 tries, 5 gems for 1st place.",ar:"بطولة نهاية الأسبوع مفتوحة: 5 محاولات و5 جواهر للأول.",es:"El torneo del fin de semana está abierto: 5 intentos, 5 gemas para el 1.º."};
+const TNB={fr:"Le tournoi se termine ce soir. Il te reste des essais.",en:"The tournament ends tonight. You still have tries left.",ar:"تنتهي البطولة الليلة. ما زالت لديك محاولات.",es:"El torneo termina esta noche. Te quedan intentos."};
 const day=o=>{const d=new Date(Date.now()+o*864e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 self.addEventListener("periodicsync",e=>{
   if(e.tag!=="gq-streak")return;
@@ -40,7 +40,7 @@ self.addEventListener("periodicsync",e=>{
     let ch=false;
     if(st.sn&&st.sd===day(-1)&&h>=17&&st.last!==day(0)){st.last=day(0);ch=true;await show((TXT[st.lang]||TXT.fr)(st.sn),"gq-streak")}
     if(st.tn&&g===6&&h>=10&&st.tnl!==day(0)+"a"){st.tnl=day(0)+"a";ch=true;await show(TNA[st.lang]||TNA.fr,"gq-tn")}
-    else if(st.tn&&g===0&&h>=18&&st.tnl!==day(0)+"b"&&!(st.tnw===day(-1)&&st.tnn>=3)){st.tnl=day(0)+"b";ch=true;await show(TNB[st.lang]||TNB.fr,"gq-tn")}
+    else if(st.tn&&g===0&&h>=18&&st.tnl!==day(0)+"b"&&!(st.tnw===day(-1)&&st.tnn>=5)){st.tnl=day(0)+"b";ch=true;await show(TNB[st.lang]||TNB.fr,"gq-tn")}
     if(ch)await c.put("state",new Response(JSON.stringify(st)));
   })());
 });
