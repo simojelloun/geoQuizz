@@ -4128,14 +4128,14 @@ async function interShow(){const id=INTER_UNIT(),A=window.Capacitor&&Capacitor.P
  return ok}
 // réglages et consentement, une seule fois pour toutes les publicités
 async function adSetup(){if(S.adInit)return;
- await nat("AdMob","initialize",{initializeForTesting:false,tagForChildDirectedTreatment:false,tagForUnderAgeOfConsent:false,maxAdContentRating:"General"});
+ await within(nat("AdMob","initialize",{initializeForTesting:false,tagForChildDirectedTreatment:false,tagForUnderAgeOfConsent:false,maxAdContentRating:"General"}),30000);/*v19nv*/
   // Europe : formulaire de consentement de Google, s'il est exigé
-  try{const c=await nat("AdMob","requestConsentInfo");S.adCons=c?c.status+", formulaire "+!!c.isConsentFormAvailable+", demandes "+c.canRequestAds:"?";if(c&&c.isConsentFormAvailable&&c.status==="REQUIRED")await nat("AdMob","showConsentForm")}catch(e){S.adCons="erreur "+((e&&e.message)||e)}
+  try{const c=await within(nat("AdMob","requestConsentInfo"),20000);S.adCons=c?c.status+", formulaire "+!!c.isConsentFormAvailable+", demandes "+c.canRequestAds:"?";if(c&&c.isConsentFormAvailable&&c.status==="REQUIRED")await nat("AdMob","showConsentForm")}catch(e){S.adCons="erreur "+((e&&e.message)||e)}
  S.adInit=1}
 // affiche la vidéo ; répond true seulement si elle a été regardée jusqu'à la récompense
 // lève une erreur quand aucune vidéo ne peut être chargée (module absent, pas de réseau, pas de publicité disponible) : délais pour ne jamais rester bloqué
 async function adShow(){const id=AD_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)throw new Error("indisponible");
- S.adErr="";await adStep("initialisation",within(adSetup(),30000));
+ S.adErr="";await adStep("initialisation",adSetup());
  await adStep("chargement",within(nat("AdMob","prepareRewardVideoAd",{adId:id,isTesting:!!GQC.adTest,npa:true}),20000));
  const mus=S.mus;try{musicStop(.2)}catch(e){}
  let closed=()=>{},h=null;const gone=new Promise(r=>closed=r);try{h=await A.addListener("onRewardedVideoAdDismissed",()=>closed())}catch(e){}
@@ -6053,7 +6053,7 @@ function end(){
 musicStart();
 boot();
 // Premier lancement de l'app (iOS/Android) : on demande tout de suite si le joueur accepte les notifications. Une seule fois (gq-nask).
-(()=>{try{if(!NATIVE||LS("gq-nask","")==="1"||LS("gq-rem","0")==="1")return;LSset("gq-nask","1");setTimeout(async()=>{try{await remindersOn();if(S.view==="settings")settings()}catch(e){}},1500)}catch(e){}})();
+(()=>{try{if(!NATIVE||LS("gq-rem","0")==="1")return;setTimeout(async()=>{try{/*v19nv*/const n=+LS("gq-nask","0")||0;if(n>=3)return;let st="prompt";try{const r=await nat("LocalNotifications","checkPermissions");st=(r&&r.display)||"prompt"}catch(e){}if(st!=="prompt")return;LSset("gq-nask",String(n+1));await remindersOn();if(S.view==="settings")settings()}catch(e){}},1500)}catch(e){}})();
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script><script>/* v18tm : nouveau Tour du monde (choisi par Simo le 18/12) — une route par continent avec souvenirs (photo du monument + dessin du pays),
    cadeaux, devinette de la mascotte, carte du voyage (route tracée, pays visités, dessins, prochain pays à deviner) et fiche « Le savais-tu ? »
