@@ -4113,6 +4113,15 @@ const interDue=()=>false;
 const within=(p,ms)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(new Error("délai")),ms))]);
 // essais seulement (adTest) : l'erreur renvoyée par le module de publicité reste affichée jusqu'à ce qu'on la touche
 const adStep=(l,p)=>Promise.resolve(p).catch(e=>{S.adErr=l+" : "+((e&&e.code)?"["+e.code+"] ":"")+((e&&e.message)||e);throw e});
+async function adDgRun(){/*v19dg*/if(!ADM()||S.adDg)return;S.adDg=1;const out=[],b=()=>document.getElementById("addiag"),w=t=>{out.push(t);const e=b();if(e){let d=e.querySelector("#addg");if(!d){d=document.createElement("div");d.id="addg";d.style.cssText="margin-top:8px;border-top:1px solid #f59e0b;padding-top:8px;white-space:pre-wrap";e.appendChild(d)}d.textContent=out.join("\n")}},er=e=>String((e&&(e.message||e.code))||e).slice(0,90),t1=async(n,m,o)=>{try{await within(nat("AdMob",m,o),30000);w(n+" : OK")}catch(e){w(n+" : "+er(e))}};
+ w("DIAG v19dg "+new Date().toISOString().slice(11,19)+" "+(navigator.language||"")+(navigator.onLine?"":" HORS LIGNE"));
+ try{const r=await within(nat("AdMob","trackingAuthorizationStatus"),5000);w("suivi : "+(r&&r.status))}catch(e){w("suivi : "+er(e))}
+ await t1("1 vidéo test sans npa","prepareRewardVideoAd",{adId:AD_UNIT(),isTesting:true,npa:false});
+ await t1("2 vidéo test, bloc démo en clair","prepareRewardVideoAd",{adId:"ca-app-pub-3940256099942544/1712485313",isTesting:false,npa:false});
+ await t1("3 interstitiel test","prepareInterstitial",{adId:"ca-app-pub-3940256099942544/4411468910",isTesting:true,npa:false});
+ await t1("4 interstitiel récompensé test","prepareRewardInterstitialAd",{adId:"ca-app-pub-3940256099942544/6978759866",isTesting:true,npa:false});
+ await t1("5 vraie vidéo (bloc réel)","prepareRewardVideoAd",{adId:AD_UNIT(),isTesting:false,npa:true});
+ w("fin. Envoie une capture.");S.adDg=0}
 function adDiag(t){if(!GQC.adTest&&!ADM())return;try{let b=document.getElementById("addiag");if(!b){b=document.createElement("div");b.id="addiag";b.setAttribute("dir","ltr");b.style.cssText="position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#111827;color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:12px;font:13px/1.4 monospace;word-break:break-word";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="TEST PUB ("+t+") — "+(S.adErr||"aucune erreur renvoyée")+" | consentement : "+(S.adCons||"?")+" | toucher pour fermer"}catch(e){}}
 // ne bloque jamais le jeu : sans réseau ou sans publicité disponible, la partie démarre et on réessaiera à la suivante
 async function interShow(){const id=INTER_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)return false;
@@ -4151,7 +4160,7 @@ document.addEventListener("click",async e=>{const b=e.target&&e.target.closest&&
 const AD_NONE="Aucune vidéo disponible pour le moment. Réessaie plus tard.";
 async function adPlay(btn,give,msg){const say=t=>{t=tr(t)+(S.adErr?" ("+String(S.adErr).slice(0,110)+")":"");/*v19ae*/toast(t,"bad");if(msg)try{msg(t)}catch(e){}};if(S.adBusy)return false;if(!adOk()){S.adErr="avant : bloc "+(AD_UNIT()?1:0)+", compte "+(S.uid&&S.me?1:0)+", -15 ans "+(YG()?1:0)+", vues "+(S.me?adN(S.me):"?");say(S.me&&adN(S.me)>=ADMAX?"Plus de vidéo aujourd’hui : reviens demain.":AD_NONE);return false}
  S.adBusy=1;if(btn)btn.disabled=true;let ok=false,none=false;
- try{ok=await adShow()}catch(e){ok=false;none=true;adDiag("chargement")}
+ try{ok=await adShow()}catch(e){ok=false;none=true;adDiag("chargement");adDgRun()/*v19dg*/}
  if(ok){try{const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{},nd={...d};adCount(nd);give(nd,d);await ref.set(nd);S.me=nd}catch(e){ok=false;toast(tr("Connexion impossible. Réessaie."),"bad")}}
  else{say(none?AD_NONE:"Vidéo interrompue : pas de récompense.");adDiag("vidéo")}
  S.adBusy=0;if(btn)btn.disabled=false;return ok}
