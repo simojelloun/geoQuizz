@@ -4136,7 +4136,7 @@ async function adSetup(){if(S.adInit)return;
 // lève une erreur quand aucune vidéo ne peut être chargée (module absent, pas de réseau, pas de publicité disponible) : délais pour ne jamais rester bloqué
 async function adShow(){const id=AD_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)throw new Error("indisponible");
  S.adErr="";if(AUTH&&S.uid&&S.adm===undefined){try{S.adm=(await within(rget("admins/"+S.uid),4000))===true}catch(e){}}await adStep("initialisation",adSetup());
- await adStep("chargement",within(nat("AdMob","prepareRewardVideoAd",{adId:id,isTesting:!!GQC.adTest||ADM(),npa:true}),20000));
+ await adStep("chargement",within(nat("AdMob","prepareRewardVideoAd",{adId:id,isTesting:!!GQC.adTest||ADM(),npa:true}),45000));
  const mus=S.mus;try{musicStop(.2)}catch(e){}
  let closed=()=>{},h=null;const gone=new Promise(r=>closed=r);try{h=await A.addListener("onRewardedVideoAdDismissed",()=>closed())}catch(e){}
  let ok=false;try{ok=!!(await adStep("affichage",within(nat("AdMob","showRewardVideoAd"),180000)))}catch(e){ok=false;closed()}
