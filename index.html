@@ -4099,7 +4099,7 @@ function gemConfirm(n,what){return new Promise(res=>{const o=$("gco");if(o)o.rem
 // Pas de vidéo pour les moins de 15 ans ni pour l'admin ; ADMAX vidéos par jour (compteur dans sh.adv, comme les autres cadeaux).
 const ADMAX=5,AD_UNIT=()=>NATIVE?String((PLAT()==="ios"?GQC.adIos:PLAT()==="android"?GQC.adAndroid:"")||""):"";
 const adN=d=>{const a=shOf(d).adv;return a&&a.d===UD()?+a.n||0:0},adCount=nd=>{nd.sh={...shOf(nd),adv:{d:UD(),n:adN(nd)+1}}};
-const adOk=()=>!!AD_UNIT()&&!!S.uid&&!!S.me&&!YG()&&!ADM()&&adN(S.me)<ADMAX;
+const adOk=()=>!!AD_UNIT()&&!!S.uid&&!!S.me&&!YG()&&adN(S.me)<ADMAX;/*v19ad*/
 const VIC=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/></svg>`;
 // ===== PUBLICITÉ PLEIN ÉCRAN : toutes les AD_EVERY parties terminées, affichée au lancement de la partie suivante =====
 // config.js : adInterIos / adInterAndroid = identifiant du bloc « interstitiel » ; vides = aucune publicité plein écran.
@@ -4113,7 +4113,7 @@ const interDue=()=>false;
 const within=(p,ms)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(new Error("délai")),ms))]);
 // essais seulement (adTest) : l'erreur renvoyée par le module de publicité reste affichée jusqu'à ce qu'on la touche
 const adStep=(l,p)=>Promise.resolve(p).catch(e=>{S.adErr=l+" : "+((e&&e.code)?"["+e.code+"] ":"")+((e&&e.message)||e);throw e});
-function adDiag(t){if(!GQC.adTest)return;try{let b=document.getElementById("addiag");if(!b){b=document.createElement("div");b.id="addiag";b.setAttribute("dir","ltr");b.style.cssText="position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#111827;color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:12px;font:13px/1.4 monospace;word-break:break-word";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="TEST PUB ("+t+") — "+(S.adErr||"aucune erreur renvoyée")+" | consentement : "+(S.adCons||"?")+" | toucher pour fermer"}catch(e){}}
+function adDiag(t){if(!GQC.adTest&&!ADM())return;try{let b=document.getElementById("addiag");if(!b){b=document.createElement("div");b.id="addiag";b.setAttribute("dir","ltr");b.style.cssText="position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#111827;color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:12px;font:13px/1.4 monospace;word-break:break-word";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="TEST PUB ("+t+") — "+(S.adErr||"aucune erreur renvoyée")+" | consentement : "+(S.adCons||"?")+" | toucher pour fermer"}catch(e){}}
 // ne bloque jamais le jeu : sans réseau ou sans publicité disponible, la partie démarre et on réessaiera à la suivante
 async function interShow(){const id=INTER_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)return false;
  let h=null,mus=false,ok=false;S.adErr="";
@@ -4135,8 +4135,8 @@ async function adSetup(){if(S.adInit)return;
 // affiche la vidéo ; répond true seulement si elle a été regardée jusqu'à la récompense
 // lève une erreur quand aucune vidéo ne peut être chargée (module absent, pas de réseau, pas de publicité disponible) : délais pour ne jamais rester bloqué
 async function adShow(){const id=AD_UNIT(),A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!id||!A)throw new Error("indisponible");
- S.adErr="";await adStep("initialisation",adSetup());
- await adStep("chargement",within(nat("AdMob","prepareRewardVideoAd",{adId:id,isTesting:!!GQC.adTest,npa:true}),20000));
+ S.adErr="";if(AUTH&&S.uid&&S.adm===undefined){try{S.adm=(await within(rget("admins/"+S.uid),4000))===true}catch(e){}}await adStep("initialisation",adSetup());
+ await adStep("chargement",within(nat("AdMob","prepareRewardVideoAd",{adId:id,isTesting:!!GQC.adTest||ADM(),npa:true}),20000));
  const mus=S.mus;try{musicStop(.2)}catch(e){}
  let closed=()=>{},h=null;const gone=new Promise(r=>closed=r);try{h=await A.addListener("onRewardedVideoAdDismissed",()=>closed())}catch(e){}
  let ok=false;try{ok=!!(await adStep("affichage",within(nat("AdMob","showRewardVideoAd"),180000)))}catch(e){ok=false;closed()}
@@ -4151,7 +4151,7 @@ document.addEventListener("click",async e=>{const b=e.target&&e.target.closest&&
 const AD_NONE="Aucune vidéo disponible pour le moment. Réessaie plus tard.";
 async function adPlay(btn,give,msg){const say=t=>{t=tr(t);toast(t,"bad");if(msg)try{msg(t)}catch(e){}};if(S.adBusy)return false;if(!adOk()){say(S.me&&adN(S.me)>=ADMAX?"Plus de vidéo aujourd’hui : reviens demain.":AD_NONE);return false}
  S.adBusy=1;if(btn)btn.disabled=true;let ok=false,none=false;
- try{ok=await adShow()}catch(e){ok=false;none=true}
+ try{ok=await adShow()}catch(e){ok=false;none=true;adDiag("chargement")}
  if(ok){try{const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{},nd={...d};adCount(nd);give(nd,d);await ref.set(nd);S.me=nd}catch(e){ok=false;toast(tr("Connexion impossible. Réessaie."),"bad")}}
  else{say(none?AD_NONE:"Vidéo interrompue : pas de récompense.");adDiag("vidéo")}
  S.adBusy=0;if(btn)btn.disabled=false;return ok}
