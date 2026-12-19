@@ -28,6 +28,6 @@ window.GQ_CONFIG={
   adTest:true,
   rcIos:"",
   rcAndroid:"",
-  appStore:"",
+  appStore:"https://apps.apple.com/app/id6840760518",
   playStore:""
 };
