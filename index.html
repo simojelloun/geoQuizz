@@ -3043,6 +3043,11 @@ button.v26j7{cursor:pointer;animation:v23shk 1.6s ease-in-out infinite}
 .v26j.ok.cur>em{background:#12b886}
 .v26j.ok>em{top:-11px;inset-inline-end:-8px;width:20px;height:20px}
 .v26j.ok>em svg{width:12px;height:12px}
+/* v29b: Cadeaux = seulement les cadeaux à prendre + lien vers les objectifs (Simo) */
+#hsc .hscsb .cdjx .cdjxx,#hsc .hscsb .cdjx .cdjxm,#app .cdjx .cdjxx,#app .cdjx .cdjxm,.cdjx .cdjxx[hidden]{display:none!important}
+.v29c{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 14px;border-radius:16px;border:2.5px solid #fff;background:linear-gradient(180deg,#ffa94d,#f76707);box-shadow:0 4px 0 #c2410c;color:#fff;font:900 1rem/1.15 var(--D,inherit);text-align:start;cursor:pointer}
+.v29c svg{width:34px;height:34px;flex:none}.v29c b{flex:1}.v29c i{font-style:normal;font-size:1.4rem}
+[dir=rtl] .v29c i{transform:scaleX(-1)}
 
 /*v27*/.cdjx .tdr.kyr:not(.rdy){display:none!important}
 </style></head>
@@ -7418,6 +7423,8 @@ const T={
  spin:["Tourner","Spin","أدر","Girar"],
  play:["Jouer","Play","العب","Jugar"],
  rank:["Classement","Ranking","الترتيب","Clasificación"],
+ objw:["Mes objectifs de la semaine","My weekly goals","أهدافي لهذا الأسبوع","Mis objetivos de la semana"],
+ obj:["Objectifs","Goals","الأهداف","Objetivos"],
  sr:["Série de flammes","Flame streak","سلسلة الشعلات","Racha de llamas"],
  srn:["{n} jours de suite","{n} days in a row","{n} أيام متتالية","{n} días seguidos"],
  sr0:["Joue aujourd’hui pour lancer ta série","Play today to start your streak","العب اليوم لتبدأ سلسلتك","Juega hoy para empezar tu racha"],
@@ -7506,8 +7513,9 @@ function render(){
  }
  const cards=C.filter(x=>!x[0]).map(x=>x[1]).join("")+C.filter(x=>x[0]).map(x=>x[1]).join("");
  // onglets des 7 jours
- const tabs=Array.from({length:7},(_,j)=>{const dj=(()=>{const a=mon.split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]+j)).toISOString().slice(0,10)})();const f=(ow.f[dj]||"");const all=f.length===5&&!f.includes("0");const pend=j<=di&&j!==di&&(()=>{try{const M=missionsOf(dj);return M.some((m,i)=>m[0]!=="day"&&f.charAt(2+i)!=="1")}catch(e){return false}})();
-  return `<button type="button" class="v26j${j===sel?" cur":""}${j>di?" fut":""}${all?" ok":""}" data-v28d="${j}"><b>${t("day")}<br><span translate="no">${j+1}</span></b>${all?`<em>${icon("check")}</em>`:pend?`<i class="v28pd"></i>`:""}</button>`}).join("");
+ let SEEN={};try{SEEN=JSON.parse(localStorage.getItem("gq-v29v")||"{}");if(SEEN.w!==mon)SEEN={w:mon}}catch(e){SEEN={w:mon}}
+ const tabs=Array.from({length:7},(_,j)=>{const dj=(()=>{const a=mon.split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]+j)).toISOString().slice(0,10)})();const f=(ow.f[dj]||"");const all=f.length===5&&!f.includes("0");if(j===sel&&j!==di)SEEN[dj]=1;const pend=j<=di&&j!==di&&!SEEN[dj]&&(()=>{try{const M=missionsOf(dj);return M.some((m,i)=>m[0]!=="day"&&f.charAt(2+i)!=="1")}catch(e){return false}})();
+  return `<button type="button" class="v26j${j===sel?" cur":""}${j>di?" fut":""}${all?" ok":""}" data-v28d="${j}"><b>${t("day")}<br><span translate="no">${j+1}</span></b>${all?`<em>${icon("check")}</em>`:pend?`<i class="v28pd"></i>`:""}</button>`}).join("");try{localStorage.setItem("gq-v29v",JSON.stringify(SEEN))}catch(e){}
  const sc=o.querySelector(".v26sc"),top0=sc?sc.scrollTop:0;
  o.innerHTML=`<div class="v26w" role="dialog" aria-modal="true" aria-label="${H(t("ttl"))}"><div class="v26h"><div class="v26rb"><b>${t("ttl")}</b></div><button type="button" class="v26x" aria-label="${H(TR("Fermer"))}">×</button>${track}<span class="v26tm">⏱ <span translate="no" id="v26tm">${left()}</span></span></div><div class="v26sc">${top}<div class="v26l">${cards}</div></div><div class="v26ft"><div class="v26js">${tabs}</div><p class="v26fh">${t("hint")}</p></div></div>`;
  const sc2=o.querySelector(".v26sc");if(sc2)sc2.scrollTop=top0;
@@ -7521,11 +7529,14 @@ function open(){let o=document.getElementById("v26o");if(!o){o=document.createEl
 function close(){const o=document.getElementById("v26o");if(o)o.hidden=true;document.documentElement.classList.remove("v26on");clearInterval(tmI)}
 window.v26Open=open;window.v26Close=close;
 // sur la Scène : le bouton Cadeaux et la puce de série ouvrent l'écran
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('#hsc [data-sh="cdjx"],#hsc .v26f');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('#hsc .v26f');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
 // puce de série dans le bandeau (la rangée des flammes quitte l'accueil)
 function chip(){try{const h=document.getElementById("hsc");if(!h)return;const bn=h.querySelector(".hscbn");if(!bn)return;const old=bn.querySelector(".v26f");const d0=S.me||{};const sig=String(d0.sn)+d0.sd+((d0.ky||{}).d||"");if(old&&old.dataset.s===sig)return;if(old)old.remove();const d=S.me||{};let N=0;try{N=streakOf(d)}catch(e){}const ss=orig("#ssb"),risk=ss&&!ss.disabled,td=d.sd===dk();
  const c=document.createElement("button");c.type="button";c.className="v26f"+(risk?" rk":srOk(d)?" r7":td?" td":"");c.setAttribute("aria-label",t("sr"));c.dataset.s=sig;c.innerHTML=`${stk("fire")}<b translate="no">${N}</b>`;bn.appendChild(c)}catch(e){}}
-const mo2=new MutationObserver(()=>chip());const go=()=>{const a=document.getElementById("app");if(a){mo2.observe(a,{childList:true,subtree:false});chip()}else setTimeout(go,300)};go();setInterval(chip,1000);
+function obtn(){try{const h=document.getElementById("hsc");if(!h)return;const col=h.querySelector(".hscl");if(!col)return;const d=S.me||{},td=dk(),mon=monOf(td),ow=d.ow&&d.ow.w===mon?d.ow:{x:0,f:{}},X=+ow.x||0,MX=DQT[DQT.length-1][0],f=(ow.f||{})[td]||"",dot=!(f.length===5&&!f.includes("0"));const sig=X+"|"+f+"|"+LG();const old=col.querySelector(".v29o");if(old&&old.dataset.s===sig)return;if(old)old.remove();
+ const b=document.createElement("button");b.type="button";b.className="hscv v29o";b.dataset.s=sig;b.style.setProperty("--c","#ffa94d,#e8590c");b.innerHTML=`<i>${V21I.cal?`<svg class="hscic" viewBox="0 0 48 48" aria-hidden="true">${V21I.cal}</svg>`:stk("cal")}${dot?"<em></em>":""}</i><b translate="no">${Math.min(X,MX)}/${MX}</b><span>${t("obj")}</span>`;b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open()});col.appendChild(b)}catch(e){}}
+function cdjBtn(){try{document.querySelectorAll(".cdjx").forEach(c=>{if(c.querySelector(".v29c"))return;const b=document.createElement("button");b.type="button";b.className="v29c";b.innerHTML=`${V21I.cal?`<svg viewBox="0 0 48 48" aria-hidden="true">${V21I.cal}</svg>`:""}<b>${t("objw")}</b><i aria-hidden="true">›</i>`;b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();try{const sh=document.querySelector("#hsc .hscsh");if(sh&&!sh.hidden){const x=sh.querySelector(".hscx");if(x)x.click();else sh.hidden=true}}catch(e){}setTimeout(open,60)});c.appendChild(b)})}catch(e){}}
+const mo2=new MutationObserver(()=>{chip();obtn();cdjBtn()});const go=()=>{const a=document.getElementById("app");if(a){mo2.observe(a,{childList:true,subtree:false});chip();obtn();cdjBtn()}else setTimeout(go,300)};go();setInterval(()=>{chip();obtn();cdjBtn()},1000);
 })();
 </script>
 </body></html>
