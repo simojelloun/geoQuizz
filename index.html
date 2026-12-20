@@ -2539,6 +2539,7 @@ body:has(#app:not([data-hv="games"])>#hsc) #xdr,body:has(#app:not([data-hv="game
 #app:has(>.sh2h) .shi small.gms{background:linear-gradient(180deg,#ffe066,#fab005)!important;color:#5c3b00!important;font-weight:800!important;border-radius:99px!important;padding:2px 10px!important;box-shadow:0 3px 0 #c98a00!important}
 :root[data-theme=dark] #app:has(>.sh2h){background:radial-gradient(2px 2px at 12% 70px,#fff,transparent),radial-gradient(2px 2px at 30% 130px,#fff,transparent),radial-gradient(1.500px 1.500px at 52% 60px,#fff,transparent),radial-gradient(2px 2px at 70% 110px,#fff,transparent),radial-gradient(1.500px 1.500px at 90% 180px,#fff,transparent),radial-gradient(26px 26px at 50% 52px,#fff6c9 98%,transparent),linear-gradient(180deg,#060a2a 0,#1a2470 420px,#2b2f7a 100%)!important;background-repeat:no-repeat!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #app:has(>.sh2h){background:radial-gradient(2px 2px at 12% 70px,#fff,transparent),radial-gradient(2px 2px at 30% 130px,#fff,transparent),radial-gradient(1.500px 1.500px at 52% 60px,#fff,transparent),radial-gradient(2px 2px at 70% 110px,#fff,transparent),radial-gradient(1.500px 1.500px at 90% 180px,#fff,transparent),radial-gradient(26px 26px at 50% 52px,#fff6c9 98%,transparent),linear-gradient(180deg,#060a2a 0,#1a2470 420px,#2b2f7a 100%)!important;background-repeat:no-repeat!important}}
+.lvpt .v29g{display:inline!important;font-weight:700;opacity:.75;font-size:.85em}
 </style><style>/* v19v : décors et chapeaux */
 #hsc .hschm{left:calc(var(--k)*28);top:calc(var(--k)*-26);width:calc(var(--k)*94);height:calc(var(--k)*56);transform:rotate(-8deg);display:block}
 #hsc .hscha{left:calc(var(--k)*-14);top:calc(var(--k)*-14);width:calc(var(--k)*178);height:calc(var(--k)*178);transform:none}
@@ -4811,7 +4812,7 @@ async function metaSync(){
 }
 // NIVEAUX : chaque jeu commence en Facile. Un niveau s'ouvre avec l'XP gagnée dans ce jeu (gx) ou avec des gemmes (lu).
 const LVG={1:0,2:36000,3:144000,4:460000,5:1100000},LVP={2:20,3:50,4:100,5:200};
-const gxOf=(d,md)=>+(((d&&d.gx)||{})[md])||0,LVN=3,LVQ=80,lvPs=(d,md)=>{let v=+(((d&&d.lu)||{})[md+"_p"])||0;const a=[];while(v>0&&a.length<3){const x=v%1000;if(x)a.push(x-1);v=Math.floor(v/1000)}return a},lvPEnc=a=>a.slice(0,3).reduce((t,x,i)=>t+(x+1)*Math.pow(1000,i),0),lv3Of=(d,md)=>{const a=lvPs(d,md);return a.length?Math.round(a.reduce((t,x)=>t+x,0)/a.length):0},lvPcOf=(d,md)=>Math.min(100,Math.round(lv3Of(d,md)/LVQ*100)),lvTop=(d,md)=>{const u=((d&&d.lu)||{})[md];return u!==undefined&&u!==null?Math.max(1,Math.min(5,+u||1)):Math.max(1,LVS.filter(k=>gxOf(d,md)>=LVG[k]).pop()||1)};
+const gxOf=(d,md)=>+(((d&&d.gx)||{})[md])||0,LVN=3,LVQ=80,lvPs=(d,md)=>{let v=+(((d&&d.lu)||{})[md+"_p"])||0;const a=[];while(v>0&&a.length<3){const x=v%1000;if(x)a.push(x-1);v=Math.floor(v/1000)}return a},lvPEnc=a=>a.slice(0,3).reduce((t,x,i)=>t+(x+1)*Math.pow(1000,i),0),lv3Of=(d,md)=>{const a=lvPs(d,md);return a.length?Math.round(a.reduce((t,x)=>t+x,0)/a.length):0},lvPcOf=(d,md)=>{const a=lvPs(d,md);return Math.min(100,Math.round(a.reduce((t,x)=>t+x,0)/(LVN*LVQ)*100))},lvTop=(d,md)=>{const u=((d&&d.lu)||{})[md];return u!==undefined&&u!==null?Math.max(1,Math.min(5,+u||1)):Math.max(1,LVS.filter(k=>gxOf(d,md)>=LVG[k]).pop()||1)};
 async function lvUnlock(k){
  const md=S.mode,b=$("lub");if(b)b.disabled=true;
  try{const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{};
@@ -7360,6 +7361,7 @@ const o=window.end;if(typeof o==="function")window.end=function(){const f=S.v23g
 const LG=()=>{const l=(document.documentElement.lang||"fr").slice(0,2);return ["en","ar","es"].includes(l)?l:"fr"};
 const T={
  p3:["{c} %","{c}%","{c}%","{c} %"],
+ g3:["{n}/{t} parties","{n}/{t} games","{n}/{t} مباريات","{n}/{t} partidas"],
  nx:["Prochain niveau : {l}","Next level: {l}","المستوى التالي: {l}","Siguiente nivel: {l}"],
  how:["À 100 %, {l} s’ouvre : il faut {q} % de bonnes réponses en moyenne sur tes {n} dernières parties en {p}.","At 100%, {l} opens: you need {q}% right answers on average over your last {n} games on {p}.","عند 100% يُفتح {l}: تحتاج إلى {q}% من الإجابات الصحيحة في المتوسط في آخر {n} مباريات في {p}.","Al 100 %, se abre {l}: necesitas un {q} % de aciertos de media en tus {n} últimas partidas en {p}."],
  left:["Encore {x}.","{x} to go.","باقي {x}.","Faltan {x}."],
@@ -7376,7 +7378,7 @@ const N=k=>tr(LV[k].n);
 window.v24t=t;
 // barre de progression vers le niveau suivant (menu et fin de partie)
 window.v24Prog=(md,cls)=>{try{if(ADM())return"";const top=lvTop(S.me,md),k=top+1;if(k>5)return"";const p=lvPcOf(S.me,md),c=p;
- return `<div class="lvp ${cls||""}" translate="no"><div class="lvpt"><span>${esc(t(cls?"nd":"nx",{l:N(k)}))}</span><b dir="ltr">${esc(t("p3",{c}))}</b></div><div class="bar v24b"><i style="width:${p}%"></i></div><small>${esc(t("how",{n:LVN,q:LVQ,p:N(top),l:N(k)}))}</small></div>`}catch(e){return""}};
+ return `<div class="lvp ${cls||""}" translate="no"><div class="lvpt"><span>${esc(t(cls?"nd":"nx",{l:N(k)}))}</span><b dir="ltr">${esc(t("p3",{c}))}<span class="v29g"> · ${esc(t("g3",{n:Math.min(LVN,lvPs(S.me,md).length),t:LVN}))}</span></b></div><div class="bar v24b"><i style="width:${p}%"></i></div><small>${esc(t("how",{n:LVN,q:LVQ,p:N(top),l:N(k)}))}</small></div>`}catch(e){return""}};
 // fin de partie : progression, confirmation du déblocage, conseil après 3 échecs
 const o=window.end;if(typeof o==="function")window.end=function(){const r0=o.apply(this,arguments);try{
  const md=S.mode,r=S.res||{};if(S.special||["day","duel","rev"].includes(md)||!S.me)return r0;
