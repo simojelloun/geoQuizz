@@ -3905,11 +3905,15 @@ async function plGet(base,max,full){
 const PUBF=["u","k","x","m","b","wk","wkp","lg","dc","tn","hw","g","pm","av","ph","bpf","bn"];
 const pubOf=d=>{const o={};if(!d||typeof d!=="object")return o;PUBF.forEach(f=>{if(d[f]!=null)o[f]=d[f]});if(o.dc)o.dc={d:o.dc.d,s:+o.dc.s||0};if(o.m&&typeof o.m==="object"){const m={};for(const k in o.m)if(+o.m[k]>0)m[k]=+o.m[k];if(Object.keys(m).length)o.m=m;else delete o.m}const h=d.sh;if(h&&typeof h==="object"){const x={};["av","fr","o"].forEach(f=>{if(h[f]!=null)x[f]=h[f]});if(Object.keys(x).length)o.sh=x}return o};
 const PUBON=()=>!!AUTH&&LS("gq-pub","")==="1",PUBL=new Map(),PUBQ=new Map();
-function pubSync(base,id,o,retry){if(!AUTH||!SES||!id)return;const prev=PUBQ.get(id)||Promise.resolve();const job=prev.then(async()=>{try{
+// fiche publique : la règle n'accepte qu'une écriture toutes les 30 s ; on attend le délai et on réessaie avec la dernière version du profil
+const PUBT=new Map(),PUBW=new Map();
+function pubSync(base,id,o,retry){if(!AUTH||!SES||!id)return;retry=+retry||0;
+ if(o!=null){const w=PUBW.get(id);if(w)clearTimeout(w);const wait=PUBT.has(id)?PUBT.get(id)+31000-Date.now():0;if(wait>0){PUBW.set(id,setTimeout(()=>{PUBW.delete(id);pubSync(base,id,GPV[id]||o,retry)},wait));return}}
+ const prev=PUBQ.get(id)||Promise.resolve();const job=prev.then(async()=>{try{
   if(o==null){PUBL.delete(id);await fetch(`${base}/pub/${id}.json`+await aq(),{method:"DELETE"});return}
   const p=pubOf(o),t=JSON.stringify(p);if(PUBL.get(id)===t)return;p.ts={".sv":"timestamp"};
   const r=await fetch(`${base}/pub/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(p)});
-  if(r.ok)PUBL.set(id,t);else if(!retry&&r.status!==401)setTimeout(()=>pubSync(base,id,GPV[id]||o,1),31000)}catch(e){}});PUBQ.set(id,job)}
+  if(r.ok){PUBL.set(id,t);PUBT.set(id,Date.now())}else if(retry<3){PUBT.set(id,Date.now());PUBW.set(id,setTimeout(()=>{PUBW.delete(id);pubSync(base,id,GPV[id]||o,retry+1)},31000))}}catch(e){}});PUBQ.set(id,job)}
 function pubMir(path,o,patch){const m=/^players\/([^\/]+)(?:\/([^\/]+))?$/.exec(path);if(!m||!AUTH)return;const id=m[1],f=m[2];let url,body,meth="PUT";
  if(f){if(!PUBF.includes(f))return;url=`pub/${id}/${f}`;body=o==null?null:f==="dc"?{d:o.d,s:+o.s||0}:o}
  else if(patch&&o){const x={};Object.keys(o).forEach(k=>{if(PUBF.includes(k))x[k]=o[k]});if(!Object.keys(x).length)return;url=`pub/${id}`;body=x;meth="PATCH"}else return;
@@ -4937,6 +4941,8 @@ async function metaSync(){
  const job=(async()=>{
   if(AUTH&&S.uid&&S.adm===undefined){try{S.adm=(await rget("admins/"+S.uid))===true}catch(e){}}
    if(AUTH){try{const v=(await rget("cfg/pub"))===true?"1":"0";if(LS("gq-pub","")!==v){LSset("gq-pub",v);plDrop()}}catch(e){}}
+  // rattrapage : remet la fiche publique à jour au lancement (une écriture refusée avant la fermeture de l'app)
+  if(AUTH&&S.uid&&!S.pubFix){S.pubFix=1;try{if(GPV[S.uid])pubSync(FBU(),S.uid,GPV[S.uid])}catch(e){}}
   if(NATIVE&&RCK()){try{const id=AUTH&&S.uid?S.uid:null;
    if(!S.rcOn){await rcCall("configure",id?{apiKey:RCK(),appUserID:id}:{apiKey:RCK()});S.rcOn=id||"anon"}
    else if(id&&S.rcOn!==id){await rcCall("logIn",{appUserID:id});S.rcOn=id}}catch(e){}
