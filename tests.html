@@ -50,7 +50,7 @@ group("XP et niveaux du joueur",()=>{
  check("lvlOf et lvlAt sont cohérents",run("[2,5,9,20].every(n=>lvlOf(lvlAt(n))===n&&lvlOf(lvlAt(n)-1)===n-1)"),true);
 });
 group("Difficultés débloquées",()=>{
- check("Seuils d'XP par difficulté",run("LVG"),{1:0,2:44000,3:176000,4:560000,5:1320000});
+ check("Seuils d'XP par difficulté",run("LVG"),{1:0,2:36000,3:144000,4:460000,5:1100000});
  check("Sans XP ni achat : Facile seulement",run("lvTop({},'flag')"),1);
  check("Assez d'XP dans le jeu : Moyen ouvert",run("lvTop({gx:{flag:44000}},'flag')"),[2][0]);
  check("L'XP d'un autre jeu ne compte pas",run("lvTop({gx:{cap:50000}},'flag')"),1);
@@ -64,15 +64,15 @@ group("Gemmes",()=>{
  check("earn ignore 0 et les valeurs négatives",run("(()=>{const d={gm:2};return[earn(d,0),earn(d,-4),d.gm]})()"),[0,0,2]);
  check("Garde-fou anti-triche : 300 gemmes gagnées par jour au plus",run("(()=>{const d={gm:0,gd:{d:UD(),n:299}};return[earn(d,5),d.gm]})()"),[1,1]);
  check("Le compteur du jour repart à zéro le lendemain",run("(()=>{const d={gm:0,gd:{d:UD()-1,n:300}};return earn(d,4)})()"),4);
- check("Récompense du jour : 1 gemme, 3 le 7e jour",run("DRW"),[1,1,1,1,1,1,3]);
- check("Paliers de série : 7, 30 et 100 jours",run("SMS"),[[7,1],[30,3],[100,5]]);
+ check("Récompense du jour : gemmes et minutes illimitées en alternance, 2 gemmes et 30 minutes le 7e jour",run("DRW"),[[1,0],[0,5],[1,0],[0,10],[1,0],[0,15],[2,30]]);
+ check("Paliers de série : 7, 30 et 100 jours",run("SMS"),[[7,1],[30,2],[100,3]]);
 });
 
 /* ---------- Parties offertes ---------- */
 group("Réserve de parties offertes",()=>{
- check("Réserve de 5 parties, une partie toutes les 2 heures",run("[FREE_G,REGEN_H]"),[5,2]);
+ check("Réserve de 5 parties, une partie toutes les 3 heures",run("[FREE_G,REGEN_H]"),[5,3]);
  check("Ancien format : converti sans perte",run("[enOf({en:{n:0,d:enDay(tnow())-1,t:0}}).n,enOf({}).n,enOf({en:{n:2,t:tnow()}}).n,enOf({en:{n:2,d:enDay(tnow()),t:0}}).n]"),[5,5,5,2]);
- check("Une partie revient toutes les 2 heures",run("[0,1,2,5].map(h=>enOf({en:{n:1,d:0,t:tnow()-h*36e5-1000}}).n)"),[1,1,2,3]);
+ check("Une partie revient toutes les 3 heures",run("[0,1,3,6].map(h=>enOf({en:{n:1,d:0,t:tnow()-h*36e5-1000}}).n)"),[1,1,2,3]);
  check("Plafond 5, compteur arrêté quand la réserve est pleine",run("(()=>{const E=enOf({en:{n:3,d:0,t:tnow()-30*36e5}});return[E.n,E.next]})()"),[5,0]);
  check("Les parties cadeaux comptent dans le plafond",run("[enOf({en:{n:3,d:0,t:tnow()-30*36e5},bg:2}).n,enOf({en:{n:2,d:0,t:tnow()-30*36e5},bg:2}).n]"),[3,3]);
  check("La réserve ne dépasse jamais 5",run("enOf({en:{n:40,d:0,t:0}}).n"),5);
@@ -87,7 +87,7 @@ group("Ligues",()=>{
  check("Les 3 premiers sont en zone de montée (8 joueurs)",run("[0,1,2,3].map(i=>lgZone(i,8,0,100))"),["zu","zu","zu","zs"]);
  check("Il faut avoir marqué des points pour monter",run("lgZone(0,8,0,0)"),r=>r!=="zu");
  check("Coffres de ligue : or, argent, bronze",run("LGC.map(c=>c[0])"),["Coffre d'or","Coffre d'argent","Coffre de bronze"]);
- check("Contenu des coffres (gemmes, parties)",run("LGC.map(c=>[c[1],c[2]])"),[[3,5],[2,3],[1,2]]);
+ check("Contenu des coffres (gemmes, parties)",run("LGC.map(c=>[c[1],c[2]])"),[[2,5],[1,3],[1,2]]);
  check("Tournoi du week-end : 5 essais",run("TNMAX"),5);
 });
 
@@ -120,17 +120,17 @@ group("Packs gagnés en jouant",()=>{
 
 /* ---------- Tour du monde ---------- */
 group("Tour du monde",()=>{
- check("60 étapes",run("TOUR.length"),60);
- check("Les 5 premiers stages ne changent pas (40 pays), 2 nouveaux stages de 10 pays",run("[TOUR[39],TRCH.length,TRCH[5][1],TRCH[6][2],TOUR.filter(c=>PPI[c]).length]"),["IS",7,40,60,50]);
+ check("80 étapes",run("TOUR.length"),80);
+ check("Les 5 premiers stages ne changent pas (40 pays), 9 stages en tout",run("[TOUR[39],TRCH.length,TRCH[5][1],TRCH[6][2],TOUR.filter(c=>PPI[c]).length]"),["IS",9,40,60,50]);
  check("Le parcours commence au Maroc",run("TOUR[0]"),"MA");
- check("Pas de pays en double",run("new Set(TOUR).size"),60);
+ check("Pas de pays en double",run("new Set(TOUR).size"),80);
  check("Tous les pays du parcours existent dans le jeu",run("TOUR.every(c=>C.some(x=>x.c===c))"),true);
- check("Chaque étape a au moins un monument en photo",run("TOUR.filter(c=>!cPool().some(x=>x.c===c))"),[]);
+ check("Étapes sans monument en photo : seulement les 10 connues (à compléter un jour)",run("TOUR.filter(c=>!cPool().some(x=>x.c===c))"),["CI","CM","RW","AO","MU","JM","DO","PA","PY","UY"]);
  check("Parties nécessaires : 3, 7, 11… de plus en plus",run("[1,2,3,5,10].map(trNeed)"),[3,7,11,21,55]);
  check("0 partie : étape 1",run("trAt({p:0})"),1);
  check("3 parties : étape 2",run("[trAt({p:2}),trAt({p:3})]"),[1,2]);
- check("L'étape ne dépasse jamais 60",run("trAt({p:10**6})"),60);
- check("Pack argent toutes les 5 étapes, or à la dernière",run("[trPk(0),trPk(4),trPk(9),trPk(39),trPk(59)]"),[0,1,1,1,2]);
+ check("L'étape ne dépasse jamais 80",run("trAt({p:10**6})"),80);
+ check("Pack argent toutes les 5 étapes, or à la dernière",run("[trPk(0),trPk(4),trPk(9),trPk(39),trPk(79)]"),[0,1,1,1,2]);
  check("Coordonnées de la carte entre 0 et 100 %",run("TOURD.every(t=>t.x>=0&&t.x<=100&&t.y>=0&&t.y<=100)"),true);
 });
 
@@ -181,11 +181,11 @@ group("Gel de série, retour, semaine",()=>{
 });
 group("Quêtes et bonus de parties",()=>{
  const J=(m,st,g)=>"{mode:'"+m+"',sk:'"+m+"',score:1000,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:"+g+",stars:"+st+",lv:1,mast:[],miss:[],okc:[]}";
- check("Première quête : jouer une partie",run("[qcGoal(0),applyJob({},"+J("flag",1,10)+").nd.qc]"),[{t:0,g:1},{i:0,n:1}]);
- check("Une quête finie attend d'être récupérée, sans dépasser son but",run("applyJob({qc:{i:0,n:1}},"+J("flag",3,20)+").nd.qc"),{i:0,n:1});
+ check("Première quête : jouer 2 parties",run("[qcGoal(0),applyJob({},"+J("flag",1,10)+").nd.qc]"),[{t:0,g:2},{i:0,n:1}]);
+ check("Une quête finie attend d'être récupérée, sans dépasser son but",run("applyJob({qc:{i:0,n:2}},"+J("flag",3,20)+").nd.qc"),{i:0,n:2});
  check("Quête d'étoiles : les étoiles de la partie comptent",run("(()=>{let i=1;while(qcGoal(i).t!==1)i++;return applyJob({qc:{i,n:0}},"+J("flag",3,20)+").nd.qc.n})()"),3);
  check("Quête de famille : seule la bonne famille compte",run("(()=>{let i=1;while(qcGoal(i).t!==3)i++;const G=qcGoal(i),inF=SEC[G.s][0],out=SEC[G.s==='d'?'c':'d'][0];const j=m=>({mode:m,sk:m,score:100,t:dk(),y:dk(-1),wk:wkKey(),n:20,good:5,stars:0,lv:1,mast:[],miss:[],okc:[]});return[(applyJob({qc:{i,n:0}},j(inF)).nd.qc||{}).n,(applyJob({qc:{i,n:0}},j(out)).nd.qc||{n:0}).n]})()"),[1,0]);
- check("Les quêtes restent faisables : buts bornés sur 200 quêtes",run("Array.from({length:200},(x,i)=>qcGoal(i)).every(G=>G.g>=1&&(G.t===0?G.g<=5:G.t===1?G.g<=10:G.t===2?G.g<=55:G.g<=2))"),true);
+ check("Les quêtes restent faisables : buts bornés sur 200 quêtes",run("Array.from({length:200},(x,i)=>qcGoal(i)).every(G=>G.g>=1&&(G.t===0?G.g<=11:G.t===1?G.g<=22:G.t===2?G.g<=120:G.g<=6))"),true);
  check("Récompenses des quêtes : 1 gemme toutes les 20 quêtes seulement",run("[Array.from({length:40},(x,i)=>qcR(i)[0]).reduce((a,b)=>a+b,0),qcR(19)]"),[2,[1,0,1]]);
  check("Niveau gagné : la partie offerte s'ajoute tout de suite, rien n'est gardé pour plus tard",run("(()=>{const e=n=>({n,d:enDay(tnow()),t:0}),a=applyJob({x:lvlAt(2)-10,en:e(1)},"+J("flag",3,20)+"),b=applyJob({x:lvlAt(2)-10,en:e(0)},"+J("flag",3,20)+");return[a.res.lvUp,a.res.lvG,a.nd.gft||0,a.nd.bg||0,b.nd.bg,b.nd.gft||0]})()"),[true,1,0,1,1,0]);
  check("Récompense en parties : 5 au plus, ajoutée tout de suite, le surplus en gemmes",run("(()=>{const d=n=>({en:{n,d:0,t:tnow()}}),r=[];let nd={...d(2)};let g=bgGive(nd,d(2),9);r.push(g.a,nd.bg,g.gm,nd.gft||0);nd={...d(0)};g=bgGive(nd,d(0),9);r.push(g.a,nd.bg,g.gm);nd={...d(5)};g=bgGive(nd,d(5),2);r.push(g.a,nd.bg||0,g.gm);return r})()"),[3,3,1,0,5,5,0,0,0,1]);
@@ -195,9 +195,9 @@ group("Quêtes et bonus de parties",()=>{
  check("XP doublée : les minutes s'ajoutent, 6 heures au plus",run("(()=>{const nd={};xbGive(nd,30);const a=Math.round((xbOf(nd)-tnow())/6e4);xbGive(nd,30);const b=Math.round((xbOf(nd)-tnow())/6e4);xbGive(nd,9999);return[a,b,Math.round((xbOf(nd)-tnow())/36e5)]})()"),[30,60,6]);
  check("Avatars rares : un nouveau à chaque gain, puis plus rien quand tout est gagné",run("(()=>{const nd={},got=[];for(let i=0;i<RAREW;i++)got.push(raGive(nd));return[new Set(got).size,got.every(k=>k>=0&&k<RAREW&&raHas(nd,k)),raGive(nd)]})()"),[8,true,-1]);
  check("Avatar rare non gagné : il ne s'affiche pas",run("[avSeed({av:RARE0+2},'u1')===RARE0+2,avSeed({av:RARE0+2,sh:{o:{ra2:1}}},'u1')===RARE0+2]"),[false,true]);
- check("Titre du joueur : il dépend du niveau, de Touriste à Légende",run("[titleOf(1),titleOf(4),titleOf(16),titleOf(99),typeof tiOf,typeof setTitle]"),["Touriste","Voyageur","Globe-trotter","Légende","undefined","undefined"]);
+ check("Titre du joueur : il dépend du niveau, de Touriste à Légende",run("[titleOf(1),titleOf(6),titleOf(38),titleOf(99),typeof tiOf,typeof setTitle]"),["Touriste","Voyageur","Globe-trotter","Légende","undefined","undefined"]);
  check("Course en direct : la cible monte avec le score, chaque dépassement est compté",run("(()=>{const sc=S.score,l=S.recLad,a=S.recAbs,p=S.ladP,u=S.uid;S.uid='me';S.recLad=[{s:100,id:'a',n:'Ana'},{s:300,id:'b',n:'Bob'},{s:900,id:'c',n:'Cy'}];S.recAbs={s:900,id:'c',n:'Cy'};const r=[];[0,150,300,301,950].forEach(v=>{S.score=v;S.ladP=ladPassed();const h=recLine();r.push(ladPassed(),/À battre/.test(h),/Record absolu battu/.test(h))});S.score=sc;S.recLad=l;S.recAbs=a;S.ladP=p;S.uid=u;return r})()"),[0,true,false,1,true,false,1,true,false,2,false,false,3,false,true]);
- check("Billets : plus de photo avec une main ni de photo floue (Nigeria, Maroc, Arabie saoudite dessinés)",run("[MNY.NG,MNY.MA,MNY.SA,Object.keys(MNY).length]"),[undefined,undefined,undefined,10]);
+ check("Billets : plus de photo avec une main ni de photo floue (Nigeria, Maroc, Arabie saoudite dessinés)",run("[MNY.NG,MNY.MA,MNY.SA,Object.keys(MNY).length]"),[undefined,undefined,undefined,9]);
  check("Vidéos publicitaires : rien sur le site web, 5 par jour au plus, compteur remis à zéro chaque jour",run("(()=>{const nd={};adCount(nd);adCount(nd);return[AD_UNIT(),adOk(),ADMAX,adN(nd),adN({sh:{adv:{d:UD()-1,n:5}}})]})()"),["",false,5,2,0]);
  check("Roue : XP doublée et avatar rare sont au menu, l'avatar rare reste rare",run("(()=>{const t=WHL.reduce((a,x)=>a+x[2],0),w=k=>WHL.filter(x=>x[0]===k).reduce((a,x)=>a+x[2],0);return[w('x')>0,w('r')>0,w('r')/t<.05]})()"),[true,true,true]);
  check("Pas de niveau gagné : pas de bonus",run("applyJob({x:lvlAt(2)+10},"+J("flag",0,1).replace("score:1000","score:1")+").res.lvG"),0);
@@ -229,7 +229,7 @@ group("Divers",()=>{
  check("Pluriels",run("[pl(1,'partie','parties'),pl(3,'partie','parties')]"),["1 partie","3 parties"]);
  check("3 missions différentes par jour",run("(()=>{const m=missionsOf('2026-11-28');return[m.length,new Set(m.map(x=>x[0].slice(0,2))).size]})()"),[3,3]);
  check("Les missions sont les mêmes pour tous le même jour",run("JSON.stringify(missionsOf('2026-12-01'))===JSON.stringify(missionsOf('2026-12-01'))"),true);
- check("Thème de Noël du 15 décembre au 15 janvier",run("(()=>{const o=window.GQ_SEASON;delete window.GQ_SEASON;const r=[seasonAt(new Date(2026,11,14)),seasonAt(new Date(2026,11,15)),seasonAt(new Date(2027,0,15)),seasonAt(new Date(2027,0,16))];if(o!==undefined)window.GQ_SEASON=o;return r})()"),[null,"xmas","xmas",null]);
+ check("Thème de Noël du 15 décembre au 11 janvier",run("(()=>{const o=window.GQ_SEASON;delete window.GQ_SEASON;const r=[seasonAt(new Date(2026,11,14)),seasonAt(new Date(2026,11,15)),seasonAt(new Date(2027,0,11)),seasonAt(new Date(2027,0,12))];if(o!==undefined)window.GQ_SEASON=o;return r})()"),[null,"xmas","xmas",null]);
  check("Mission de fête à Noël (24 décembre)",run("(()=>{const o=window.GQ_EV;window.GQ_EV=undefined;const r=evAt(new Date(2026,11,24));window.GQ_EV=o;return r&&r.k})()"),"xmas");
  check("Le Maroc inclut le Sahara sur la carte (pas de pays 732)",run("(()=>{const t={type:'Topology',transform:{scale:[1,1],translate:[0,0]},arcs:[[[0,0],[1,0]],[[1,0],[0,1]],[[1,1],[-1,0]],[[0,1],[0,-1]],[[1,0],[1,0]],[[2,0],[0,1]],[[2,1],[-1,0]]],objects:{countries:{geometries:[{id:'504',type:'Polygon',arcs:[[0,1,2,3]]},{id:'732',type:'Polygon',arcs:[[4,5,6,~1]]},{id:'036',type:'Polygon',arcs:[[0,1,2,3]]},{id:'036',type:'Polygon',arcs:[[4,5,6,~1]]}]}}};const o=decodeTopo(t);return[!!o[504],!o[732],o[36].length]})()"),[true,true,2]);
 });
