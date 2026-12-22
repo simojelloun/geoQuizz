@@ -3934,13 +3934,14 @@ async function plGet(base,max,full){
  }
  const v=JSON.parse(txt)||{};
  for(const[k,m]of PLC.mine){if(m.t===null)delete v[k];else v[k]=JSON.parse(m.t)}
+ /*v37*/try{if(src==="pub"&&S.uid&&S.me&&S.me.u&&!(v[S.uid]&&v[S.uid].bn))v[S.uid]={...(v[S.uid]||{}),...pubOf(S.me)}}catch(e){}
  return v;
 }
 // ===== v18e : CLASSEMENT LÉGER (anti-triche + vitesse) =====
 // pub/<uid> = copie publique réduite de la fiche (pseudo, scores, ligue, avatar). Les classements la lisent au lieu de tout players/ quand cfg/pub = true.
 // Les règles Firebase valident pub/ (plafonds, une écriture toutes les 30 s) : un score impossible n'y entre pas.
 const PUBF=["u","k","x","m","b","wk","wkp","lg","dc","tn","hw","g","pm","av","ph","bpf","bn"];
-const pubOf=d=>{const o={};if(!d||typeof d!=="object")return o;PUBF.forEach(f=>{if(d[f]!=null)o[f]=d[f]});if(o.dc)o.dc={d:o.dc.d,s:+o.dc.s||0};if(o.m&&typeof o.m==="object"){const m={};for(const k in o.m)if(+o.m[k]>0)m[k]=+o.m[k];if(Object.keys(m).length)o.m=m;else delete o.m}const h=d.sh;if(h&&typeof h==="object"){const x={};["av","fr","o"].forEach(f=>{if(h[f]!=null)x[f]=h[f]});if(Object.keys(x).length)o.sh=x}return o};
+const pubOf=d=>{const o={};if(!d||typeof d!=="object")return o;PUBF.forEach(f=>{if(d[f]!=null)o[f]=d[f]});if(o.dc){if(+o.dc.s>0)o.dc={d:o.dc.d,s:+o.dc.s};else delete o.dc}if(o.m&&typeof o.m==="object"){const m={};for(const k in o.m)if(+o.m[k]>0)m[k]=+o.m[k];if(Object.keys(m).length)o.m=m;else delete o.m}const h=d.sh;if(h&&typeof h==="object"){const x={};["av","fr","o"].forEach(f=>{if(h[f]!=null)x[f]=h[f]});if(Object.keys(x).length)o.sh=x}return o};
 const PUBON=()=>!!AUTH&&LS("gq-pub","")==="1",PUBL=new Map(),PUBQ=new Map();
 // fiche publique : la règle n'accepte qu'une écriture toutes les 30 s ; on attend le délai et on réessaie avec la dernière version du profil
 const PUBT=new Map(),PUBW=new Map();
@@ -3949,8 +3950,10 @@ function pubSync(base,id,o,retry){if(!AUTH||!SES||!id)return;retry=+retry||0;
  const prev=PUBQ.get(id)||Promise.resolve();const job=prev.then(async()=>{try{
   if(o==null){PUBL.delete(id);await fetch(`${base}/pub/${id}.json`+await aq(),{method:"DELETE"});return}
   const p=pubOf(o),t=JSON.stringify(p);if(PUBL.get(id)===t)return;p.ts={".sv":"timestamp"};
-  const r=await fetch(`${base}/pub/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(p)});
-  if(r.ok){PUBL.set(id,t);PUBT.set(id,Date.now())}else if(retry<3){PUBT.set(id,Date.now());PUBW.set(id,setTimeout(()=>{PUBW.delete(id);pubSync(base,id,GPV[id]||o,retry+1)},31000))}}catch(e){}});PUBQ.set(id,job)}
+  const put=async b=>(await fetch(`${base}/pub/${id}.json`+await aq(),{method:"PUT",body:JSON.stringify(b)})).ok;
+  if(await put(p)){PUBL.set(id,t);PUBT.set(id,Date.now());return}
+  if(p.dc){const{dc,...q}=p;await put(q)}/*v37*/
+  if(retry<3){PUBT.set(id,Date.now());PUBW.set(id,setTimeout(()=>{PUBW.delete(id);pubSync(base,id,GPV[id]||o,retry+1)},31000))}}catch(e){}});PUBQ.set(id,job)}
 function pubMir(path,o,patch){const m=/^players\/([^\/]+)(?:\/([^\/]+))?$/.exec(path);if(!m||!AUTH)return;const id=m[1],f=m[2];let url,body,meth="PUT";
  if(f){if(!PUBF.includes(f))return;url=`pub/${id}/${f}`;body=o==null?null:f==="dc"?{d:o.d,s:+o.s||0}:o}
  else if(patch&&o){const x={};Object.keys(o).forEach(k=>{if(PUBF.includes(k))x[k]=o[k]});if(!Object.keys(x).length)return;url=`pub/${id}`;body=x;meth="PATCH"}else return;
