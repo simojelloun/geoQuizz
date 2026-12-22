@@ -3144,7 +3144,7 @@ button.v26j7{cursor:pointer;animation:v23shk 1.6s ease-in-out infinite}
 #hsc .hscbn>.hscp.v30g{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#0b2545}
 #hsc .hscbn>.hscp.v30g>b,#hsc .hscbn>.hscp.v30g b{color:#0b2545!important;text-shadow:none!important}
 h2.shd>#fgl{display:none!important}
-@media (max-width:360px){#fgc:has(>.v31t)>small{display:none}.hb:has(#fgc>.v31t)>h1{display:none}.hb:has(#fgc>.v31t){justify-content:flex-end}}
+
 #fgc>.v31t{margin-inline-start:.35em;padding-inline-start:.35em;border-inline-start:1.5px solid currentColor;font-weight:800;font-variant-numeric:tabular-nums;opacity:.9}
 </style><style id="v31f">/* v31f: Objectifs de la semaine plus compact et plus soigné */
 #v26o{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
@@ -3180,7 +3180,11 @@ h2.shd>#fgl{display:none!important}
 #v26o .v26fh{margin:6px 4px 8px;font-size:.66rem}
 :root[data-theme=dark] #v26o .v26c:not(.dn):not(.v26lg){background:#fff}
 </style><style id="v40">/* v40 : nombre de parties en haut des écrans de choix */
-.rh .rstm{padding:6px 13px!important;font-size:1rem}.rh .rstm b{font-size:1.2rem}.rh .rstm small{font-size:.86rem!important;opacity:1!important}.rh .rstm .v39c{font-size:.8rem!important}
+.rh .rsth{flex:none;padding:3px 9px!important;gap:3px;border-width:1.5px!important;line-height:1.1}
+.rh .rsth svg{width:13px!important;height:13px!important}.rh .rsth b{font-size:.92rem!important}.rh .rsth small{font-size:.72rem!important}.rh .rsth .v39c{font-size:.66rem!important}
+[dir=rtl] .rh .tkc.fgc.rsth{margin-left:0;margin-right:auto}
+#fgc:has(>.v31t){display:grid;grid-template-columns:auto auto auto;align-items:center;justify-content:center;column-gap:3px;row-gap:0;padding:3px 9px;line-height:1.1}#fgc>.v31t{grid-column:1/-1;margin:0!important;padding:0!important;border:0!important;text-align:center;font-size:.7rem}
+.rh:has(.rstm) h1{white-space:nowrap;flex:0 1 auto}
 #go .v39c{display:none}
 </style><style id="v39">/* v39 : compte à rebours à côté du nombre de parties */
 .v39c{font-weight:700;font-size:.82em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-inline-start:.4em;padding-inline-start:.4em;border-inline-start:1.5px solid currentColor;opacity:.95}
@@ -4279,7 +4283,7 @@ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.targ
    else if(e.matches(".rst")){const x=[...e.childNodes].find(c=>c.nodeType===3);if(x&&x.data!==String(n))x.data=n}
    else{const x=e.querySelector("span:not(.hscic):not(.v39c)");if(x&&/^\d+\/\d+/.test(x.textContent)){const w=x.textContent.replace(/^\d+/,n);if(w!==x.textContent)x.textContent=w}}
    let c=e.querySelector(".v39c");if(!t){if(c)c.remove();return}
-   if(!c){c=document.createElement("span");c.className="v39c";c.dir="ltr";c.setAttribute("translate","no");e.appendChild(c)}const u=e.matches(".rstm")?rstL()[1]+t:t;if(u!==t)c.dir="auto";if(c.textContent!==u)c.textContent=u})}catch(e){}};
+   if(!c){c=document.createElement("span");c.className="v39c";c.dir="ltr";c.setAttribute("translate","no");e.appendChild(c)}if(c.textContent!==t)c.textContent=t})}catch(e){}};
  // titre d'en-tête : réduit s'il manque de place, jamais coupé au milieu d'un mot
  const fit=()=>{document.querySelectorAll(".rh h1").forEach(h=>{const k=innerWidth+"|"+h.textContent+"|"+h.parentElement.childElementCount+"|"+h.clientWidth;if(h.v39===k||!h.clientWidth)return;h.style.fontSize="";let z=parseFloat(getComputedStyle(h).fontSize);while(z>15&&(h.scrollWidth>h.clientWidth+1||h.offsetHeight>z*2.7))h.style.fontSize=(z-=1)+"px";h.v39=innerWidth+"|"+h.textContent+"|"+h.parentElement.childElementCount+"|"+h.clientWidth})};
  const go=()=>{["app","hsc"].forEach(i=>{const a=document.getElementById(i);if(a&&!a.v39){a.v39=1;new MutationObserver(()=>{if(!go.q){go.q=1;queueMicrotask(()=>{go.q=0;up();fit()})}}).observe(a,{childList:true})}});up();fit()};go();setInterval(go,1000)})();
@@ -4863,8 +4867,7 @@ const ulMin=d=>{if(!d||d.ul===1||PRM(d))return 0;const r=upOf(d)-tnow();return r
 function ulTick(){clearTimeout(S.ulT);const m=ulMin(S.me);if(!m)return;S.ulT=setTimeout(()=>{if(S.view!=="home")return;const n=ulMin(S.me),e=document.querySelector("#fgc small");if(!n||!e)return home(true);e.textContent="/"+FREE_G+rstU(S.me);ulTick()},Math.max(1500,Math.min(6e4,upOf(S.me)-tnow()-(m-1)*6e4+400)))}
 const ulChip=m=>`<span>Parties illimitées</span><span translate="no"> · ${m} min</span>`;
 const ulOn=d=>!!d&&(d.ul===1||PRM(d)||upOf(d)>tnow()),ulTxt=d=>d.ul===1||PRM(d)?"Parties illimitées":ulMin(d)?`Parties illimitées encore ${ulDur(ulMin(d)).trim()}`:`Parties illimitées jusqu’au ${new Date(upOf(d)).toLocaleDateString(LOC[LANG]||"fr-FR",{day:"numeric",month:"long"})}`;
-/*v35*/const rstN=d=>enOf(d).n+bgOf(d),rstU=d=>ADM()?" · ∞":ulOn(d)?" · ∞"+(ulMin(d)?" "+ulDur(ulMin(d)).trim():""):"",/*v40*/rstL=()=>({en:["games","+1 in "],ar:["مباريات","+1 بعد "],es:["partidas","+1 en "]})[LANG]||["parties","+1 dans "],
-rstM=()=>rstH().replace('rsth','rsth rstm').replace(/(<small>\/\d+)/,(m,a)=>a+" "+rstL()[0]),/*v36*/rstOk=()=>!!S.uid&&!!S.me&&!window.GQ_FREE,
+/*v35*/const rstN=d=>enOf(d).n+bgOf(d),rstU=d=>ADM()?" · ∞":ulOn(d)?" · ∞"+(ulMin(d)?" "+ulDur(ulMin(d)).trim():""):"",/*v40*//*v41*/rstM=()=>rstH().replace('rsth','rsth rstm').replace(" · ∞"," ∞"),/*v36*/rstOk=()=>!!S.uid&&!!S.me&&!window.GQ_FREE,
 rstB=(c,d)=>`<span class="${c} rst" role="img" aria-label="${tr("Parties offertes restantes")} : ${rstN(d)}" translate="no" dir="ltr">${sv("bolt")}${rstN(d)}<small>/${FREE_G}${rstU(d)}</small></span>`,
 rstG=(c,d)=>rstB(c,d)+(freeLeft(d)>0?"":`<span class="${c}" translate="no">${sv("gem")}${XG}</span>`),
 rstH=()=>{try{return rstOk()?`<span class="tkc fgc rsth${freeLeft(S.me)>0?"":" z"}" role="img" aria-label="${tr("Parties offertes restantes")} : ${rstN(S.me)}" translate="no" dir="ltr">${sv("bolt")}<b>${rstN(S.me)}</b><small>/${FREE_G}${rstU(S.me)}</small></span>`:""}catch(e){return""}};
