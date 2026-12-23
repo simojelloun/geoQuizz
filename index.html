@@ -8398,4 +8398,46 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(D.body,{c
 run();
 }catch(e){}})();
 </script>
+<style>/*v47*/
+/* objectifs : la récompense de chaque palier, écrite sous son chiffre */
+#v26o .v26tb u>b.v47r,#v26o .v26ce>b.v47r{position:absolute;bottom:auto!important;top:calc(100% + 17px);left:50%;transform:translateX(-50%)!important;white-space:nowrap;font:800 9px/1 var(--D,inherit)!important;letter-spacing:0;color:#fff;background:rgba(8,40,90,.55);border-radius:99px;padding:3px 5px;pointer-events:none}
+#v26o .v26tb u>b.v47r.ok,#v26o .v26ce>b.v47r.ok{opacity:.5}
+#v26o .v26tb u>b.v47r.tk,#v26o .v26ce>b.v47r.tk{background:#ffd43b;color:#5c3d00}
+#v26o .v26ce{position:relative}
+#v26o .v26ce>b.v47r{top:calc(100% + 3px)}
+#v26o .v26tb u.nx>em>b{display:none!important}
+#v26o .v26hp{padding-bottom:26px!important}
+/* objectifs : une mission cochée garde son gain affiché */
+#v26o .v26c.dn .v26a{display:flex;align-items:center;gap:8px}
+#v26o .v26c.dn .v26a .v47x{font:800 .78rem/1 var(--D,inherit);color:#2b8a3e;white-space:nowrap}
+</style>
+<script>/*v47*/(()=>{try{
+const W=window,D=document;
+try{[["Pack","Pack","حزمة","Sobre"]].forEach(([f,e,a,s])=>{[["en",e],["ar",a],["es",s]].forEach(([l,v])=>{const m=TRD[l];if(m&&m.set&&!m.has(f))m.set(f,v)})})}catch(e){}
+const t=s=>{try{return tr(s)}catch(e){return s}};
+/* libellé court d'un palier (sous la barre) et libellé complet (message quand on le prend) */
+const short=T=>T[1]==="x"?"XP ×2":T[1]==="u"?"∞ "+T[2]+"′":T[1]==="g"?T[2]+" 💎":T[1]==="p"?t("Pack"):T[1]==="c"?T[2]+" 💎 + "+t("Pack"):"";
+const full=T=>T[1]==="x"?t("XP doublée")+" · "+T[2]+" min":T[1]==="u"?"∞ "+T[2]+" min":T[1]==="g"?"+"+T[2]+" 💎":T[1]==="p"?t(CPK[T[2]]):T[1]==="c"?"+"+T[2]+" 💎 · "+t(CPK[T[3]]):"";
+function lab(host,T,on,tk){if(!host||!T)return;let b=host.querySelector(":scope>b.v47r");const x=short(T);if(!x)return;if(!b){b=D.createElement("b");b.className="v47r";b.setAttribute("translate","no");host.append(b)}if(b.textContent!==x)b.textContent=x;b.classList.toggle("tk",!!tk);b.classList.toggle("ok",!!on&&!tk)}
+function fixR(){const w=D.querySelector("#v26o .v26w");if(!w)return;let Q;try{Q=DQT}catch(e){return}
+ w.querySelectorAll(".v26tb>u").forEach((u,k)=>lab(u,Q[k],u.classList.contains("on"),u.classList.contains("v33t")));
+ const ce=w.querySelector(".v26ce");if(ce)lab(ce,Q[Q.length-1],ce.classList.contains("op"),ce.classList.contains("v33t"));
+ /* missions cochées : on rappelle leur gain */
+ try{const d=S.me||{},td=dk(),mon=monOf(td),ow=d.ow&&d.ow.w===mon?d.ow:{f:{}};const di=Math.round((new Date(td+"T12:00:00Z")-new Date(mon+"T12:00:00Z"))/864e5),sel=Math.max(0,Math.min(6,S.v28d==null?di:+S.v28d)),day=dAdd(mon,sel),fl=String((ow.f||{})[day]||"00000"),isT=sel===di;
+  let dd=null;try{dd=dayDone(d)}catch(e){}const head=[];if(fl[0]==="1")head.push(OXV.lg);if(fl[1]==="1"||(isT&&!!dd&&fl[1]!=="2"))head.push(OXV.dy);let n=0;
+  w.querySelectorAll(".v26l>.v26c.dn").forEach(r=>{const a=r.querySelector(".v26a");if(!a)return;const xp=r.classList.contains("v26lg")?OXV.ml:n<head.length?head[n]:OXV.ms;if(!r.classList.contains("v26lg"))n++;let e=a.querySelector(".v47x");const x="+"+xp+" XP";if(!e){e=D.createElement("span");e.className="v47x";e.setAttribute("translate","no");a.prepend(e)}if(e.textContent!==x)e.textContent=x})}catch(e){}}
+/* message quand on prend un palier : on dit ce qu'on a gagné */
+let tl=null;
+try{const f0=W.owClaim;if(typeof f0==="function")W.owClaim=async function(){const r=await f0.apply(this,arguments);try{if(r&&r.T&&r.T[1]!=="c"){const x=full(r.T);if(x)tl=[x,Date.now()]}}catch(e){}return r}}catch(e){}
+try{const f0=W.toast;if(typeof f0==="function")W.toast=function(msg,kind){try{if(tl&&kind==="good"&&Date.now()-tl[1]<4000){msg=tl[0];tl=null}}catch(e){}return f0.call(this,msg,kind)}}catch(e){}
+/* accueil : redessiné quand on ferme Objectifs après un cadeau pris, pour que Cadeaux et le bandeau du haut soient à jour */
+let hsc0=null,meH=null,o0=null;
+function refresh(){try{const o=D.getElementById("v26o");if(o&&!o.hidden)return;if(S.view!=="home"||!S.me||S.me===meH)return;if(D.getElementById("cho")||D.getElementById("cpo")||D.getElementById("tro")||D.querySelector("#app .ov"))return;if(!D.getElementById("hsc"))return;meH=S.me;home()}catch(e){}}
+function fixW(){const h=D.getElementById("hsc");if(h!==hsc0){hsc0=h;if(h)meH=S.me}
+ const o=D.getElementById("v26o");if(o&&o!==o0){o0=o;new MutationObserver(()=>{if(o.hidden)setTimeout(refresh,450)}).observe(o,{attributes:true,attributeFilter:["hidden"]})}}
+let q=0;const run=()=>{q=0;try{fixW()}catch(e){}try{fixR()}catch(e){}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(D.body,{childList:true,subtree:true});
+run();
+}catch(e){}})();
+</script>
 </body></html>
