@@ -4251,7 +4251,8 @@ function rstScreen(oob){
 }
 function openLink(u){try{const x=new URL(String(u)),p=x.pathname.replace(/\/+$/,""),oc=x.searchParams.get("oobCode"),md=x.searchParams.get("mode"),isR=x.protocol==="geoquizz:"?(x.host==="reset"||p==="/reset"):(/\/reset$/.test(p)||(/firebaseapp\.com$/.test(x.hostname)&&/^\/__\/auth\/action$/.test(p)));
  if(isR&&oc&&md==="verifyEmail"){idt("update",{oobCode:oc}).then(async()=>{try{if(SES&&claims(await token(true)).email_verified){await afterAuth();return}}catch(e){}authScreen("in","Email vérifié. Tu peux te connecter.")}).catch(async x=>{try{if(SES&&claims(await token(true)).email_verified){await afterAuth();return}}catch(e){}const er=$("ae");if(er)er.textContent=amsg(x)});return true}
- if(isR&&oc&&(!md||md==="resetPassword")){rstScreen(oc);return true}}catch(e){}return false}
+ if(isR&&oc&&(!md||md==="resetPassword")){rstScreen(oc);return true}
+ if(/^geoquizz:\/*ramadan(?:[\/?#]|$)/i.test(String(u))||(/^https?:$/.test(x.protocol)&&x.searchParams.has("ramadan"))){window.gqRmdP=1;if(window.gqRmdLink)gqRmdLink();return true}}catch(e){}return false}
 if(NATIVE){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){if(A.addListener)A.addListener("appUrlOpen",e=>{if(e&&e.url)openLink(e.url)});if(A.getLaunchUrl)Promise.resolve(A.getLaunchUrl()).then(r=>{if(r&&r.url)setTimeout(()=>openLink(r.url),1800)}).catch(()=>{})}}catch(e){}}
 // BOUTON RETOUR ANDROID : ferme la fenêtre ouverte, sinon revient à l'écran précédent, sinon met l'app en arrière-plan (jamais de fermeture brutale).
 if(NATIVE){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener("backButton",()=>{try{
@@ -8959,5 +8960,98 @@ let q=0;const run=()=>{q=0;try{fixP()}catch(e){}try{fixE()}catch(e){}try{fixH()}
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(D.body,{childList:true,subtree:true});
 run();
 }catch(e){try{console.error("v49",e)}catch(x){}}})();
+</script>
+<style>/*v50*//* v50 : annonce du défi du soir du Ramadan (lien geoquizz://ramadan) */
+.ov.v50rm{z-index:94}
+.v50rm .card{position:relative;overflow:hidden auto;max-height:calc(100dvh - 24px);padding:20px 20px 18px}
+.v50rm .card::before{content:"";position:absolute;inset:0 0 auto 0;height:92px;background:linear-gradient(120deg,#0f766e,#4338ca);border-end-start-radius:50% 26px;border-end-end-radius:50% 26px}
+.v50mo{position:relative;display:grid;place-items:center;width:88px;height:88px;margin:22px auto 12px;border-radius:50%;background:linear-gradient(135deg,#134e4a,#312e81);border:4px solid var(--card);color:#ffd166;box-shadow:0 6px 18px rgba(49,46,129,.35)}
+.v50mo svg{width:46px;height:46px;fill:currentColor;stroke:none;animation:v50in .8s cubic-bezier(.2,.9,.3,1.25) both}
+.v50mo i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd166;animation:v50tw 2.4s ease-in-out infinite}
+.v50mo i:nth-of-type(1){top:17px;inset-inline-end:19px}
+.v50mo i:nth-of-type(2){top:34px;inset-inline-end:11px;width:4px;height:4px;animation-delay:.8s}
+.v50mo i:nth-of-type(3){top:13px;inset-inline-end:36px;width:4px;height:4px;animation-delay:1.5s}
+@keyframes v50tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes v50in{from{transform:translateY(10px) rotate(-24deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.v50mo i,.v50mo svg{animation:none}}
+.v50rm .h3{display:block;margin:0 0 8px;font-size:1.32rem;line-height:1.2}
+.v50st{display:inline-block;margin:0 0 14px;padding:7px 14px;border-radius:999px;font:800 .95rem/1.2 var(--D);background:color-mix(in srgb,#0f766e 14%,var(--card));color:#0f766e}
+.v50st.v50-open,.v50st.v50-done{background:#0f766e;color:#fff}
+.v50li{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:9px;text-align:start}
+.v50li li{display:flex;align-items:center;gap:10px;font-size:.95rem;line-height:1.3;color:var(--ink)}
+.v50li svg{flex:none;width:20px;height:20px;padding:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;box-sizing:content-box;border-radius:50%;background:color-mix(in srgb,#0f766e 14%,var(--card));color:#0f766e}
+.v50rm .v50nt{margin:8px 0 0;font-size:.92rem;line-height:1.35}
+.v50rm .btn{width:100%;margin:12px 0 0}
+.v50rm .btn.go{background:linear-gradient(180deg,#14b8a6,#0f766e)!important;box-shadow:0 4px 0 #0a4f49!important;color:#fff!important}
+:root[data-theme="dark"] .v50st:not(.v50-open):not(.v50-done),:root[data-theme="dark"] .v50li svg{color:#5eead4;background:color-mix(in srgb,#14b8a6 20%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v50st:not(.v50-open):not(.v50-done),:root:not([data-theme="light"]) .v50li svg{color:#5eead4;background:color-mix(in srgb,#14b8a6 20%,var(--card))}}
+@media (max-height:640px){.ov.v50rm{padding:12px}.v50rm .card{padding:14px 16px 14px}.v50rm .card::before{height:70px}.v50mo{width:68px;height:68px;margin:14px auto 8px}.v50mo svg{width:36px;height:36px}.v50mo i:nth-of-type(1){top:12px;inset-inline-end:14px}.v50mo i:nth-of-type(2){top:26px;inset-inline-end:8px}.v50mo i:nth-of-type(3){top:9px;inset-inline-end:28px}.v50rm .h3{font-size:1.18rem;margin:0 0 6px}.v50st{margin:0 0 10px;padding:6px 12px;font-size:.9rem}.v50li{gap:7px}.v50li li{font-size:.9rem}.v50li svg{width:18px;height:18px;padding:6px}.v50rm .btn{margin:9px 0 0}}</style>
+<script>
+/*v50 lien ramadan : geoquizz://ramadan (apps) et ?ramadan (site) ouvrent l'annonce du défi du soir, puis le défi lui-même pendant le Ramadan*/
+(()=>{try{
+const W=window,D=document;
+/* textes : français, puis anglais, arabe, espagnol */
+const TX={
+"Défi du soir du Ramadan":["Ramadan Evening Challenge","تحدي المساء في رمضان","Reto de la noche de Ramadán"],
+"Début le {0}":["Starts {0}","يبدأ يوم {0}","Empieza el {0}"],
+"Ouvre ce soir à 19\u00a0h":["Opens tonight at 7\u00a0pm","يفتح الليلة الساعة 7\u00a0مساءً","Abre esta noche a las 19\u00a0h"],
+"Le défi de ce soir est ouvert":["Tonight’s challenge is open","تحدي الليلة مفتوح","El reto de esta noche está abierto"],
+"Défi de ce soir réussi":["Tonight’s challenge done","أنجزت تحدي الليلة","Reto de esta noche conseguido"],
+"De retour au prochain Ramadan":["Back next Ramadan","يعود في رمضان القادم","Vuelve el próximo Ramadán"],
+"Chaque soir du Ramadan, de 19\u00a0h à 3\u00a0h":["Every evening of Ramadan, from 7\u00a0pm to 3\u00a0am","كل مساء في رمضان، من 7\u00a0مساءً إلى 3\u00a0صباحًا","Cada noche de Ramadán, de 19\u00a0h a 3\u00a0h"],
+"Une partie spéciale après l’iftar, une seule tentative par soir":["A special game after iftar, only one try per evening","مباراة خاصة بعد الإفطار، محاولة واحدة فقط كل مساء","Una partida especial tras el iftar, un solo intento por noche"],
+"À gagner : {0}\u00a0min de parties illimitées et XP doublée pendant {1}\u00a0min":["To win: {0}\u00a0min of unlimited games and double XP for {1}\u00a0min","الجائزة: {0} دقيقة من المباريات غير المحدودة و XP مضاعفة لمدة {1} دقيقة","Premio: {0}\u00a0min de partidas ilimitadas y XP doble durante {1}\u00a0min"],
+"Ton score de ce soir : {0}":["Your score tonight: {0}","نتيجتك الليلة: {0}","Tu puntuación de esta noche: {0}"],
+"Reviens demain soir pour un nouveau défi":["Come back tomorrow evening for a new challenge","عد مساء الغد لتحدٍّ جديد","Vuelve mañana por la noche para un nuevo reto"],
+"Finis ta première partie : le défi de ce soir t’attend juste après.":["Finish your first game: tonight’s challenge is waiting right after.","أنهِ مباراتك الأولى: تحدي الليلة بانتظارك بعدها مباشرة.","Termina tu primera partida: el reto de esta noche te espera justo después."],
+"Jouer le défi":["Play the challenge","العب التحدي","Jugar el reto"],
+"Plus tard":["Later","لاحقًا","Más tarde"],
+"Jouer en attendant":["Play in the meantime","العب في الانتظار","Jugar mientras tanto"],
+"Continuer":["Continue","متابعة","Continuar"]
+};
+const L=(k,...a)=>{let s=k;try{if(LANG!=="fr"){const r=TX[k];if(r)s=r[{en:0,ar:1,es:2}[LANG]]||k}}catch(e){}return s.replace(/\{(\d)\}/g,(m,i)=>a[i]!==undefined?a[i]:"")};
+const E=x=>esc(String(x==null?"":x));
+const LOC={fr:"fr-FR",en:"en-GB",ar:"ar-u-nu-latn-ca-gregory",es:"es-ES"};
+const dfmt=d=>{try{return new Intl.DateTimeFormat(LOC[LANG]||"fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(d)}catch(e){return d.getDate()+"/"+(d.getMonth()+1)}};
+/* premier jour du prochain Ramadan, cherché sur 90 jours avec le même calendrier que le défi (rmdOn) */
+const rmdNext=()=>{try{const n=evNow();for(let i=1;i<=90;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,12);if(+calP("islamic-umalqura",d).month===9)return d}}catch(e){}return null};
+const state=()=>{try{if(rmdOn())return S.me&&rmdDone(S.me)?"done":rmdOpen()?"open":"wait";return rmdNext()?"soon":"off"}catch(e){return"off"}};
+const busy=()=>{try{return [...D.querySelectorAll(".ov,#tro,#spl,#idpo,#v43hb")].some(o=>o.id!=="v50rm"&&!o.hidden&&o.getClientRects().length>0)}catch(e){return false}};
+/* première question de la toute première partie (v49) : sans chrono, l'annonce peut se poser dessus */
+const first=()=>S.view==="play"&&S.i===0&&!S.special&&S.v49u===S.gid&&!S.locked&&!S.quit;
+const close=()=>{const o=$("v50rm");if(o)o.remove()};
+let later=0;
+function render(){try{
+ if($("v50rm"))return;
+ const st=state(),d=S.me||{},fst=first(),home1=S.view==="home",play=st==="open"&&home1&&!!S.uid;
+ const head=st==="soon"?L("Début le {0}",E(dfmt(rmdNext()))):st==="wait"?L("Ouvre ce soir à 19\u00a0h"):st==="open"?L("Le défi de ce soir est ouvert"):st==="done"?L("Défi de ce soir réussi"):L("De retour au prochain Ramadan");
+ const rows=st==="done"?[["trophy",L("Ton score de ce soir : {0}",`${fmt(+(d.rmd&&d.rmd.s)||0)} ${LANG==="ar"?"نقطة":"pts"}`)],["moon",L("Reviens demain soir pour un nouveau défi")]]
+  :[["clock",L("Chaque soir du Ramadan, de 19\u00a0h à 3\u00a0h")],["target",L("Une partie spéciale après l’iftar, une seule tentative par soir")],["gift",L("À gagner : {0}\u00a0min de parties illimitées et XP doublée pendant {1}\u00a0min",RMDR[0],RMDR[1])]];
+ const note=st==="open"&&fst?`<p class="mute v50nt" translate="no">${L("Finis ta première partie : le défi de ce soir t’attend juste après.")}</p>`:"";
+ D.body.insertAdjacentHTML("beforeend",`<div class="ov v43w v49o v50rm" id="v50rm" role="dialog" aria-modal="true"><div class="card">
+  <span class="v50mo" aria-hidden="true">${sv("moon")}<i></i><i></i><i></i></span>
+  <b class="h3" translate="no">${L("Défi du soir du Ramadan")}</b>
+  <p class="v50st v50-${st}" translate="no">${head}</p>
+  <ul class="v50li" translate="no">${rows.map(r=>`<li>${sv(r[0])}<span>${r[1]}</span></li>`).join("")}</ul>${note}
+  ${play?`<button type="button" class="btn go" id="v50go" translate="no">${L("Jouer le défi")}</button><button type="button" class="btn alt" id="v50no" translate="no">${L("Plus tard")}</button>`
+       :`<button type="button" class="btn${st==="done"||st==="off"?"":" go"}" id="v50no" translate="no">${L(home1&&st!=="done"?"Jouer en attendant":"Continuer")}</button>`}
+ </div></div>`);
+ const go=$("v50go"),no=$("v50no");
+ if(go)go.onclick=()=>{close();try{rmdStart()}catch(e){}};
+ if(no)no.onclick=close;
+ /* défi ouvert mais première partie en cours : l'annonce revient une fois sur l'accueil, avec le bouton « Jouer le défi » */
+ if(st==="open"&&!play&&!later){later=1;wait(0,1200,()=>S.view==="home"&&!!S.uid&&state()==="open")}
+}catch(e){}}
+/* attend un écran calme (accueil, écran de connexion, ou première question sans chrono), sans jamais couper une partie */
+function wait(n,max,ok){try{
+ if($("v50rm")){if(n<max)setTimeout(()=>wait(n+1,max,ok),500);return}
+ if(ok()&&!busy())return render();
+ if(n<max)setTimeout(()=>wait(n+1,max,ok),500)
+}catch(e){}}
+W.gqRmdLink=()=>{try{W.gqRmdP=0;later=0;wait(0,360,()=>S.view==="home"||S.view==="auth"||first())}catch(e){}};
+/* site : adresse terminée par ?ramadan (le paramètre est retiré de la barre d'adresse pour ne pas rouvrir l'annonce au rechargement) */
+try{const u=new URL(location.href);if(u.searchParams.has("ramadan")){u.searchParams.delete("ramadan");try{history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}catch(e){}W.gqRmdP=1}}catch(e){}
+if(W.gqRmdP)W.gqRmdLink();
+}catch(e){}})();
 </script>
 </body></html>
