@@ -6446,7 +6446,7 @@ async function natRem(){
  try{pushReg()}catch(e){}try{goPend()}catch(e){}
  try{await nat("LocalNotifications","cancel",{notifications:[{id:1},{id:2},{id:3},{id:4},{id:5},{id:6},{id:7},{id:8},{id:9},{id:10},{id:11}]})}catch(e){}
  try{if(LS("gq-rem","0")!=="1"||!S.me)return;
-  const at=(o,h)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,0,0,0);return d},now=Date.now(),g=new Date().getDay(),ns=[],add=(id,body,t)=>{if(+t>now+6e4)ns.push({id,title:"Geo Quizz",body,schedule:{at:t}})};
+  const at=(o,h)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,0,0,0);return d},now=Date.now(),g=new Date().getDay(),ns=[],add=(id,body,t)=>{if(+t>now+6e4)ns.push({id,title:"Geo Quizz",body,isExactNotification:false,schedule:{at:t,allowWhileIdle:true}})};
   if(AUTH)add(6,RTC[LANG]||RTC.fr,at(3,18));
   if(AUTH&&!S.off){const dn=!!dayDone(S.me);add(7,RTD[LANG]||RTD.fr,at(dn||new Date().getHours()>=20?1:0,20))}
   try{const K=kyOf(S.me),td=K.d===dk();if(K.n>=KYN)add(8,RTK[LANG]||RTK.fr,at(new Date().getHours()>=18?1:0,18));else if(K.n===KYN-1)add(8,RTK1[LANG]||RTK1.fr,at(td||new Date().getHours()>=12?1:0,12));const um=ulMin(S.me);if(um>8&&um<=180)add(9,RTU[LANG]||RTU.fr,new Date(Date.now()+(um-5)*6e4))}catch(e){}

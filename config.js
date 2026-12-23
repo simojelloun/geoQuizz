@@ -25,6 +25,7 @@ window.GQ_CONFIG={
   googleIosClientId:"179993013919-1p8vhou3uj6o2i1eiporla3ribio6thj.apps.googleusercontent.com",
   adIos:"",
   adAndroid:"",
+  pushUrl:"https://geoquizz-push.osh-app.workers.dev",
   adTest:true,
   rcIos:"",
   rcAndroid:"",
