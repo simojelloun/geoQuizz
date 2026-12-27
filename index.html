@@ -6627,10 +6627,10 @@ function tourQuiz(i,o){const c=trC(i),same=C.filter(x=>x.z===c.z&&x.c!==c.c&&x.k
   ref.forEach(x=>X.push({t:`<span>Ce pays a-t-il plus ou moins d’habitants que celui-ci ?</span> <b>${PN(x.n)}</b>`,tf:1,o:[{ok:P0>POP[x.c],h:"Plus"},{ok:P0<POP[x.c],h:"Moins"}]}));
   const big=C.filter(x=>POP[x.c]&&x.c!==c.c&&x.z===c.z&&(r=>r>=1.25&&r<=3.5)(Math.max(POP[x.c]/P0,P0/POP[x.c])));if(big.length>=3){const L=[c,...pick(big,3)],top=L.slice().sort((u,v)=>POP[v.c]-POP[u.c])[0];X.push({t:"Lequel de ces pays est le plus peuplé ?",o:mix(L).map(x=>({ok:x===top,h:PN(x.n)}))})}}
  const Xn=X.filter(q=>!q.tf),Q=[...base,...pick([...Xn,...pick(X.filter(q=>q.tf),Math.max(2,TQN-base.length-Xn.length))],TQN-base.length)];
- const card=o.querySelector(".trcd");let k=0,good=0;
- const show=()=>{const q=Q[k];card.innerHTML=`<em class="trnw"><span>Défi du pays</span> <span translate="no">${k+1}/${Q.length}</span></em><div class="trqh"><b>${PN(c.n)}</b></div><p class="trqt">${q.t}</p><div class="trqo${q.fl?" fl":""}${q.tf?" tf2":""}">${q.o.map((x,j)=>`<button data-j="${j}">${x.h}</button>`).join("")}</div>`;if(LANG!=="fr")trNode(card);
+ const card=o.querySelector(".trcd");let k=0,good=0;const qz=trqOut(o,card,()=>k);
+ const show=()=>{if(qz.out)return;const q=Q[k];card.innerHTML=`${qz.x}<em class="trnw"><span>Défi du pays</span> <span translate="no">${k+1}/${Q.length}</span></em><div class="trqh"><b>${PN(c.n)}</b></div><p class="trqt">${q.t}</p><div class="trqo${q.fl?" fl":""}${q.tf?" tf2":""}">${q.o.map((x,j)=>`<button data-j="${j}">${x.h}</button>`).join("")}</div>`;if(LANG!=="fr")trNode(card);qz.bind();
   card.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(card.dataset.lock)return;card.dataset.lock=1;const ok=q.o[+b.dataset.j].ok;b.classList.add(ok?"ok":"ko");if(!ok)card.querySelectorAll("[data-j]").forEach(x=>{if(q.o[+x.dataset.j].ok)x.classList.add("ok")});try{sfx(ok?"ok":"ko")}catch(e){}if(ok)good++;setTimeout(()=>{delete card.dataset.lock;k++;k<Q.length?show():done()},ok?600:1300)})};
- const done=async()=>{const win=good>=Q.length-(Q.length>=6?1:0);let saved=false;if(win){try{const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{};S.tqB=null;if(!((d.tp||{})[c.c])){const nd={...d,tp:{...(d.tp||{}),[c.c]:1}};S.tqB=bgGive(nd,d,1);await ref.set(nd);S.me=nd}saved=true}catch(e){}}
+ const done=async()=>{if(qz.out)return;qz.end();const win=good>=Q.length-(Q.length>=6?1:0);let saved=false;if(win){try{const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{};S.tqB=null;if(!((d.tp||{})[c.c])){const nd={...d,tp:{...(d.tp||{}),[c.c]:1}};S.tqB=bgGive(nd,d,1);await ref.set(nd);S.me=nd}saved=true}catch(e){}}
   card.innerHTML=`<div class="trqr ${win&&saved?"win":""}">${win&&saved?`<span class="ppwin">${ppCov(c.c,"ok")}</span><b>Tampon gagné !</b><small>${bgHtml(S.tqB)}</small>`:win?`<b>Connexion impossible. Réessaie.</b>`:`<b>Raté !</b><small><span translate="no">${good}/${Q.length}</span> · <span>Une seule erreur permise. Tu peux réessayer.</span></small>`}</div>${win&&saved?"":`<button class="btn" id="trq2" style="margin-bottom:10px">Réessayer</button>`}<button class="btn alt" id="trok2">Fermer</button>`;if(LANG!=="fr")trNode(card);
   if(win&&saved){try{sfx("badge");confetti()}catch(e){}}const r=card.querySelector("#trq2");if(r)r.onclick=()=>tourQuiz(i,o);card.querySelector("#trok2").onclick=()=>{o.remove();if(S.view==="tour")tourScreen(S.trch)}};
  show()}
@@ -7129,7 +7129,7 @@ function play(){
  const mph=m==="mon"&&q.x.img&&!q.noimg,head=m==="mon"?(mph?mphH(q.x)+`<a class="mcr" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(q.x.img)}" target="_blank" rel="noopener"${MCR[q.x.id]?` translate="no">© ${esc(MCR[q.x.id])}`:">Photo : Wikimedia Commons"}</a>`:"")+`<div id="mnm">${BIG(cmName(q.x))}</div>`:m==="pop"?BIG("Population"):m==="odd"?BIG("L’intrus")+(S.locked?SM(`<span>Les autres pays :</span> <b>${esc(ZONES[q.zo])}</b>`):""):m==="hl"||m==="sup"?(vt=>`<div class="hlq${m==="sup"?" sup":""}"><div class="hlc">${flagS(q.ref.c)}<b>${esc(q.ref.n)}</b><em translate="no">${vt(q.ref.c)}</em></div><i class="hlv">VS</i><div class="hlc on">${flagS(q.a.c)}<b>${esc(q.a.n)}</b><em translate="no">${S.locked?vt(q.a.c):"?"}</em></div></div>`)(m==="sup"?supTxt:popTxt):CULT.includes(m)?flagS(q.a.c)+BIG(q.a.n):m==="tf"?(q.kind==="flag"?flagS(q.a.c)+BIG(q.claim.n):q.kind==="cap"?BIG(q.claim.k)+SM("capitale de")+BIG(q.a.n):BIG(q.a.n)+SM("se trouve en")+BIG(ZONES[q.claim])):m==="fm"||m==="wc"?BIG(q.a.n):S.mode==="blur"?`<span class="fs"><img class="fi blurimg" id="fimg" src="${furl(q.a.c)}" alt="" draggable="false" style="filter:blur(${S.locked?0:16}px)"></span>`:m==="mc"?mapSvg(q.a,true,false):m==="pf"||m==="cp"||m==="cm"?`<div class="qnm" style="font:800 2rem ${F};padding:14px 0">${esc(m==="cp"?q.a.k:q.a.n)}</div>`:flagS(q.a.c)+(m==="cap"||m==="ct"?`<div class="qnm" style="font:800 1.5rem ${F};margin-top:6px">${esc(q.a.n)}</div>`:"");
  const lab=o=>m==="odd"?`${flagS(o.c)}<small class="odn">${S.lv<3||S.locked?esc(o.n):"&nbsp;"}</small>`:m==="mon"||m==="nei"||m==="pop"?cw(o):m==="cur"?esc(curName(o)):m==="lan"?esc(lngName(o)):m==="cm"?mapSvg(o,true,true):m==="pf"?flagS(o.c):m==="cp"?`<span style="display:block;font-size:2rem;line-height:1.3;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${flag(o.c)}</span>${esc(o.n)}`:m==="ct"?esc(ZONES[o]):esc(m==="cap"||m==="fc"?o.k:o.n);
  const fixed=!["rev","surv","chr","wm","ws"].includes(S.mode)&&S.qs.length<=30,mk6=S.marks||[],sg6=fixed?S.qs.map((_,i)=>i<mk6.length?(mk6[i]?"ok":"no"):i===S.i?"cur":""):(l=>{l=l.slice(-19).map(x=>x?"ok":"no");if(l.length<=S.i||!S.locked)l.push("cur");while(l.length<20)l.push("");return l.slice(-20)})(mk6),segs=`<div class="segs" aria-hidden="true">${sg6.map(c=>`<i class="${c}"></i>`).join("")}</div>`,scol=S.special||!SEC[S.sec]||!SEC[S.sec].includes(S.mode)?"var(--acc)":SG[S.sec][0];
- app.innerHTML=`<div class="top ptop"><button class="qx" id="qt" aria-label="${S.mode==="rev"?"Arrêter la révision":"Quitter la partie"}" ${S.locked&&S.mode!=="rev"?"disabled":""}>${sv("x")}</button><span>${S.mode==="rev"?`Révision · ${S.i+1}/${S.qs.length}`:S.mode==="surv"?`Survie · question ${S.i+1}`:S.mode==="chr"?`Chrono · question ${S.i+1}`:`Question ${S.i+1}/${S.qs.length}`}${rstOk()?rstB("rstp",S.me):""}</span><span>${S.combo>=2?`<span class="combo ${S.combo>=5?"hot":""}">${sv("fire")}${S.combo}</span>`:""}<b>${fmt(S.score)}</b> pts${S.locked&&S.gain?`<span class="gain">+${S.gain}</span>`:""}</span></div><div class="rcb" id="rcb"${S.recAbs?"":" hidden"}>${recLine()}</div>
+ app.innerHTML=`<div class="top ptop"><button class="qx" id="qt" aria-label="${S.mode==="rev"?"Arrêter la révision":"Quitter la partie"}" ${S.locked&&S.mode!=="rev"?"disabled":""}>${sv("x")}</button><span>${S.mode==="rev"?`Révision · ${S.i+1}/${S.qs.length}`:S.mode==="surv"?`Survie · question ${S.i+1}`:S.mode==="chr"?`Chrono · question ${S.i+1}`:`Question ${S.i+1}/${S.qs.length}`}${rstOk()?rstB("rstp",S.me):""}</span><span>${S.combo>=2?`<span class="combo ${S.combo>=5?"hot":""}">${sv("fire")}${S.combo}</span>`:""}<b>${fmt(S.score)}</b> pts${S.locked&&S.gain?`<span class="gain">+${S.gain}</span>`:""}</span></div><div class="rcb" id="rcb"${S.recAbs?"":" hidden"}>${recLine()}</div>${window.gqCmp?gqCmp():""}
  ${TT()?`<div class="bar"><i id="tm" style="width:${S.left/TT()*100}%"></i></div>`:""}
  ${segs}
  <div class="card flag pq ${m==="fm"?"fmq ":""}${S.locked?(S.lastGood?"g":"b"):""}${S.combo>=5&&S.mode!=="rev"?" fire":""}" style="margin-top:14px;--sc:${scol}">${S.combo>=5&&S.mode!=="rev"?`<span class="fbd" aria-hidden="true">${sv("fire")}<span>En feu</span></span>`:""}${qMsc()}${head}</div>
@@ -10479,7 +10479,7 @@ const cl=(a,x,b)=>Math.max(a,Math.min(x,b));
 /* [taille voulue, taille mini] de la carte et d'une réponse */
 function want(k){const H=innerHeight,big=H>=780,b4=big&&k.n<=4,pic=k.img||k.hl||k.mon;
  const c=k.mon?[cl(200,.37*H,340)+(H<700?84:100),190]:k.hl&&!k.img?[b4?cl(240,.37*H,340):cl(196,.34*H,265),172]:pic?[b4?cl(240,.37*H,340):big?cl(253,.3*H,300):cl(196,.34*H,265),k.nm?132:112]:[b4?150:big?cl(200,.27*H,253):cl(120,.27*H,192),76];
- const T={t:[b4?(pic||k.own?84:104):big?68:64,46],c:[big?102:98,72],p:[94,62],d:[108,84]};let o=[0,0];k.o.forEach(x=>{const t=T[x];if(t)o=[Math.max(o[0],t[0]),Math.max(o[1],t[1])]});
+ const T={t:[b4?84:big?68:64,46],c:[b4?88:big?78:74,66],p:[b4?88:big?78:74,60],d:[b4?100:92,80]};let o=[0,0];k.o.forEach(x=>{const t=T[x];if(t)o=[Math.max(o[0],t[0]),Math.max(o[1],t[1])]});
  return{c,o,b4}}
 const vars=(a,c,o,k,w)=>{const st=a.style,g=w.b4?12:10;st.setProperty("--gqc",c+"px");st.setProperty("--gqp",(c<170?8:c<230?12:22)+"px");st.setProperty("--gqo",o+"px");st.setProperty("--gqg",(o<58?8:g)+"px");st.setProperty("--gqm",k.rows*o+(k.rows-1)*(o<58?8:g)+"px");st.setProperty("--gqf",w.b4?"1.15rem":"1.02rem")};
 /* texte trop long : la police diminue, la place ne bouge pas */
@@ -12074,4 +12074,72 @@ function endR(){if(S.view!=="end"||!okp())return;const bs=$("bigs"),sc=bs&&bs.cl
  const F=e.querySelectorAll(".tvfl");if(!fl)spin(F[0],100);spin(F[1],fl?50:350);if(!fl&&k1!==k0)setTimeout(()=>{relit(e,g,k1,1);try{sfx("tick")}catch(x){}},calm()?0:900)}
 {const N=W.end;if(typeof N==="function")W.end=function(){const r=N.apply(this,arguments);try{setTimeout(endR,0)}catch(e){}return r}}
 }catch(e){}})();</script>
+<style>/*écran partie 27/12*/
+#app>.gqcb{display:flex;align-items:center;gap:7px;height:28px;box-sizing:border-box;margin:2px 0 8px;padding:0 11px 0 9px;border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),var(--cb);color:#fff;font:800 .86rem/1 var(--D,'Bricolage Grotesque'),sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.28);white-space:nowrap;overflow:hidden}
+#app>.gqcb svg{flex:none;width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#app>.gqcb b{flex:none;max-width:68%;font:inherit;color:#fff;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+/* la précision disparaît d'un bloc quand elle ne tient pas : jamais de mot coupé */
+#app>.gqcb span{flex:1 1 0;min-width:0;height:1.3em;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;justify-content:flex-end;column-gap:.3em;overflow:hidden;font-size:.78rem;font-weight:700;line-height:1.3;color:#fff}
+#app>.gqcb span>*{flex:none;font-style:normal}#app>.gqcb span>u{width:0;height:1.3em;margin-inline-end:-.3em}
+@media(max-height:620px){#app:has(>#dbar)>.gqcb{display:none}}
+#app:has(>.v49bn)>.gqcb{display:none}
+/* défi d'un pays : croix rouge et confirmation */
+.trcd>.trqx{position:absolute;top:10px;inset-inline-end:12px;width:44px;height:44px;border-radius:13px;border:2.5px solid #fff;background:linear-gradient(180deg,#ff6b6b,#e03131);box-shadow:0 3px 0 #a51111;display:grid;place-items:center;padding:0;z-index:2;cursor:pointer}
+.trqx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.trcd:has(>.trqx) .trqh{min-height:24px;padding:0 48px}
+.trqc{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(8,20,40,.62)}
+.trqc>div{width:min(100%,340px);box-sizing:border-box;padding:20px 18px;border-radius:20px;background:var(--card);color:var(--ink,#0c1b2e);text-align:center}
+.trqc b{font:800 1.2rem/1.25 var(--D)}.trqc p{margin:8px 0 14px}.trqc .btn+.btn{margin-top:10px}
+</style>
+<script>/*écran partie 27/12*/
+(()=>{
+const LI={fr:0,en:1,ar:2,es:3},X={
+ one:["Une seule tentative","One try only","محاولة واحدة فقط","Un solo intento"],
+ eve:["Une tentative ce soir","One try tonight","محاولة واحدة الليلة","Un intento esta noche"],
+ rmd:["Défi du soir · Ramadan","Evening challenge · Ramadan","تحدي المساء · رمضان","Reto de la noche · Ramadán"],
+ fr:["Défi d’un ami","Friend’s challenge","تحدي صديق","Reto de un amigo"],
+ nye:["Défi du Nouvel An","New Year Challenge","تحدي رأس السنة","Reto de Año Nuevo"],
+ sp:["Mission {0}","{0} mission","مهمة {0}","Misión {0}"],
+ good:["bonnes réponses","correct answers","إجابات صحيحة","respuestas correctas"],
+ beat:["À battre : {0}","To beat: {0}","للتخطي: {0}","A superar: {0}"],
+ best:["Meilleur score !","Best score!","أفضل نتيجة!","¡Mejor puntuación!"],
+ vs:["contre {0}","against {0}","ضد {0}","contra {0}"],
+ q:["Quitter le défi du pays ?","Leave the country challenge?","هل تريد مغادرة تحدي البلد؟","¿Salir del reto del país?"],
+ q2:["Tes réponses seront perdues. Tu pourras refaire le défi quand tu veux.","Your answers will be lost. You can retry the challenge whenever you like.","ستفقد إجاباتك. يمكنك إعادة التحدي متى شئت.","Perderás tus respuestas. Podrás repetir el reto cuando quieras."],
+ go:["Continuer","Continue","متابعة","Continuar"],out:["Quitter","Leave","مغادرة","Salir"]},
+ L=(k,v)=>X[k][LI[LANG]||0].replace("{0}",v===undefined?"":v),
+ cnt=(n,g)=>`<bdi dir="ltr">${n>=g?"✓ ":""}${Math.min(n,g)}/${g}</bdi><i>${L("good")}</i>`;
+/* [icône, couleur, nom, précision] du défi ou de la compétition en cours, sinon null */
+function cur(){
+ const m=S.mode,sp=S.special,ok=+S.good||0,d=S.me||{};
+ if(m==="rev")return null;
+ if(m==="day")return["bolt","#b45309",tr("Défi du jour"),L("one")];
+ if(m==="duel"){const o=S.duel&&S.duel.on;return["swords","#be185d",tr("Duel"),o?L("vs",esc(o)):""]}
+ if(sp==="tn"){const b=tnBest();return["trophy","#6d28d9",tr("Tournoi du week-end"),b?(S.score>b?L("best"):L("beat",fmt(b))):""]}
+ if(sp==="rmd")return["moon","#0f766e",L("rmd"),L("eve")];
+ if(sp==="hw")return["target","#1d4ed8",tr("Devoir"),""];
+ if(sp==="defi"){const D=S.v49d;return["swords","#4338ca",L("fr"),D?`<bdi dir="ltr">${ok}/${+D.n||S.qs.length}</bdi><i>· ${L("beat",+D.good||0)}</i>`:""]}
+ if(sp||!S.uid)return null;
+ if(m===dmMd()&&!dmOf(d).c)return["target","#c2410c",tr("Défi du moment"),cnt(ok,DMN)];
+ /* fêtes : toutes les parties comptent ; week-end d'un continent : seulement les parties sur ce continent */
+ const E=evAt(evNow()),V=E&&EVS[E.k];if(!V)return null;
+ const o=(d.ev||{})[E.id]||{},n0=+o.n||0;if(o.c||n0>=V[3]||V[5]&&(S.zf||S.zone)!==V[5])return null;
+ const n=n0+(V[5]?[...new Set(S.okc||[])].filter(c=>inZ(c,V[5])).length:ok);
+ return[V[1],E.k==="nye"?"#8a5a10":V[2]==="#e8590c"?"#c2410c":V[2],E.k==="nye"?L("nye"):V[5]?tr(V[0]):L("sp",tr(V[0])),cnt(n,V[3])];
+}
+window.gqCmp=()=>{try{const c=cur();return c?`<div class="gqcb" translate="no" style="--cb:${c[1]}">${sv(c[0])}<b>${c[2]}</b>${c[3]?`<span>${c[3][0]==="<"?c[3]:`<u></u><i>${c[3]}</i>`}</span>`:""}</div>`:""}catch(e){return""}};
+/* défi d'un pays : quitter ramène à la fiche du pays. Rien n'est enregistré, comme après un échec. */
+window.trqOut=(o,card,k)=>{
+ if(!o._fiche)o._fiche=[...card.childNodes];
+ const z={out:false,x:`<button type="button" class="trqx" translate="no" aria-label="${L("out")}">${sv("x")}</button>`,end:()=>{const c=o.querySelector(".trqc");if(c)c.remove()}};
+ const leave=()=>{z.out=true;z.end();delete card.dataset.lock;card.replaceChildren(...o._fiche);card.scrollTop=0};
+ z.bind=()=>{card.querySelector(".trqx").onclick=()=>{
+  if(!k()&&!card.dataset.lock)return leave();
+  if(o.querySelector(".trqc"))return;
+  const e=document.createElement("div");e.className="trqc";e.setAttribute("translate","no");e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");
+  e.innerHTML=`<div><b>${L("q")}</b><p class="mute">${L("q2")}</p><button type="button" class="btn">${L("go")}</button><button type="button" class="btn alt">${L("out")}</button></div>`;
+  o.appendChild(e);const[a,b]=e.querySelectorAll("button");a.onclick=()=>e.remove();b.onclick=leave;a.focus()}};
+ return z};
+})();
+</script>
 </body></html>
