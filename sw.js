@@ -22,6 +22,7 @@ self.addEventListener("fetch",e=>{
     e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}));
     return;
   }
+  if(/\/volhd\//.test(u.pathname))return; // images fines des vols : jamais gardées (trop lourdes), les légères servent hors connexion
   if(u.origin===location.origin){ // le jeu : d'abord internet (mises à jour), sinon l'appareil
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cl=res.clone();caches.open(V).then(c=>c.put(r,cl))}return res}).catch(async()=>(await caches.match(r,{ignoreSearch:true}))||(r.mode==="navigate"?caches.match("index.html"):Response.error())));
   }
