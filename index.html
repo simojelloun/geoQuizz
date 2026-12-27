@@ -10906,6 +10906,8 @@ const TX={
  aid:["Aide","Help","مساعدة","Ayuda"],
  adm:["Admin","Admin","المشرف","Admin"],
  ttl:["Réglages","Settings","الإعدادات","Ajustes"],
+ ver:["Version","Version","الإصدار","Versión"],
+ vweb:["Version web","Web version","إصدار الويب","Versión web"],
  hlp:["Une question ? Je t’aide !","Any question? I can help!","عندك سؤال؟ أنا هنا!","¿Una duda? ¡Te ayudo!"]
 };
 const t=k=>TX[k][LI()]||TX[k][0];
@@ -10972,11 +10974,12 @@ function dress(p){
 }
 // Version, calculée toute seule : le plus grand repère « /*vNN » du code, et une empreinte de 4 caractères du code des scripts
 // (outils/version.py la retrouve à partir d'un fichier index.html). Dans l'app s'ajoutent la version et le build du magasin.
-let ver=null,appv="";
+let ver=null,appv="",appb="",vful=false;/*version magasin 27/12*/
 let code=[...D.scripts].filter(e=>!e.src);D.addEventListener("DOMContentLoaded",()=>{code=[...D.scripts].filter(e=>!e.src);ver=null});
 W.gqVer=full=>{if(!ver){let n=0,h=2166136261;code.forEach(e=>{const s=e.textContent;for(const m of s.matchAll(/\/\*v(\d\d)\b/g))n=Math.max(n,+m[1]);for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)});ver=["v"+n,((h>>>16^h)&65535).toString(16).padStart(4,"0")]}return full?ver.join(" · "):ver[0]};
-try{if(NATIVE)nat("App","getInfo").then(r=>{if(r&&r.version){appv="App "+r.version+(r.build?" ("+r.build+")":"");const e=D.getElementById("s9ver");if(e)e.textContent=verTx()}}).catch(()=>{})}catch(e){}
-const verTx=()=>(appv?appv+" · ":"")+"Geo Quizz "+W.gqVer(1);
+try{if(NATIVE)nat("App","getInfo").then(r=>{if(r&&r.version){appv=String(r.version);appb=r.build?" ("+r.build+")":"";const e=D.getElementById("s9ver");if(e)e.textContent=verTx()}}).catch(()=>{})}catch(e){}
+// Le joueur voit la version du magasin (site : « Version web »). Toucher la ligne montre le détail : build et code interne.
+const verTx=()=>{const n=appv?t("ver")+" "+appv:NATIVE?"Geo Quizz":t("vweb");return vful?n+appb+" · "+W.gqVer(1):n};
 const TAB=[["jeu","pad"],["aff","app"],["cpt","usr"],["aid","bok"],["adm","dsb"]];
 let last="jeu",sc={},pop="";
 function build(first){
@@ -10992,7 +10995,7 @@ function build(first){
  if(sth){sth.className="s9me";q(".s9v").appendChild(sth)}q(".s9v").appendChild(rh);
  // « Affichage » en premier dans la page : « Mon pays » s'ajoute à la première carte
  ["aff","jeu","cpt","aid","adm"].forEach(k=>{if(!G[k])return;const d=D.createElement("div");d.className="s9y";d.id="s9p-"+k;d.setAttribute("role","tabpanel");d.setAttribute("aria-labelledby","s9t-"+k);G[k].forEach(e=>{e.classList.remove("card");d.appendChild(e)});
-  if(k==="aid"){let g="";try{g=msc("ok")}catch(e){}if(g)d.insertAdjacentHTML("beforeend",`<div class="s9c" translate="no">${g}<p>${t("hlp")}</p></div>`)}if(k==="aid"){const v=D.createElement("p");v.id="s9ver";v.setAttribute("translate","no");v.dir="ltr";try{v.textContent=verTx()}catch(e){}d.appendChild(v)}m.appendChild(d)});
+  if(k==="aid"){let g="";try{g=msc("ok")}catch(e){}if(g)d.insertAdjacentHTML("beforeend",`<div class="s9c" translate="no">${g}<p>${t("hlp")}</p></div>`)}if(k==="aid"){const v=D.createElement("p");v.id="s9ver";v.setAttribute("translate","no");v.dir="auto";try{v.textContent=verTx()}catch(e){}v.onclick=()=>{vful=!vful;v.textContent=verTx()};d.appendChild(v)}m.appendChild(d)});
  app.replaceChildren(p);dress(p);
  const show=(k,an)=>{last=k;p.querySelectorAll(".s9y").forEach(e=>{const on=e.id==="s9p-"+k;e.hidden=!on;e.classList.toggle("in",!!an&&on)});p.querySelectorAll("[data-s9]").forEach(b=>{const on=b.dataset.s9===k;b.classList.toggle("cur",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});m.scrollTop=sc[k]||0};
  show(last,first);
