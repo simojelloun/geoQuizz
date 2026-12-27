@@ -1,0 +1,31 @@
+# Météo réelle des vols du Tour du monde : refait meteo.json 4 fois par jour, sur la branche « meteo » (le site n'est pas republié).
+name: Météo des vols
+on:
+  schedule:
+    - cron: "20 5,11,17,23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: meteo
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet rasterio
+      - run: python outils/meteo/meteo.py /tmp/meteo.json
+      - name: Envoyer sur la branche meteo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan meteo
+          git rm -rfq --cached .
+          cp /tmp/meteo.json meteo.json
+          git add -f meteo.json
+          git commit -qm "Météo des vols"
+          git push -f origin meteo
