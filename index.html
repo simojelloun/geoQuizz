@@ -5066,9 +5066,15 @@ async function gemBuyReal(i,btn){
  if(!got)toast(tr("Achat reçu, mais tes gemmes ne sont pas encore créditées. Elles arriveront automatiquement ; sinon, contacte-nous."),"lock");
  if(S.view==="shop")shop();else if(S.view==="home")home(true);
 }
+// Pass absent des offres : le produit est lu dans le magasin (Apple), l'achat passe par le même composant.
+async function pdDirect(){
+ if(S.pdPk)return;
+ try{const r=await rcCall("getProducts",{productIdentifiers:["gq_pass_30"],type:"NON_SUBSCRIPTION"}),x=((r&&r.products)||[]).find(x=>x&&x.identifier==="gq_pass_30");
+ if(!x||S.pdPk)return;S.pdPk={product:x,direct:1};if(S.view==="shop")shop();else if(S.view==="home")home(true);else if(S.view==="notk"&&!S.adBusy)noTokens()}catch(e){}
+}
 function gemPkLoad(){
  if(S.gemPk!==undefined||!NATIVE||!RCK())return;S.gemPk=null;
- rcCall("getOfferings").then(o=>{const seen={},all=Object.values((o&&o.all)||{}).flatMap(x=>(x&&x.availablePackages)||[]).filter(p=>{const id=p&&p.product&&String(p.product.identifier||"");if(!id||seen[id])return false;seen[id]=1;return true});const a=all.filter(p=>gemsOfPkg(p)>0).sort((x,y)=>gemsOfPkg(x)-gemsOfPkg(y));S.gemPk=a.length?a:false;S.pdPk=all.find(p=>/gq_pass_30/.test(String(p.product.identifier)))||false;S.prmPk=PRM_OFF?false:all.find(p=>/gq_premium/.test(String(p.product.identifier)))||false;if(S.view==="shop")shop();else if(S.pdPk&&S.view==="home")home(true);else if(S.pdPk&&S.view==="notk"&&!S.adBusy)noTokens()}).catch(()=>{S.gemPk=S.prmPk=false;if(S.view==="shop")shop()});
+ rcCall("getOfferings").then(o=>{const seen={},all=Object.values((o&&o.all)||{}).flatMap(x=>(x&&x.availablePackages)||[]).filter(p=>{const id=p&&p.product&&String(p.product.identifier||"");if(!id||seen[id])return false;seen[id]=1;return true});const a=all.filter(p=>gemsOfPkg(p)>0).sort((x,y)=>gemsOfPkg(x)-gemsOfPkg(y));S.gemPk=a.length?a:false;S.pdPk=all.find(p=>/gq_pass_30/.test(String(p.product.identifier)))||false;S.prmPk=PRM_OFF?false:all.find(p=>/gq_premium/.test(String(p.product.identifier)))||false;if(S.view==="shop")shop();else if(S.pdPk&&S.view==="home")home(true);else if(S.pdPk&&S.view==="notk"&&!S.adBusy)noTokens();pdDirect()}).catch(()=>{S.gemPk=S.prmPk=false;if(S.view==="shop")shop();pdDirect()});
 }
 // PREMIUM : achat unique non consommable « gq_premium » (droit RevenueCat « premium »). Parties illimitées, avatars rares, PRM_G gemmes une seule fois.
 // L'app iPhone fait foi (RevenueCat) ; pm = 1 est recopié dans la fiche du joueur pour le site web et les autres joueurs.
@@ -13206,7 +13212,7 @@ async function buy(btn){
  if(!AUTH&&S.me&&S.me.yg===undefined){shut();try{await V49.age()}catch(e){}if(!S.me||S.me.yg===undefined)return;if(YG())return toast(tr("Les achats sont réservés aux 15 ans et plus. Demande à un adulte."),"lock");return open()}
  if(YG())return toast(tr("Les achats sont réservés aux 15 ans et plus. Demande à un adulte."),"lock");
  const p=S.pdPk;if(!p||btn.disabled)return;btn.disabled=true;let r;const n1=n0(pd(S.me).n);
- try{r=await rcCall("purchasePackage",{aPackage:p})}catch(e){btn.disabled=false;if(e&&(e.userCancelled||e.code==="1"||/cancel/i.test(String(e.message||e.code||""))))return;return open(t("bad"))}
+ try{r=await(p.direct?rcCall("purchaseStoreProduct",{product:p.product}):rcCall("purchasePackage",{aPackage:p}))}catch(e){btn.disabled=false;if(e&&(e.userCancelled||e.code==="1"||/cancel/i.test(String(e.message||e.code||""))))return;return open(t("bad"))}
  let ok=false;for(let k=0;k<6&&!ok;k++){try{ok=await sync(k?await rcCall("getCustomerInfo"):r);if(!ok&&n0(pd(S.me).n)>n1)ok=true}catch(e){}if(!ok)await new Promise(z=>setTimeout(z,1500))}
  if(!ok){toast(t("late"),"good");return shut()}
  done()}
