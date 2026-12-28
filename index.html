@@ -4230,7 +4230,7 @@ async function doLogin(id,pw){
  SES.pend={...(SES.pend||{}),seal:await seal(email,pw)};persist();
  return afterAuth();
 }
-function signOut(){idpNOut();if(S.rcOn&&S.rcOn!=="anon"){rcCall("logOut").catch(()=>{});S.rcOn="anon"}S.adm=undefined;S.lv=1;try{const o=JSON.parse(LS("gq-lp","null"));if(o){o.l=1;LSset("gq-lp",JSON.stringify(o))}}catch(e){}SES=null;persist();S.uid=null;S.name=null;S.key=null;S.me=null;authScreen("in")}
+function signOut(){idpNOut();pushOff();if(S.rcOn&&S.rcOn!=="anon"){rcCall("logOut").catch(()=>{});S.rcOn="anon"}S.adm=undefined;S.lv=1;try{const o=JSON.parse(LS("gq-lp","null"));if(o){o.l=1;LSset("gq-lp",JSON.stringify(o))}}catch(e){}SES=null;persist();S.uid=null;S.name=null;S.key=null;S.me=null;authScreen("in")}
 const field=(id,l,t,ac,v="")=>{const inp=`<input id="${id}" type="${t}" autocomplete="${ac}" value="${esc(v)}" ${id==="un"?'maxlength="10" ':""}${t==="email"?'inputmode="email" autocapitalize="off"':t==="text"?'autocapitalize="off" spellcheck="false"':""}>`;return `<label for="${id}">${l}</label>`+(t==="password"?`<span class="pwf">${inp}<button type="button" class="pwe" data-pwe="${id}" aria-label="${tr("Afficher le mot de passe")}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="pwx" d="M4 4l16 16"/></svg></button></span>`:inp)};
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-pwe]");if(!b)return;e.preventDefault();const i=document.getElementById(b.dataset.pwe);if(!i)return;const sh=i.type==="password";i.type=sh?"text":"password";b.classList.toggle("on",sh);b.setAttribute("aria-pressed",sh?"true":"false")});
 function formRun(fn,ok){
@@ -6734,13 +6734,14 @@ async function pushPost(path,body){const u=PUSHU();if(!u||!AUTH||!SES)return fal
 /*v19i*/const trIn=(l,t)=>{const L0=LANG;try{LANG=l;return tr(t)}catch(e){return t}finally{LANG=L0}};
 function recPush(st){if(!st||!st.newAbs||!st.prev||!st.prev.id||st.prev.id===S.uid||!AUTH)return;const k=SK(),key=k+"|"+st.prev.id+"|"+dk();if(LS("gq-rcp","")===key)return;LSset("gq-rcp",key);const g={};["fr","en","es","ar"].forEach(l=>{g[l]=String(trIn(l,KL(k))).slice(0,60)});pushPost("/record",{to:st.prev.id,name:S.name,score:+S.score||0,g})}
 async function goPend(){const c=S.pendDuel;if(!c||!AUTH||!S.uid||!["home","duel","end","lobby","dwait"].includes(S.view))return;S.pendDuel=null;try{await joinDuel(c)}catch(x){try{toast(amsg(x),"lock")}catch(e){}}}
+/*ntf28*/function pushOff(){if(!NATIVE||!LS("gq-pt",""))return;LSset("gq-pt","");nat("PushNotifications","unregister").catch(()=>{})}
 async function pushReg(){
  if(!NATIVE||!PUSHU()||!AUTH||!S.uid||S.pushBusy||LS("gq-rem","0")!=="1")return;
  S.pushBusy=1;
  try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications;if(!P){LSset("gq-perr","noplugin");return}
   let pm=await P.checkPermissions();if(pm&&pm.receive==="prompt")pm=await P.requestPermissions();if(!pm||pm.receive!=="granted"){LSset("gq-perr","perm:"+(pm&&pm.receive));return}
   if(!S.pushT){S.pushT=1;P.addListener("pushNotificationActionPerformed",a=>{try{const c=a&&a.notification&&a.notification.data&&a.notification.data.c;if(c){S.pendDuel=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);goPend()}}catch(e){}})}
-  if(!S.pushL){S.pushL=1;P.addListener("registration",t=>{const v=t&&t.value,k=(S.uid||"")+":"+v;if(v&&S.uid&&LS("gq-pt","")!==k)pushPost("/register",{token:v}).then(ok=>{if(ok)LSset("gq-pt",k)})})}
+  if(!S.pushL){S.pushL=1;P.addListener("registration",t=>{const v=t&&t.value,k=(S.uid||"")+":"+LANG+":"+v;if(v&&S.uid&&LS("gq-rem","0")==="1"&&LS("gq-pt","")!==k)pushPost("/register",{token:v}).then(ok=>{if(ok)LSset("gq-pt",k)})})}
   P.addListener("registrationError",e=>{try{LSset("gq-perr","reg:"+JSON.stringify(e).slice(0,80))}catch(x){}});await P.register()}catch(e){try{LSset("gq-perr","exc:"+String(e&&e.message||e).slice(0,80))}catch(x){}}finally{S.pushBusy=0}
 }
 /* v19nt : au plus NTMAX rappels par soir (17 h et après). Ordre : série, fin du tournoi, Ramadan, coffre, défi du jour, cadeau de retour, le reste. Deux rappels gardés à la même minute : le second part 30 min plus tard. */
@@ -6751,11 +6752,11 @@ function ntCap(ns){try{const pr=n=>{const i=NTPR.indexOf(n.id);return i<0?99:i},
  out.sort((a,b)=>+new Date(a.schedule.at)-+new Date(b.schedule.at));for(let i=1;i<out.length;i++)if(+new Date(out[i].schedule.at)-+new Date(out[i-1].schedule.at)<6e4)out[i].schedule.at=new Date(+new Date(out[i-1].schedule.at)+18e5);
  return out}catch(e){return ns}}
 async function natRem(){
- if(!NATIVE)return;
+ if(!NATIVE)return;const nq=S.ntq=(S.ntq||0)+1;
  try{pushReg()}catch(e){}try{goPend()}catch(e){}
  try{await nat("LocalNotifications","cancel",{notifications:[{id:1},{id:2},{id:3},{id:4},{id:5},{id:6},{id:7},{id:8},{id:9},{id:10},{id:11},{id:12}]})}catch(e){}
- try{if(LS("gq-rem","0")!=="1"||!S.me)return;
-  const at=(o,h)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,0,0,0);return d},now=Date.now(),g=new Date().getDay(),ns=[],add=(id,body,t)=>{if(+t>now+6e4)ns.push({id,title:"Geo Quizz",body,isExactNotification:false,schedule:{at:t,allowWhileIdle:true}})};
+ try{if(nq!==S.ntq||LS("gq-rem","0")!=="1"||!S.me)return;
+  const at=(o,h)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,0,0,0);return d},now=Date.now(),g=new Date().getDay(),ns=[],add=(id,body,t)=>{if(+t>now+6e4)ns.push({id,title:"Geo Quizz",body,largeBody:body,isExactNotification:false,schedule:{at:t,allowWhileIdle:true}})};
   if(AUTH)add(6,V51.b3(),at(3,18));if(+S.me.p>0&&!shOf(S.me).rg)add(12,V51.b7(),at(V51.RGD,18));
   if(AUTH&&!S.off){const dn=!!dayDone(S.me);add(7,RTD[LANG]||RTD.fr,at(dn||new Date().getHours()>=20?1:0,20))}
   try{const K=kyOf(S.me),td=K.d===dk();if(K.n>=KYN)add(8,RTK[LANG]||RTK.fr,at(new Date().getHours()>=18?1:0,18));else if(K.n===KYN-1)add(8,RTK1[LANG]||RTK1.fr,at(td||new Date().getHours()>=12?1:0,12));const um=ulMin(S.me);if(um>8&&um<=180)add(9,RTU[LANG]||RTU.fr,new Date(Date.now()+(um-5)*6e4))}catch(e){}
@@ -6763,7 +6764,7 @@ async function natRem(){
   const sn=streakOf(S.me);if(sn>0)add(1,V49.rtx()||(RTX[LANG]||RTX.fr)(sn),at(S.me.sd===dk()?1:0,19));
   if(AUTH){let t=at((6-g+7)%7,10);if(+t<=now+6e4)t=at(7,10);add(2,RTA[LANG]||RTA.fr,t);if((g===6||g===0)&&tnLeft()>0)add(3,RTB[LANG]||RTB.fr,at(g===0?0:1,18))}
   {const E=enOf(S.me);if(!ADM()&&E.next>0){const t=new Date(tnow()+E.next),h=t.getHours();if(h<9)t.setHours(9,0,0,0);else if(h>=22){t.setDate(t.getDate()+1);t.setHours(9,0,0,0)}add(5,RTF[LANG]||RTF.fr,t)}}
-  {const N=evNext(60);if(N)add(4,evBody(N.e.k),at(N.i,10));else{const E=evAt(evNow());if(E&&!((S.me.ev||{})[E.id]||{}).c)add(4,evBody(E.k),at(0,10))}}
+  {const N=evNext(60);const hv=k=>!!(EVS[k][5]&&raHas(S.me,EVS[k][6]));if(N){if(!hv(N.e.k))add(4,evBody(N.e.k),at(N.i,10))}else{const E=evAt(evNow());if(E&&!((S.me.ev||{})[E.id]||{}).c&&!hv(E.k))add(4,evBody(E.k),at(0,10))}}
   const nk=ntCap(V51.rem(ns));if(nk.length)await nat("LocalNotifications","schedule",{notifications:nk})}catch(e){}
 }
 async function notifAsk(ctx){
@@ -7076,7 +7077,7 @@ function settings(){
  ${S.adm===true?admSet(blk,opt,lnk,IC):""}
  <h2 class="stt">Partie</h2><div class="card stc">${blk(sv("clock"),"Temps par question",opt("ct",S.ct,[[10,"10 s"],[20,"20 s"],[0,"Sans chrono"]]),`<p class="hint2">Le bonus de rapidité compte toujours sur 10 s. Le défi du jour, le duel et le contre-la-montre gardent leur chrono.</p>`)}</div>
  <h2 class="stt">Son</h2><div class="card stc">${row(IC.mus,"Musique de fond",sw("mus",S.mus,"Musique de fond"))}${S.mus?blk(sv("wave"),"Style de musique",opt("mst",S.mst,[["tour","Grand tour"],["cara","Caravane"],["brise","Brise"],["fun","Classique"]])):""}${row(IC.snd,"Sons",sw("snd",S.snd,"Sons"))}${row(IC.vib,"Vibrations",sw("vib",S.vib,"Vibrations"))}</div>
- <h2 class="stt">Notifications</h2><div class="card stc"><div class="stb">${row(IC.bell,"Notifications",sw("rem",LS("gq-rem","0")==="1","Notifications"))}<p class="hint2" id="remh">${!remSupport()?"Les rappels ne sont pas disponibles sur cet appareil.":NATIVE?"Un rappel le soir si ta série est en jeu, et les rappels du tournoi du week-end.":"Un rappel le soir si ta série est en jeu, une alerte quand un ami te défie en duel, et les rappels du tournoi du week-end. Ajoute le jeu à l’écran d’accueil pour recevoir les rappels même jeu fermé."}</p></div></div>
+ <h2 class="stt">Notifications</h2><div class="card stc"><div class="stb">${row(IC.bell,"Notifications",sw("rem",LS("gq-rem","0")==="1","Notifications"))}<p class="hint2" id="remh">${!remSupport()?"Les rappels ne sont pas disponibles sur cet appareil.":NATIVE?"On te prévient quand un ami te défie, quand ta série est en jeu et quand un défi ou un cadeau t’attend. Jamais plus de 2 rappels par soir.":"Un rappel le soir si ta série est en jeu, une alerte quand un ami te défie en duel, et les rappels du tournoi du week-end. Ajoute le jeu à l’écran d’accueil pour recevoir les rappels même jeu fermé."}</p></div></div>
  ${S.uid?`<h2 class="stt">${AUTH?"Compte":"Joueur"}</h2><div class="card stc">${AUTH?lnk("acc",sv("users"),"Mon compte"):""}${AUTH?lnk("par",sv("gift"),"Parrainer un ami"):""}${lnk("lo",IC.out,AUTH?"Se déconnecter":"Changer de joueur","dng")}</div>${GUEST?`<button class="btn" id="gac">Créer un compte ou me connecter</button>`:""}${AUTH?"":`<button class="btn alt" id="wipe">Effacer mes données de cet appareil</button>`}`:""}
  <h2 class="stt">Aide</h2><div class="card stc">${lnk("man",sv("book"),"Mode d’emploi")}${lnk("tus",IC.help,"Revoir le tutoriel")}${lnk("pvs",IC.shield,"Confidentialité")}${ADS()?lnk("adp",sv("eye"),"Choix publicitaires"):""}${lnk("rgs",sv("pen"),"Règles du jeu")}</div>`;
  app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);LSset("gq-theme",b.dataset.th);settings()});
@@ -7086,7 +7087,7 @@ function settings(){
  if($("adgo"))$("adgo").onclick=()=>{S.view="home";home();window.scrollTo(0,0)};
  app.querySelectorAll("[data-mst]").forEach(b=>b.onclick=()=>{S.mst=b.dataset.mst;LSset("gq-mu2",S.mst);musicStop(.5);musicStart();settings()});
  app.querySelectorAll("[data-mus]").forEach(b=>b.onclick=()=>{S.mus=b.dataset.mus==="1";LSset("gq-mus",S.mus?"1":"0");S.mus?musicStart():musicStop();settings()});
- app.querySelectorAll("[data-rem]").forEach(b=>b.onclick=async()=>{if(b.dataset.rem==="0"){LSset("gq-rem","0");saveState();try{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),1500))]);if(reg&&reg.periodicSync)await reg.periodicSync.unregister("gq-streak")}catch(e){}return settings()}
+ app.querySelectorAll("[data-rem]").forEach(b=>b.onclick=async()=>{if(b.dataset.rem==="0"){LSset("gq-rem","0");pushOff();saveState();if(!NATIVE)try{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),1500))]);if(reg&&reg.periodicSync)await reg.periodicSync.unregister("gq-streak")}catch(e){}return settings()}
   const r=await remindersOn();if(S.view!=="settings")return;settings();const h=$("remh");if(h)h.textContent=tr(r==="ok"?"Rappels activés.":r==="open"?"Rappels activés tant que le jeu est ouvert : cet appareil ne permet pas les rappels jeu fermé.":r==="denied"?"Notifications refusées : autorise-les dans les réglages de ton appareil.":"Les rappels ne sont pas disponibles sur cet appareil.")});
  app.querySelectorAll("[data-snd]").forEach(b=>b.onclick=()=>{S.snd=b.dataset.snd==="1";LSset("gq-snd",S.snd?"1":"0");if(S.snd)sfx("ok");settings()});
  app.querySelectorAll("[data-vib]").forEach(b=>b.onclick=()=>{S.vib=b.dataset.vib==="1";LSset("gq-vib",S.vib?"1":"0");buzz(30);settings()});
@@ -9605,7 +9606,7 @@ function homeF(){if(S.view!=="home"){el=null;return}
 function sett(){if(S.view!=="settings"||$("v51sc")||!S.uid||!S.me)return;const a=app.querySelector(".stc");if(!a)return;
  a.insertAdjacentHTML("beforeend",`<div class="stb" id="v51sc" translate="no"><div class="str"><span class="sti" aria-hidden="true">${sv("globe")}</span><div class="stx"><b>${L("Mon pays")}</b></div></div>${cSel("v51ss",shOf(S.me).ct||"")}</div>`);
  const s=$("v51ss");s.onchange=async()=>{const v=s.value;try{await upd(d=>{const sh={...shOf(d)};if(v)sh.ct=v;else delete sh.ct;return{...d,sh}});$("v51sc").querySelector(".v51cf").innerHTML=v?flag(v):""}catch(e){toast(L("Connexion impossible. Réessaie."),"bad")}};
- const m=$("remh");if(NATIVE&&LS("gq-rem","0")==="1"&&m){const c=V51.hour()||19;if(V51.hour()&&!m.dataset.v51){m.dataset.v51=1;m.setAttribute("translate","no");m.textContent=L("Un rappel par jour à l’heure choisie, et les rappels du tournoi du week-end.")}m.closest(".stc").insertAdjacentHTML("beforeend",`<div class="stb" id="v51sh" translate="no"><div class="str"><span class="sti" aria-hidden="true">${sv("clock")}</span><div class="stx"><b>${L("Heure du rappel")}</b></div></div><div class="segw" role="radiogroup">${HL.map(([v])=>`<button role="radio" aria-checked="${v===c}" class="${v===c?"on":""}" data-v51h="${v}"><span dir="ltr">${hTxt(v)}</span></button>`).join("")}</div></div>`);
+ const m=$("remh");if(NATIVE&&LS("gq-rem","0")==="1"&&m){const c=V51.hour()||19;m.closest(".stc").insertAdjacentHTML("beforeend",`<div class="stb" id="v51sh" translate="no"><div class="str"><span class="sti" aria-hidden="true">${sv("clock")}</span><div class="stx"><b>${L("Heure du rappel")}</b></div></div><div class="segw" role="radiogroup">${HL.map(([v])=>`<button role="radio" aria-checked="${v===c}" class="${v===c?"on":""}" data-v51h="${v}"><span dir="ltr">${hTxt(v)}</span></button>`).join("")}</div></div>`);
   app.querySelectorAll("[data-v51h]").forEach(b=>b.onclick=()=>{V51.put({h:+b.dataset.v51h,hk:1});natRem();settings()})}}
 let q=0;const run=()=>{q=0;[play,end,homeF,sett].forEach(f=>{try{f()}catch(e){}})};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(D.body,{childList:true,subtree:true});
@@ -12309,7 +12310,7 @@ build=(seed,lv)=>{const D=S.duel,m=S.mode==="duel"&&D&&D.dm;if(!m||BASE.includes
  const keep=[S.mode,S.zone,S.zf],n=D.grp?20:10,q=[];
  try{S.mode=m;S.zone="world";S.zf=null;for(let i=0;i<6&&q.length<n;i++)for(const x of b0(seed+i*7919,lv))if(q.length<n&&!q.some(y=>y.a===x.a))q.push(x)}finally{[S.mode,S.zone,S.zf]=keep}
  return q};
-window.GJ={FAM,BASE};
+window.GQDJ={FAM,BASE};
 })();
 </script>
 <script>
@@ -12372,7 +12373,7 @@ duelScreen=function(pre){
  return r};
 /* duel à deux : les nouveaux jeux passent par une salle de 2 places, pour que les deux joueurs aient les mêmes questions */
 const two=new Set();
-newDuel=async function(){const s=dsGet();if(!GJ.BASE.includes(s.m)){try{const c=await open({m:s.m,l:s.l,mx:2});two.add(c);return c}catch(e){if(navigator.onLine===false)throw e;try{toast(tr("Réglages du duel indisponibles : duel classique."),"lock")}catch(x){}
+newDuel=async function(){const s=dsGet();if(!GQDJ.BASE.includes(s.m)){try{const c=await open({m:s.m,l:s.l,mx:2});two.add(c);return c}catch(e){if(navigator.onLine===false)throw e;try{toast(tr("Réglages du duel indisponibles : duel classique."),"lock")}catch(x){}
  const code=mkCode(5);await rput("duels/"+code,{h:S.uid,hn:S.name,seed:Math.floor(Math.random()*2147483647),st:"wait",t:Date.now()});return code}}
  return OLD.create()};
 duelLobby=function(code,host,inv){return two.has(code)?lobby(code,0,null,inv):OLD.lobby(code,host,inv)};
