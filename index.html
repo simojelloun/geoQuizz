@@ -4328,7 +4328,7 @@ if(NATIVE){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Ap
 if(NATIVE){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener("backButton",()=>{try{
  const vis=e=>!!(e&&!e.disabled&&e.getClientRects().length),last=s=>{const l=document.querySelectorAll(s);for(let i=l.length-1;i>=0;i--)if(vis(l[i]))return l[i];return null};
  const o=last(".ov");
- if(o){const b=["tflx","evpx","gcn","shx","rlx","lux","qc","tub"].map(i=>o.querySelector("#"+i)).find(vis);if(b)b.click();else if(o.id==="pso")o.click();return}
+ if(o){const b=["tflx","evpx","gcn","shx","rlx","lux","qc","tub","hpx"].map(i=>o.querySelector("#"+i)).find(vis);if(b)b.click();else if(o.id==="pso")o.click();return}
  const b=last("#qt")||last(".bk");
  if(b)return b.click();
  if(A.minimizeApp)A.minimizeApp();
@@ -11214,6 +11214,41 @@ W.gqVer=full=>{if(!ver){let n=0,h=2166136261;code.forEach(e=>{const s=e.textCont
 try{if(NATIVE)nat("App","getInfo").then(r=>{if(r&&r.version){appv=String(r.version);appb=r.build?" ("+r.build+")":"";const e=D.getElementById("s9ver");if(e)e.textContent=verTx()}}).catch(()=>{})}catch(e){}
 // Le joueur voit la version du magasin (site : « Version web »). Toucher la ligne montre le détail : build et code interne.
 const verTx=()=>{const n=appv?t("ver")+" "+appv:NATIVE?"Geo Quizz":t("vweb");return vful?n+appb+" · "+W.gqVer(1):n};
+/*aide mascotte 28/12*/
+// Toucher la mascotte de Réglages > Aide ouvre une vraie aide : on écrit sa question, les sujets du mode d'emploi
+// (MANF, déjà traduits et tenus à jour) sont classés du plus proche au moins proche ; sinon, un lien pour nous écrire.
+const HX={
+ ttl:["Comment puis-je t’aider ?","How can I help you?","كيف أساعدك؟","¿Cómo puedo ayudarte?"],
+ ph:["Écris ta question","Type your question","اكتب سؤالك","Escribe tu pregunta"],
+ no:["Je n’ai pas trouvé la réponse. Essaie un autre mot ou écris-nous.","I couldn’t find the answer. Try another word or write to us.","لم أجد الإجابة. جرّب كلمة أخرى أو راسلنا.","No he encontrado la respuesta. Prueba otra palabra o escríbenos."],
+ no2:["Je n’ai pas trouvé la réponse. Essaie un autre mot.","I couldn’t find the answer. Try another word.","لم أجد الإجابة. جرّب كلمة أخرى.","No he encontrado la respuesta. Prueba otra palabra."],
+ wr:["Nous écrire","Write to us","راسلنا","Escríbenos"],
+ cl:["Fermer","Close","إغلاق","Cerrar"]
+};
+const hx=k=>HX[k][LI()];
+const hnorm=s=>s.replace(/<[^>]*>/g," ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,"").replace(/[أإآ\u0671]/g,"ا");
+// mots de question sans information (fr, en, es, ar)
+const HSTOP=new Set("avoir avec comment pourquoi quand quoi quel quelle quels quelles est que qui les des une mon mes ton tes son ses sur dans pour par pas plus faire fait faut peut peux puis veux suis etre sont cela aux jeu the how what why when where who which can does did get have has with for and are you your not this that game como cuando donde cual cuales por para con una uno los las del mis tus hay puedo puede quiero tengo consigo conseguir hacer juego كيف لماذا متى اين ماذا هل ما من في على الى عن مع احصل يمكن يمكنني اريد هذا هذه".split(" "));
+const hwords=s=>[...new Set((hnorm(s).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!HSTOP.has(w)).map(w=>/^[a-z]{4,}$/.test(w)?w.replace(/[sx]$/,""):w.replace(/^(و|ب|ل)?ال(?=..)/,"")).filter(w=>w.length>2))];
+function help(from){
+ const old=D.getElementById("hpo");if(old)old.remove();
+ const c=typeof CONTACT==="function"?CONTACT():"",L=MANF().map(([a,b])=>{const n=tr(a),x=tr(b);return{n,x,a:hnorm(n),b:hnorm(x)}});
+ const o=D.createElement("div");o.className="ov";o.id="hpo";o.setAttribute("translate","no");
+ o.innerHTML=`<div class="hpc" role="dialog" aria-modal="true" aria-labelledby="hpt"><button type="button" class="v26x" id="hpx" aria-label="${hx("cl")}">×</button><div class="hph">${msc("ok")}<b id="hpt">${hx("ttl")}</b></div><input id="hpq" type="search" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="${hx("ph")}" aria-label="${hx("ph")}"><div class="hpl" aria-live="polite"></div>${c?`<a class="hpw" href="mailto:${esc(c)}?subject=${encodeURIComponent("Geo Quizz : question ("+verTx()+")")}"><b>${hx("wr")}</b><small dir="ltr">${esc(c)}</small></a>`:""}</div>`;
+ const l=o.querySelector(".hpl"),q=o.querySelector("#hpq");
+ const draw=()=>{
+  const w=hwords(q.value);let R=L;
+  // un mot rare compte plus qu'un mot présent partout, un mot du titre plus qu'un mot du texte
+  if(w.length){const k=w.map(v=>{const n=L.filter(t=>t.a.includes(v)||t.b.includes(v)).length;return n?Math.log(1+L.length/n):0});
+   const P=L.map(t=>[t,w.reduce((s,v,i)=>s+(t.a.includes(v)?3*k[i]:t.b.includes(v)?k[i]:0),0)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]);
+   R=P.filter(z=>z[1]>=P[0][1]*.35).slice(0,5).map(z=>z[0])}
+  l.innerHTML=R.length?R.map((t,i)=>`<details${w.length&&!i?" open":""}><summary>${t.n}</summary><p>${t.x}</p></details>`).join(""):`<p class="hpn">${hx(c?"no":"no2")}</p>`;l.scrollTop=0};
+ const shut=()=>{o.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};
+ q.oninput=draw;q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();q.blur()}};
+ o.onclick=e=>{if(e.target===o)shut()};o.onkeydown=e=>{if(e.key==="Escape")shut()};
+ o.querySelector("#hpx").onclick=shut;
+ draw();D.getElementById("app").appendChild(o);o.querySelector("#hpx").focus({preventScroll:true});
+}
 const TAB=[["jeu","pad"],["aff","app"],["cpt","usr"],["aid","bok"],["adm","dsb"]];
 let last="jeu",sc={},pop="";
 function build(first){
@@ -11229,7 +11264,7 @@ function build(first){
  if(sth){sth.className="s9me";q(".s9v").appendChild(sth)}q(".s9v").appendChild(rh);
  // « Affichage » en premier dans la page : « Mon pays » s'ajoute à la première carte
  ["aff","jeu","cpt","aid","adm"].forEach(k=>{if(!G[k])return;const d=D.createElement("div");d.className="s9y";d.id="s9p-"+k;d.setAttribute("role","tabpanel");d.setAttribute("aria-labelledby","s9t-"+k);G[k].forEach(e=>{e.classList.remove("card");d.appendChild(e)});
-  if(k==="aid"){let g="";try{g=msc("ok")}catch(e){}if(g)d.insertAdjacentHTML("beforeend",`<div class="s9c" translate="no">${g}<p>${t("hlp")}</p></div>`)}if(k==="aid"){const v=D.createElement("p");v.id="s9ver";v.setAttribute("translate","no");v.dir="auto";try{v.textContent=verTx()}catch(e){}v.onclick=()=>{vful=!vful;v.textContent=verTx()};d.appendChild(v)}m.appendChild(d)});
+  if(k==="aid"){let g="";try{g=msc("ok")}catch(e){}if(g)d.insertAdjacentHTML("beforeend",`<button type="button" class="s9c" id="s9hp" aria-haspopup="dialog" translate="no">${g}<span class="s9cb">${t("hlp")}</span></button>`);const hb=d.querySelector("#s9hp");if(hb)hb.onclick=()=>help(hb)}if(k==="aid"){const v=D.createElement("p");v.id="s9ver";v.setAttribute("translate","no");v.dir="auto";try{v.textContent=verTx()}catch(e){}v.onclick=()=>{vful=!vful;v.textContent=verTx()};d.appendChild(v)}m.appendChild(d)});
  app.replaceChildren(p);dress(p);
  const show=(k,an)=>{last=k;p.querySelectorAll(".s9y").forEach(e=>{const on=e.id==="s9p-"+k;e.hidden=!on;e.classList.toggle("in",!!an&&on)});p.querySelectorAll("[data-s9]").forEach(b=>{const on=b.dataset.s9===k;b.classList.toggle("cur",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});m.scrollTop=sc[k]||0};
  show(last,first);
@@ -13202,4 +13237,27 @@ try{new MutationObserver(()=>{if(S.view==="rank")rk()}).observe(D.getElementById
 return{card,home,open,sync,packs,covers:d=>covers(d)?`<div class="card" translate="no"><b class="h3">${t("mine")}</b>${covers(d)}</div>`:"",name:()=>t("t"),bye,pts,over,calc,seen}})();
 [["Achats restaurés : ton Pass 30 jours est actif.","Purchases restored: your 30-Day Pass is active.","تمت استعادة المشتريات: بطاقة 30 يومًا سارية.","Compras restauradas: tu Pase de 30 días está activo."]].forEach(([f,e,a,x])=>{TRD.en.set(f,e);TRD.ar.set(f,a);TRD.es.set(f,x)});
 </script>
+<style>/*aide mascotte 28/12*/
+#v59s button.s9c{width:100%;padding:6px 0 0;border:0;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v59s .s9c .s9cb{position:relative;padding:10px 14px;border-radius:16px;background:#fff8e1;border:2px solid #c98a3c;box-shadow:0 3px 0 #c98a3c;color:#5a2b12;font:800 .95rem/1.2 var(--D,system-ui)}
+#v59s .s9c .s9cb::before{content:"";position:absolute;top:50%;inset-inline-start:-8px;width:13px;height:13px;margin-top:-7px;background:#fff8e1;border:solid #c98a3c;border-width:0 0 2px 2px;transform:rotate(45deg)}
+[dir=rtl] #v59s .s9c .s9cb::before{transform:rotate(-135deg)}
+#v59s .s9c:active .s9cb{transform:translateY(3px);box-shadow:none}
+#hpo{padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#hpo .hpc{position:relative;box-sizing:border-box;width:100%;max-width:420px;max-height:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:#fff8e1;border:4px solid #c98a3c;color:#5a2b12;color-scheme:light;text-align:start}
+#hpo{grid-template-rows:minmax(0,1fr)}
+#hpo .hph{display:flex;align-items:center;gap:10px;padding-inline-end:42px;font:800 1.15rem/1.2 var(--D,system-ui)}
+#hpo .hph .msc{flex:none;width:58px;height:58px}
+#hpo #hpq{box-sizing:border-box;flex:none;width:100%;margin:0;padding:11px 14px;border-radius:14px;border:2px solid #c98a3c;background:#fff;color:#3d1c0a;font:600 1rem/1.2 "DM Sans",system-ui,sans-serif}
+#hpo #hpq::placeholder{color:#8a6748;opacity:1}
+#hpo .hpl{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px}
+#hpo details{flex:none;border-radius:13px;border:2px solid #e3bd97;background:#fffdf7}
+#hpo summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;font:800 .95rem/1.25 var(--D,system-ui);cursor:pointer;list-style:none}
+#hpo summary::-webkit-details-marker{display:none}
+#hpo summary::after{content:"+";font-size:1.25rem;line-height:1;color:#a5673f}
+#hpo details[open] summary::after{content:"–"}
+#hpo .hpl p{margin:0;padding:0 12px 12px;font:500 .92rem/1.5 "DM Sans",system-ui,sans-serif;color:#5a2b12}
+#hpo .hpl .hpn{padding:14px 6px;text-align:center;font-weight:700}
+#hpo .hpw{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 12px;border-radius:14px;border:2px solid #fff;background:linear-gradient(#2f9e44,#237a34);box-shadow:0 4px 0 #1b5e2a;margin-bottom:4px;color:#fff;text-decoration:none;font:800 1rem/1.15 var(--D,system-ui)}
+#hpo .hpw small{font:600 .76rem/1.2 "DM Sans",system-ui,sans-serif;overflow-wrap:anywhere}</style>
 </body></html>
