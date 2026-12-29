@@ -5754,6 +5754,21 @@ async function hwScreen(code,msg=""){
 }
 const ML=m=>/^(cm|mc)_/.test(m)?KL(m):(MODES[m]||m).split(" · ")[0];
 function gcOf(x){const D=S.dash,md={};Object.values(D.st||{}).forEach(day=>{const v=day[x.id];if(v)Object.entries(v.m||{}).forEach(([m,n])=>md[m]=(md[m]||0)+(+n||0))});Object.entries(x.d.gc||{}).forEach(([m,n])=>md[m]=Math.max(md[m]||0,+n||0));return md}
+/*bouton 1er janvier*/
+/* Les applis déjà installées ne connaissent pas la journée offerte : l'admin l'inscrit dans les comptes (ul = date de fin, ulm = message).
+   Rien d'autre n'est écrit. Un cadeau illimité plus long est gardé, un compte supprimé entre-temps n'est pas recréé. */
+const NYG0=()=>new Date(2026,11,31,18).getTime(),NYGE=()=>new Date(2027,0,1,23,59,59).getTime();
+const nygL=()=>((S.dash||{}).plist||[]).filter(x=>x.d&&x.d.u&&x.d.bn!==1),nygOn=x=>+x.d.ul===NYGE(),nygT=()=>nygL().filter(x=>+x.d.ul!==1&&!(+x.d.ul>=NYGE()));
+function nygCard(){return !ADM()||tnow()>NYGE()?"":`<div class="card" id="nyg"><b class="h3">Cadeau du 1er janvier</b><p class="mute" style="text-align:start;margin:4px 0 10px">Parties illimitées pour les joueurs des applis installées, dès que tu touches le bouton et jusqu’au 1er janvier à minuit. Scores, gemmes et progression ne changent pas.</p><button class="btn" id="nygb"></button><p class="mute" id="nygm" role="status" style="margin:8px 0 0"></p><button class="btn alt" id="nygr" hidden></button></div>`}
+function nygBind(){const b=$("nygb"),u=$("nygr"),m=$("nygm");if(!b)return;
+ const lab=()=>{const n=nygT().length,g=nygL().filter(nygOn).length,early=tnow()<NYG0();b.dataset.c=u.dataset.c="";b.disabled=early||!n;u.disabled=false;b.textContent=early?"S’ouvre le 31 décembre à 18 h":n?`Offrir à ${pl(n,"joueur","joueurs")}`:"Déjà offert à tous";u.hidden=!g;u.textContent=`Retirer le cadeau (${fmt(g)})`};
+ const run=async(T,fn)=>{let i=0,ok=0,ko=0,no=0;b.disabled=u.disabled=true;
+  await Promise.all(Array.from({length:6},async()=>{while(i<T.length){const x=T[i++];try{const now=await rget(`players/${x.id}/ul`),alive=await rget(`players/${x.id}/u`);if(alive&&await fn(x,now))ok++;else no++}catch(e){ko++}m.textContent=`En cours… ${ok+ko+no}/${T.length}`}}));
+  lab();m.textContent=`Fait pour ${pl(ok,"joueur","joueurs")}`+(no?`, ${pl(no,"compte laissé","comptes laissés")} comme avant`:"")+(ko?`. ${ko} en échec : touche encore le bouton pour les reprendre.`:".")};
+ const two=(e,go)=>{e.onclick=()=>{if(!e.dataset.c){e.dataset.c=1;e.textContent="Touche encore pour confirmer";return}e.dataset.c="";go()}};
+ two(b,()=>run(nygT(),async(x,now)=>{const E1=NYGE();if(now===1||+now>=E1){x.d.ul=now;return false}await rpatch("players/"+x.id,{ul:E1,ulm:1});x.d.ul=E1;return true}));
+ two(u,()=>run(nygL().filter(nygOn),async(x,now)=>{if(+now!==NYGE()){x.d.ul=now;return false}await rpatch("players/"+x.id,{ul:null,ulm:null});delete x.d.ul;return true}));
+ lab()}
 // Offrir des gemmes à plusieurs joueurs (admin) : tous, actifs sur 7 jours ou un pseudo.
 function giftTargets(){const G=S.gift||{},D=S.dash,L=(D.plist||[]).filter(x=>x.d&&x.d.u&&x.d.bn!==1);
  if(G.w==="act"){const s=new Set();for(let i=0;i<7;i++)Object.keys(D.st[dk(-i)]||{}).forEach(u=>s.add(u));return L.filter(x=>s.has(x.id))}
@@ -5945,7 +5960,7 @@ function dashDraw(){
  if(S.view!=="dash"&&S.view!=="dashp")return;S.view="dash";const {st,plist,em}=S.dash,tab=DTABS.some(x=>x[0]===S.dtab)?S.dtab:"res";S.dtab=tab;
   const RW={name:"Pseudo choquant",photo:"Photo choquante",cheat:"Triche",abuse:"Comportement abusif",group:"Groupe",clock:"Horloge avancée",quota:"Trop de parties offertes"},RL=Object.entries(S.dash.rp||{}).map(([t,by])=>({t,l:Object.values(by||{}).filter(v=>v&&v.r)})).filter(x=>x.l.length);
   const rep=RL.length&&tab==="res"?`<div class="card msg down"><b>Signalements à traiter : ${RL.length}</b><small>À examiner sous 24 heures.</small>${RL.map(x=>`<div class="pl"><span><b>${PN((x.l[0]||{}).n||x.t)}</b><br><small class="mute">${esc([...new Set(x.l.map(v=>tr(RW[v.r]||v.r)+(v.x&&v.r==="clock"?` (+${v.x} min)`:v.x&&v.r==="quota"?` (${v.x})`:"")))].join(", "))} · ${x.l.length}</small></span><span class="gact">${x.t.startsWith("g_")?`<button class="lk" data-rgd="${esc(x.t)}">Supprimer le groupe</button>`:`<button class="lk" data-rv="${esc(x.t)}">Voir</button>`}<button class="lk" data-rd="${esc(x.t)}">Traité</button></span></div>`).join("")}<p class="err" id="rpe" role="alert"></p></div>`:"";
-  const body=tab==="res"?dashRes(st,plist):tab==="new"?dashNew(st,plist):tab==="gem"?dashGem(st,plist):tab==="out"?"":
+  const body=tab==="res"?dashRes(st,plist):tab==="new"?dashNew(st,plist):tab==="gem"?nygCard()+dashGem(st,plist):tab==="out"?"":
   `<div class="card"><div class="dtop"><b class="h3">Joueurs inscrits : <span translate="no">${fmt(plist.length)}</span></b><input id="dq" type="search" placeholder="Chercher un nom ou un email" value="${esc(S.dq||"")}" autocomplete="off"></div><p class="mute admp">Touche un joueur pour voir son détail, un titre de colonne pour trier.</p><div id="rsb"></div><div class="gtw" id="dpl"></div></div>`;
   app.innerHTML=`<div class="rh"><button class="bk" id="bk" aria-label="Retour">‹</button><h1>Tableau de bord<span>.</span></h1></div>
   <div class="seg admt" role="tablist">${DTABS.map(([k,l])=>`<button role="tab" data-dt="${k}" class="${tab===k?"on":""}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>${rep}${body}`;$("bk").onclick=settings;
@@ -5955,7 +5970,7 @@ function dashDraw(){
   app.querySelectorAll("[data-rgd]").forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent=tr("Touche encore pour confirmer");return}try{await rput("groups/"+b.dataset.rgd.slice(2),null);await rdone(b.dataset.rgd)}catch(e){rerr()}});
   app.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{S.dtab=b.dataset.dt;dashDraw();window.scrollTo(0,0)});
   app.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{S[b.dataset.dm]=!S[b.dataset.dm];const y=scrollY;dashDraw();window.scrollTo(0,y)});
-  if(tab==="gem")giftBind();
+  if(tab==="gem"){giftBind();nygBind()}
   if(tab==="pl"){
    const SO={p:["Parties",x=>+x.d.p||0],l:["Niv.",x=>+x.d.x||0],r:["Dernière",x=>String(x.d.sd||"")],g:["Gemmes",x=>gemsOf(x.d)],b:["Achetées",x=>+x.d.gb||0]};
    const list=()=>{const q=(S.dq||"").trim().toLowerCase(),so=S.dsort||"p",f=SO[so][1];
