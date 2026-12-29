@@ -13624,4 +13624,16 @@ body:has(#albsh) #gco{z-index:70}body:has(#gco) #slo2{visibility:hidden}
 body:has(#albsh,#slo2,#cpo) #app .slv.exo :is(span,em),body:has(#albsh,#slo2,#cpo) #app .slv.exo::after,body:has(#albsh,#cpo) .slv.exo :is(span,em),body:has(#albsh,#cpo) .slv.exo::after{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.slv.exo :is(span,em),.slv.exo::after{animation:none!important}.slv.exo::after{opacity:.8}}
 </style>
+<style>/*croix sous le bandeau 29/12*/
+#app#app>.ptop:has(>.gqcb){grid-template-rows:25px 31px 21px;row-gap:0;margin-bottom:0}
+#app#app>.ptop:has(>.gqcb)>.gqcb{grid-area:1/1/2/5}
+#app#app>.ptop:has(>.gqcb)>.qx{grid-row:2/4;align-self:end;margin-top:8px}
+#app#app>.ptop:has(>.gqcb)>:not(.gqcb,.qx){align-self:end}
+/* la progression (ou le chrono des cartes) se range à côté de la croix */
+#app#app#app>.ptop:has(>.gqcb)+:is(.segs,.bar){margin:-14px 0 13px;margin-inline-start:52px}
+/* nom du défi au début de la barre ; « +500 » ne passe plus sur les parties restantes */
+#app .gqcb>.gqn.gqn{justify-content:flex-start}
+#app .ptop:has(>.gqcb):has(.gain):has(.wmh) .rstp{visibility:hidden}
+@media(max-width:479px){#app .ptop:has(>.gqcb):has(.wmh)>.rcb{display:none}}
+</style>
 </body></html>
