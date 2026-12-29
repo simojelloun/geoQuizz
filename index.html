@@ -3691,6 +3691,20 @@ function gbDraw(){
    ctx.beginPath();ctx.arc(sx,sy,r0+t*14*dpr,0,7);ctx.strokeStyle=`rgba(255,255,255,${(.9*(1-t)).toFixed(3)})`;ctx.lineWidth=3*dpr;ctx.stroke();
    ctx.beginPath();ctx.arc(sx,sy,r0,0,7);ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=2*dpr;ctx.stroke()}}
 }
+/*pays étroits*/
+// Largeur moyenne d'un pays en degrés (surface / longueur) : la Gambie est longue mais très fine, le doigt tombait sur le Sénégal.
+const GBWD={};
+function gbWd(id){id=+id;if(GBWD[id])return GBWD[id];const o=gbGeo().by[id];if(!o)return 99;let A=0;
+ (MAPS[o.sid]||[]).forEach(poly=>{const r=poly[0],k=Math.cos(r[0][1]*DEG);let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}A=Math.max(A,Math.abs(a*k/2))});
+ return GBWD[id]=Math.max(.01,A/(2*o.rad/DEG))}
+// Un pays étroit a une marge autour de son contour, tant qu'il fait moins de 28 px de large à l'écran (12 px au plus).
+// list = pays visibles ; hit = numéro du pays sous le doigt (-1 : mer) ; px = pixels par degré ; on(o,m) = le doigt est à moins de m px du contour.
+function gbThin(list,hit,px,on){const w0=hit>=0?gbWd(hit):99,L=list.filter(o=>{const w=gbWd(o.id);return w<1&&w0>1.8*w});
+ const lim=o=>Math.min(12,(28-gbWd(o.id)*px)/2),ask=L.find(o=>gbAsk(o.id));if(ask&&lim(ask)>0&&on(ask,lim(ask)))return ask;
+ for(const m of[3,6,9,12]){let b=null;for(const o of L)if(m<=lim(o)&&on(o,m)&&(!b||gbWd(o.id)<gbWd(b.id)))b=o;if(b)return b}
+ return null}
+// le pays demandé, touché exactement, compte toujours
+const gbAsk=id=>{const q=S.qs&&S.qs[S.i];return!!q&&+q.a.n3===+id};
 // pays sous le doigt : d'abord les petits pays tout proches, sinon le pays touché
 function gbPick(x,y){
  const G=GBS,V=S.gb,dpr=G.dpr,W=G.cv.width,H=G.cv.height,cx=W/2,cy=H/2,R=G.base*V.k,M=gbMat(V.lon,V.lat),X=x*dpr,Y=y*dpr;
@@ -3700,6 +3714,8 @@ function gbPick(x,y){
   const sr=R*Math.sin(Math.min(o.rad,1.2));if(sr>15*dpr)continue;
   const d=Math.hypot(cx+R*(M[0]*c[0]+M[2]*c[2])-X,cy-R*(M[3]*c[0]+M[4]*c[1]+M[5]*c[2])-Y);if(d<Math.max(20*dpr,sr+10*dpr)&&d<bd){bd=d;best=o}}
  let hit=null;for(const[o,p,inz]of G.hit){if(G.ctx.isPointInPath(p,X,Y,"evenodd")){hit=[o,inz];break}}
+ if(!best&&!(hit&&gbAsk(hit[0].id))){const pt=new Map();for(const[o,p,inz]of G.hit){const c=o.ctr;if(inz&&o.rad>=GBMIN&&M[6]*c[0]+M[7]*c[1]+M[8]*c[2]>.05)pt.set(o,p)}
+  const t=gbThin([...pt.keys()],hit?hit[0].id:-1,R*DEG/dpr,(o,m)=>{G.ctx.lineWidth=2*m*dpr;return G.ctx.isPointInStroke(pt.get(o),X,Y)});if(t)return t}
  if(hit&&hit[1]&&hit[0].rad>=GBMIN&&(!best||R*Math.sin(Math.min(hit[0].rad,1.2))<=15*dpr))return hit[0];
  return best||null;
 }
@@ -12157,6 +12173,8 @@ function pick(px,py){const{w,h,v,ctx}=V,s=V.base*v.k,X0=wrap(v.x+(px-w/2)/s),Y=v
   if(ctx.isPointInPath(o.hi,X,Y,"evenodd"))hit=o;
   if(o.sz*s<18){let d=1e9;for(const c of o.ps)d=Math.min(d,Math.hypot(c[0]-X,c[1]-Y)*s);if(o===hit)d=0;if(d<22)far.push([d,o])}}
  far.sort((a,b)=>a[0]-b[0]);const big=hit&&hit.sz*s>=18?hit:null,max=v.k>=25,near=far.filter(f=>f[0]<(max?12:9));
+ if(big&&!near.length){const t=gbThin(geo().cs.filter(o=>{const x=at(o),B=o.B,m=22/s;return o.x&&o!==hit&&gbWd(o.id)<.5&&o.sz*s>=9&&x>B[0]-m&&x<B[2]+m&&Y>B[1]-m&&Y<B[3]+m}),hit.id,s,(o,m)=>{ctx.lineJoin="round";ctx.lineWidth=2*m/s;return ctx.isPointInStroke(o.hi,at(o),Y)});
+  if(t)return!max?{z:1}:{o:gbAsk(hit.id)?hit:t}}
  if(big){if(!near.length)return{o:big};return max?{o:near[0][1]}:{z:1}}
  if(!far.length){ /* juste à côté d'un pays : le bord le plus proche dans 12 px */
   for(let r=4;r<=12;r+=4)for(let a=0;a<8;a++){const y=Y+Math.sin(a*Math.PI/4)*r/s;for(const o of geo().cs){if(!o.x)continue;const x=at(o)+Math.cos(a*Math.PI/4)*r/s;if(x>=o.B[0]&&x<=o.B[2]&&y>=o.B[1]&&y<=o.B[3]&&ctx.isPointInPath(o.hi,x,y,"evenodd"))return{o}}}
