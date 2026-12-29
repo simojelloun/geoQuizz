@@ -3604,7 +3604,7 @@ function gbRing(p,g,M,R,cx,cy,tol){
 function gbMat(lon,lat){const l=lon*DEG,f=lat*DEG,sl=Math.sin(l),cl=Math.cos(l),sf=Math.sin(f),cf=Math.cos(f);return[cl,0,-sl,-sl*sf,cf,-cl*sf,sl*cf,sf,cl*cf]}
 // v18z : bonne réponse = le pays est rempli avec son drapeau
 const GBF={};
-function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let im=GBF[code];if(!im){im=GBF[code]=new Image();im.onload=()=>{im.ok=1;try{const w=640,h=Math.max(40,Math.round(w*(im.naturalHeight||480)/(im.naturalWidth||640))),k=document.createElement("canvas");k.width=w;k.height=h;k.getContext("2d").drawImage(im,0,0,w,h);im.k=k}catch(e){}try{if(GBS)GBS.dirty=true}catch(e){}};im.src=furl(code)}if(!im.ok)return;
+function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let im=GBF[code];if(!im){im=GBF[code]=new Image();im.onload=()=>{im.ok=1;try{const w=480,h=Math.max(40,Math.round(w*(im.naturalHeight||480)/(im.naturalWidth||640))),k=document.createElement("canvas");k.width=w;k.height=h;k.getContext("2d").drawImage(im,0,0,w,h);im.k=k}catch(e){}try{if(GBS)GBS.dirty=true}catch(e){}};im.src=furl(code)}if(!im.ok)return;
  // un drapeau sur les grandes parties du pays réunies, et un drapeau à part sur chaque partie éloignée (îles, Alaska…) : aucune zone ne reste sans drapeau
  const nw=im.naturalWidth||640,nh=im.naturalHeight||480,B=[];let mx=0;
  for(const r of o.rings){if(M[6]*r.c[0]+M[7]*r.c[1]+M[8]*r.c[2]<=-r.sr)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const v=r.v;
@@ -7230,6 +7230,7 @@ async function start(seed,lv){if(S.stB&&Date.now()-S.stB<8000)return;if(w1Wall()
  }
  if(GUEST){if(S.w1ok)LSset("gq-1d",dk());S.w1ok=0;if(!w1Me())LSset("gq-1n",String((+LS("gq-1n","0")||0)+1))}
  S.gid=(S.gid||0)+1;S.hv="main";
+ try{for(const k in GBF){const f=GBF[k];if(f.k)f.k.width=f.k.height=0;delete GBF[k]}Object.keys(VOLC).forEach(k=>{VOLC[k].G.forEach(o=>!o.ok&&o.stop&&o.stop());delete VOLC[k]})}catch(e){}
  if(!S.special&&!ADM()&&SEC[S.sec]&&SEC[S.sec].includes(S.mode))lv=Math.max(1,Math.min(+lv||1,lvMax(S.mode)));
  S.lv=lv;if(!S.special&&SEC[S.sec]&&SEC[S.sec].includes(S.mode))LSset("gq-lp",JSON.stringify({s:S.sec,m:S.mode,l:lv,z:S.sec==="m"?S.zone||null:null}));S.qs=build(seed,lv);try{S.qs=V49.qs(S.qs)||S.qs;if(S.v49g1!==S.gid)S.qs=V51.qs(S.qs,seed,lv)||S.qs;else{S.v51r=S.v51n=S.v51m=null;S.v51s=0}}catch(e){}S.qs.forEach(q=>{if(q.m==="mon"&&q.x&&q.x.img){const i=new Image();i.src=curl(q.x.img,500)}});S.qs.slice(0,60).forEach(q=>{if(q.a&&q.a.c)new Image().src=furl(q.a.c)});S.marks=[];S.okc=[];S.pwq={};S.spent=0;S.lives=0;S.offer=0;S.jk={};S.i=0;S.score=0;S.good=0;S.combo=0;S.maxCombo=0;S.miss=[];S.mast=[];S.gain=0;S.res=null;S.sgT=0;S.paid=0;S.free=0;
  const g=S.gid;if(!S.special&&costOf(S.mode)>0&&S.uid){S.stB=Date.now();const ok=await payWait(g);S.stB=0;if(g!==S.gid)return;if(!ok){S.again=f=>{S.okGem=f||1;start(seed,lv)};if(!(window.PDM&&PDM.ask()))noTokens();return}}if(interDue()){S.view="load";app.innerHTML=`<div class="card"><p class="mute">Publicité…</p></div>`;await interShow();if(g!==S.gid)return}recFetch(g);if(S.v49g1!==g&&!await countdown(g))return;
@@ -11878,7 +11879,7 @@ const mapped=x=>!!(MAPS&&MAPS[x.n3]),qOf=a=>({a,m:"fm",o:[]});
 let R=null;
 const lap=lv=>{const g=S.mode==="ws"?new Set(gbCand("world").map(Number)):null;return shuf(C.filter(x=>x.t<=LV[lv].pool&&mapped(x)&&(!g||g.has(+x.n3))),R).map(qOf)}; /*survie sur le globe*/
 W.gqWM={is,
- build:(seed,lv)=>{R=rng(seed);S.wmv=null;S.wmS=null;S.wmT=null;S.wmf=0;return lap(lv)},
+ build:(seed,lv)=>{R=rng(seed);for(const k in FL){const f=FL[k];if(f.k)f.k.width=f.k.height=0;delete FL[k]}S.wmv=null;S.wmS=null;S.wmT=null;S.wmf=0;return lap(lv)},
  gain:el=>{const c=LV[S.lv].coef;if(S.mode==="ws")return Math.min((S.good<=LOT?100:5)*c,Math.max(0,25000-S.score));
   return (S.marks||[]).length<LOT?Math.round((100+50*Math.max(0,BW()-el)/BW())*c):0}};
 const hearts=()=>HEARTS+(S.lives||0)-(S.marks||[]).filter(x=>!x).length;
@@ -13381,4 +13382,60 @@ return{ask,card,home,open,sync,packs,covers:d=>covers(d)?`<div class="card" tran
 #hpo .hpw small{font:600 .76rem/1.2 "DM Sans",system-ui,sans-serif;overflow-wrap:anywhere}</style>
 <script>/*compte 1 partie : écrans qui demandent un compte*/["albumScreen","tourScreen","duelScreen","groupScreen","rank"].forEach(n=>{const o=window[n];if(typeof o==="function")window[n]=function(){return w1Wall(1)?undefined:o.apply(this,arguments)}});</script>
 <style>/*compte 1 partie*/#v49sh .card{position:relative}.w1g.w1g{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px -6px 10px}.w1g.w1g span{display:inline-flex;align-items:center;gap:4px;margin:0;padding:5px 9px 5px 6px;border-radius:14px;color:var(--tw,#8b1a2f);background:color-mix(in srgb,var(--tw,#8b1a2f) 10%,transparent);border:2px solid color-mix(in srgb,var(--tw,#8b1a2f) 28%,transparent)}.w1g.w1g svg{width:22px;height:22px}.w1g.w1g .cpi{height:22px;width:auto!important}.w1g.w1g b{font-size:.84rem;color:inherit}html[data-theme=dark] .w1g.w1g span{color:#fff}</style>
+<script>/*retour accueil*/(()=>{
+/* chaque question dessine un nouveau globe : l'ancien est vidé tout de suite, sans attendre le navigateur */
+new MutationObserver(l=>{for(const m of l)for(const n of m.removedNodes){if(n.nodeType!==1)continue;const c=n.id==="gbv"?n:n.querySelector("#gbv");if(c&&!c.isConnected)c.width=c.height=0}}).observe(app,{childList:true});
+/* si le téléphone manque de mémoire, il recharge le jeu sans prévenir et on se retrouvait à l'accueil :
+   la partie est notée sur l'appareil à chaque question, et reprise au même endroit. Duels et défis reçus par lien : jamais repris. */
+const K="gq-rp",KT="gq-rpt",MAXT=18e5,MAXR=3,V=1;
+const st=()=>{try{return NATIVE?localStorage:sessionStorage}catch(e){return null}},get=k=>{try{return JSON.parse(st().getItem(k)||"null")}catch(e){return null}},put=(k,v)=>{try{st().setItem(k,v)}catch(e){}},del=()=>{try{st().removeItem(K);st().removeItem(KT)}catch(e){}};
+const F=["mode","sec","zone","zf","lv","special","hw","rmdK","from","trch","qs","i","score","good","combo","maxCombo","miss","mast","marks","okc","pwq","spent","lives","offer","jk","hide","hints","paid","free","v51r"],REL=["v49u","v49g1","v49f","v49e1","v51s","svv","v49rv"];
+const enc=(k,v)=>v&&typeof v==="object"&&v.c&&BYC[v.c]===v?{$:v.c}:v,dec=(k,v)=>{if(v&&typeof v==="object"&&typeof v.$==="string"){if(!BYC[v.$])throw 0;return BYC[v.$]}return v};
+let P=get(K),T=get(KT),on=0,n=0;
+const can=()=>S.view==="play"&&S.uid&&S.mode!=="duel"&&S.special!=="defi"&&S.qs&&S.qs.length;
+function beat(){if(on!==S.gid)return;put(KT,JSON.stringify([Date.now(),+(+S.left||0).toFixed(1),Math.round(performance.now()-S.qt0),document.hidden?1:0]))}
+function keep(a){try{if(!can()){if(on){on=0;del()}return}P=null;if(on!==S.gid){on=S.gid;n=0}
+ const o={v:V,u:S.uid,d:dk(),n,a:a?1:0,ok:a&&S.lastGood?1:0,s:{},r:REL.filter(k=>S[k]===S.gid)};F.forEach(k=>{o.s[k]=S[k]});
+ ["gbf","mpf"].forEach(k=>{if(S[k]&&S[k].g===S.gid)o[k]=[...S[k].s]});if(S.v51r&&S.v51r.gid!==S.gid)o.s.v51r=null;
+ const b=S.wmS;if(b&&b.g===S.gid){o.b={...b,p:undefined};if(b.res!==undefined)o.b.res=b.res;else if(b.p&&!b.w){b.w=1;Promise.resolve(b.p).then(r=>{b.res=r;if(on===S.gid&&S.wmS===b&&!S.locked)keep()}).catch(()=>{})}}
+ put(K,JSON.stringify(o,enc));beat()}catch(e){on=0;del()}}
+const stop=()=>{on=0;P=null;del()};
+setInterval(()=>{if(!on)return;if(S.view!=="play"||S.gid!==on)stop();else beat()},1000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)beat()});
+/* la partie notée est-elle encore bonne à reprendre ? */
+function good(){try{if(!P||!T||P.u!==S.uid||P.v!==V||!(Date.now()-T[0]<MAXT)||P.n>=MAXR||/[?&](duel|groupe)=/.test(location.search))return false;const s=P.s;
+ if((s.special||s.mode==="day")&&P.d!==dk())return false;if(s.mode==="day"&&S.me&&S.me.dc&&S.me.dc.d===dk()&&S.me.dc.g)return false;if(s.special==="rmd"&&rmdDone(S.me))return false;return true}catch(e){return false}}
+async function resume(){const p=P,t=T;P=null;p.n++;put(K,JSON.stringify(p));
+ const g=S.gid=(S.gid||0)+1,out=()=>{if(g===S.gid){stop();S.view="home";home()}};S.view="load";
+ try{const s=JSON.parse(JSON.stringify(p.s),dec);app.innerHTML=`<div class="card"><p class="mute">${tr("Chargement…")}</p></div>`;
+  if(["cm","mc","fm","wm","ws"].includes(s.mode)&&!MAPS){if(!await Promise.race([loadMap(),new Promise(r=>setTimeout(r,12000))]))return out();if(g!==S.gid)return}
+  F.forEach(k=>{S[k]=s[k]});p.r.forEach(k=>{S[k]=g});if(S.v51r)S.v51r.gid=g;
+  Object.assign(S,{hv:"main",endBack:0,quit:false,locked:false,gain:0,res:null,sgT:0,okGem:0,wmS:null,wmT:null,wmf:0,wmv:null});
+  ["gbf","mpf"].forEach(k=>{S[k]=p[k]?{g,s:new Set(p[k])}:null});
+  if(p.b){const b=JSON.parse(JSON.stringify(p.b),dec);S.wmS={...b,g,p:Promise.resolve(b.res===undefined?"queued":b.res)}}
+  try{if(window.gqErr&&NATIVE)gqErr("reload",`${s.special||""} ${s.mode} ${s.i+1}/${s.qs.length} ${Math.round((Date.now()-t[0])/1000)}s ${t[3]?"fond":"écran"}`)}catch(e){}
+  /* l'écran de lancement doit avoir disparu : le décompte et le temps ne tournent pas derrière lui */
+  for(let k=0;k<60&&$("spl");k++)await new Promise(r=>setTimeout(r,100));if(g!==S.gid)return;
+  recFetch(g);
+  try{toast({fr:"Ta partie reprend ici",en:"Your game picks up here",ar:"تُستأنف مباراتك من هنا",es:"Tu partida sigue aquí"}[LANG]||"Ta partie reprend ici","good")}catch(e){}
+  if(!await countdown(g)||g!==S.gid)return;
+  on=g;n=p.n;const hd=S.hide,ht=S.hints;
+  if(p.a){S.view="play";S.locked=true;S.left=t[1];S.pick=null;S.lastGood=!!p.ok;S.qt0=performance.now();nextQ(s.mode==="rev"?true:!!p.ok);return}
+  S.left=t[1];showQ();S.qt0=performance.now()-t[2];S.left=TT()?Math.max(1,Math.min(TT(),t[1])):t[1];S.hide=hd||[];S.hints=ht||0;if(S.hide.length)play();keep()
+ }catch(e){try{console.error("reprise",e)}catch(x){}out()}}
+const wrap=(k,f)=>{const o=window[k];if(typeof o==="function")window[k]=f(o)};
+wrap("showQ",o=>function(){const r=o.apply(this,arguments);keep();return r});
+wrap("answer",o=>function(){const l=S.locked,r=o.apply(this,arguments);if(!l&&S.locked)keep(1);return r});
+wrap("joker",o=>function(){const i=S.i,r=o.apply(this,arguments);if(S.i===i&&!S.locked)keep();return r});
+wrap("finish",o=>function(){stop();return o.apply(this,arguments)});
+wrap("quitGame",o=>function(){stop();return o.apply(this,arguments)});
+let first=1;
+wrap("home",o=>function(){
+ /* une réponse du serveur arrivée en retard ne redessine plus l'accueil par-dessus une partie */
+ if((S.view==="play"||S.view==="cd")&&S.gid)return;
+ if(first&&S.uid){first=0;if(good()){resume();return}P=null;del()}
+ return o.apply(this,arguments)});
+/* accueil déjà dessiné avant ce module (rare) : la reprise se fait maintenant. S.view vaut « home » dès le départ, on regarde donc l'écran. */
+if(P&&S.view==="home"&&S.uid&&S.me&&$("st"))home();
+})();</script>
 </body></html>
