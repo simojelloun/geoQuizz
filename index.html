@@ -7483,11 +7483,30 @@ async function musRender(ST){
  if(MBUF[ST])return MBUF[ST];if(!AC)return null;
  if(MU2[ST]){const L=await musWork(ST);Object.keys(MBUF).forEach(k=>delete MBUF[k]);return MBUF[ST]=L.map(d=>{const b=AC.createBuffer(1,d.length,MSR2);b.getChannelData(0).set(d);return b})}
  const d=await musSynth(ST,()=>new Promise(r=>setTimeout(r,0))),buf=AC.createBuffer(1,d.length,MSR);buf.getChannelData(0).set(d);return MBUF[ST]=buf}
+/*musique 29/12*/// Le téléphone peut couper le son de la page (appel, Siri, écouteurs débranchés, publicité) sans la fermer : on relance la même musique.
+// MUSW = musique voulue mais pas encore autorisée ; MWK = suivi de la reprise (essais de plus en plus espacés) et du son figé
+let MUSW=false;const MWK={ac:null,ges:false,n:0,at:0,t:-1,fz:0};
+function musWake(ges){
+ if(ges){MWK.ges=true;MWK.n=0}
+ if(!S.mus||document.hidden||!MWK.ges)return;
+ if(AC&&MWK.ac!==AC){MWK.ac=AC;MWK.t=-1;MWK.fz=0;try{AC.addEventListener("statechange",()=>musWake())}catch(e){}}
+ if(!MUS){if(ges||MUSW&&musTry())musicStart();return}
+ if(!AC)return;
+ if(AC.state!=="running"){if(ges||musTry())try{AC.resume().catch(()=>{})}catch(e){}return}
+ // l'iPhone annonce parfois « en marche » alors que le son est figé : au toucher, on repart avec une sortie neuve
+ if(ges&&MWK.fz>=4){const o=AC,M=MUS;MUS=null;M.stop=true;AC=null;try{o.close().catch(()=>{})}catch(e){}musicStart()}
+}
+const musTry=()=>{const t=performance.now();if(t<MWK.at)return false;MWK.at=t+Math.min(15000,1000*2**MWK.n++);return true};
+setInterval(()=>{musWake();
+ if(!AC||!MUS||!MUS.src||document.hidden){MWK.t=-1;MWK.fz=0;return}if(AC.state!=="running")return;
+ const t=AC.currentTime;if(t!==MWK.t){MWK.t=t;MWK.fz=0;MWK.n=0;return}
+ if(++MWK.fz===2){const c=AC;try{c.suspend().then(()=>c.resume()).catch(()=>{})}catch(e){}}
+},1000);
 function musicStart(){
  if(!S.mus||MUS)return;
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- if(AC.state!=="running"){try{AC.resume().then(()=>{if(AC.state==="running"&&!MUS)musicStart()}).catch(()=>{})}catch(e){}return}
- const M=MUS={out:null,src:null,stop:false};
+ if(AC.state!=="running"){MUSW=true;try{AC.resume().then(()=>{if(AC.state==="running"&&!MUS)musicStart()}).catch(()=>{})}catch(e){}return}
+ MUSW=false;const M=MUS={out:null,src:null,stop:false};
  musRender(MU2[S.mst]?S.mst:"fun").then(buf=>{if(!buf){if(MUS===M)MUS=null;return}if(MUS!==M||M.stop)return;
   const c=AC,out=c.createGain(),L=(Array.isArray(buf)?buf:[buf]).map(b=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.connect(g).connect(out);return{s,g}}),src={start(){const t=c.currentTime+.05;L.forEach(x=>x.s.start(t))},stop(){L.forEach(x=>x.s.stop())},disconnect(){L.forEach(x=>{x.s.disconnect();x.g.disconnect()})}};if(L[1]){M.mel=L[1].g;musLayer(M,1)}out.connect(c.destination);
   out.gain.setValueAtTime(.0001,c.currentTime);out.gain.exponentialRampToValueAtTime(MVOL,c.currentTime+1.5);M.out=out;M.src=src;src.start()}).catch(()=>{if(MUS===M)MUS=null});
@@ -7496,7 +7515,7 @@ function musicStart(){
 function musLayer(M,now){if(!M||!M.mel)return;const v=S.view==="play"||S.view==="cd"?.22:1;if(!now&&M.mv===v)return;M.mv=v;const t=AC.currentTime;M.mel.gain.cancelScheduledValues(t);now?M.mel.gain.setValueAtTime(v,t):M.mel.gain.setTargetAtTime(v,t,.5)}
 setInterval(()=>musLayer(MUS),400);
 function musicStop(fade=1.2){
- const M=MUS;if(!M)return;MUS=null;M.stop=true;
+ MUSW=false;const M=MUS;if(!M)return;MUS=null;M.stop=true;
  try{if(!M.out)return;const t=AC.currentTime;M.out.gain.cancelScheduledValues(t);M.out.gain.setValueAtTime(Math.max(M.out.gain.value,.0001),t);M.out.gain.exponentialRampToValueAtTime(.0001,t+fade);setTimeout(()=>{try{M.src.stop();M.src.disconnect();M.out.disconnect()}catch(e){}},(fade+.3)*1000)}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"?musicStop(.4):musicStart()});
@@ -7515,7 +7534,7 @@ setInterval(inviteCheck,20000);
 setInterval(()=>{try{if(!AUTH||!S.me||!tnOn()||!document.hidden)return;const w=wkEnd(),g=new Date().getDay(),h=new Date().getHours();
  if(g===6&&h>=10&&LS("gq-tnn","")!==w+"a"){LSset("gq-tnn",w+"a");notify(tr("Le tournoi du week-end est ouvert : 5 essais, jusqu’à 5 gemmes pour le 1er."),"gq-tn")}
  else if(g===0&&h>=18&&tnLeft()>0&&LS("gq-tnn","")!==w+"b"){LSset("gq-tnn",w+"b");notify(tr("Le tournoi se termine ce soir. Il te reste des essais."),"gq-tn")}}catch(e){}},300000);
-["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>musicStart(),{passive:true}));
+["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>musWake(true),{passive:true}));
 /*v44*/// ===== v44 : EFFETS SONORES (kalimba, et l'instrument du continent pour une bonne réponse). Tout est synthétisé, aucun fichier audio =====
 let SBUS=null,SNZ=null,sfxAt=-1e9;
 // sortie commune : un limiteur évite la saturation quand plusieurs sons se superposent
@@ -7582,7 +7601,7 @@ function sfxPlay(c,k,n,z,tr=0){
  }}
 // la musique baisse un instant sous les grands sons
 const SDUK={end:1.8,win:1.2,combo:.6,fill:1,lose:1};
-function sfxDuck(k){const d=SDUK[k];if(!d||!MUS||!MUS.out)return;const g=MUS.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(MVOL*.3,t,.05);g.setTargetAtTime(MVOL,t+d,.35)}
+function sfxDuck(k){const d=SDUK[k];if(!d||!MUS||!MUS.out)return;const g=MUS.out.gain,t=AC.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.setTargetAtTime(MVOL*.3,t,.05);g.setTargetAtTime(MVOL,t+d,.35)}
 function sfx(k,n,z){
  if(!S.snd||document.hidden)return;if(k==="ko")k="no";
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();sfxAt=performance.now();const t0=sfxAt,go=()=>{sfxDuck(k);sfxPlay(AC,k,n,z,MUS?(MSP[S.mst]||MSP.fun).tr:0)};
