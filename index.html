@@ -3611,6 +3611,16 @@ function gbRing(p,g,M,R,cx,cy,tol){
 function gbMat(lon,lat){const l=lon*DEG,f=lat*DEG,sl=Math.sin(l),cl=Math.cos(l),sf=Math.sin(f),cf=Math.cos(f);return[cl,0,-sl,-sl*sf,cf,-cl*sf,sl*cf,sf,cl*cf]}
 // v18z : bonne réponse = le pays est rempli avec son drapeau
 const GBF={};
+/*globe net*/
+/* f.k = drapeau déjà dessiné, à sa petite taille b. Trop petit pour la place prise à l'écran (need, en pixels), il est redessiné plus grand (1600 au plus).
+   Trois grands drapeaux au plus en mémoire : celui qui n'est plus à l'écran reprend sa petite taille. */
+const FLHD=[];
+function flNet(f,im,need,b,fast){try{const now=performance.now(),k=f.k;if(!k||!k.width)return;f.u=now;if(fast||need<=k.width*1.15)return;
+ const w=Math.min(1600,Math.ceil(need/400)*400);if(w<=k.width)return;
+ const put=(f,im,w)=>{const k=f.k,h=Math.max(40,Math.round(w*(im.naturalHeight||3)/(im.naturalWidth||4)));k.width=w;k.height=h;k.getContext("2d").drawImage(im,0,0,w,h);f.p=null};
+ for(let i=FLHD.length;i--;)if(!FLHD[i].f.k||!FLHD[i].f.k.width)FLHD.splice(i,1);
+ if(!FLHD.some(o=>o.f===f)){if(FLHD.length>2){const i=FLHD.findIndex(o=>now-o.f.u>300);if(i<0)return;const o=FLHD.splice(i,1)[0];put(o.f,o.im,o.b)}FLHD.push({f,im,b})}
+ put(f,im,w)}catch(e){}}
 function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let im=GBF[code];if(!im){im=GBF[code]=new Image();im.onload=()=>{im.ok=1;try{const w=480,h=Math.max(40,Math.round(w*(im.naturalHeight||480)/(im.naturalWidth||640))),k=document.createElement("canvas");k.width=w;k.height=h;k.getContext("2d").drawImage(im,0,0,w,h);im.k=k}catch(e){}try{if(GBS)GBS.dirty=true}catch(e){}};im.src=furl(code)}if(!im.ok)return;
  // un drapeau sur les grandes parties du pays réunies, et un drapeau à part sur chaque partie éloignée (îles, Alaska…) : aucune zone ne reste sans drapeau
  const nw=im.naturalWidth||640,nh=im.naturalHeight||480,B=[];let mx=0;
@@ -3619,7 +3629,7 @@ function gbFlag(ctx,p,o,M,R,cx,cy){try{const code=o.c&&o.c.c;if(!code)return;let
   if(x1<x0)continue;B.push([x0-1,y0-1,x1+1,y1+1,r.sr]);if(r.sr>mx)mx=r.sr}
  if(!B.length)return;const m=[1e9,1e9,-1e9,-1e9];B.forEach(b=>{if(b[4]>=mx*.6){m[0]=Math.min(m[0],b[0]);m[1]=Math.min(m[1],b[1]);m[2]=Math.max(m[2],b[2]);m[3]=Math.max(m[3],b[3])}});
  // pays très allongé : le drapeau est un peu étiré (1,8 fois au plus) pour qu'on en voie davantage
- const put=b=>{const w0=Math.max(b[2]-b[0],4),h0=Math.max(b[3]-b[1],4),f=nw/nh*Math.max(1/1.8,Math.min(1.8,(w0/h0)/(nw/nh))),k=Math.max(w0/f,h0),w=f*k,h=k;ctx.drawImage(im.k||im,(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h)};
+ const put=b=>{const w0=Math.max(b[2]-b[0],4),h0=Math.max(b[3]-b[1],4),f=nw/nh*Math.max(1/1.8,Math.min(1.8,(w0/h0)/(nw/nh))),k=Math.max(w0/f,h0),w=f*k,h=k;flNet(im,im,w,480,GBS&&GBS.fast);ctx.drawImage(im.k||im,(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h)};
  ctx.save();ctx.clip(p,"evenodd");
  B.forEach(b=>{if(b[4]<mx*.6&&!(b[0]>=m[0]&&b[1]>=m[1]&&b[2]<=m[2]&&b[3]<=m[3])){ctx.save();ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();put(b);ctx.restore()}});
  ctx.save();ctx.beginPath();ctx.rect(m[0],m[1],m[2]-m[0],m[3]-m[1]);ctx.clip();put(m);ctx.restore();
@@ -3735,7 +3745,7 @@ function gbBind(){
  const z=S.zone||"world",D=GBV[z]||GBV.world,key=(S.gid||0)+":"+S.i+":"+(S.locked?1:0);
  if(!S.gb||S.gbG!==(S.gid||0)){S.gb={lon:D[0],lat:D[1],k:D[2]};S.gbG=S.gid||0;S.gbK=""}
  const G=GBS={cv,ctx:cv.getContext("2d"),dpr:1,base:1,hit:[],dirty:true,fast:false,vx:0,vy:0,an:null,raf:0,ft:0};
- const size=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}G.dpr=dpr;G.base=Math.min(w,h)*.47;G.rw=r.width;G.dirty=true};
+ const size=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}G.dpr=dpr;G.base=Math.min(w,h)*.47;G.rw=r.width;G.rh=r.height;G.dirty=true};
  size();
  const V=S.gb,clamp=()=>{V.k=Math.max(1,Math.min(GBKMAX,V.k));V.lat=Math.max(-85,Math.min(85,V.lat));V.lon=((V.lon+540)%360)-180};
  const fly=(lon,lat,k,ms)=>{let dl=lon-V.lon;while(dl>180)dl-=360;while(dl<-180)dl+=360;G.an={t0:performance.now(),ms,lon:V.lon,lat:V.lat,k:V.k,dl,dla:lat-V.lat,dk:k-V.k};G.vx=G.vy=0};
@@ -3760,7 +3770,7 @@ function gbBind(){
  const loop=now=>{
   if(GBS!==G||!cv.isConnected)return;
   const dt=Math.min(50,now-last);last=now;
-  if(Math.abs(cv.getBoundingClientRect().width-G.rw)>1)size();
+  {const r=cv.getBoundingClientRect();if(r.width&&r.height&&(Math.abs(r.width-G.rw)>1||Math.abs(r.height-G.rh)>1||Math.min(3,window.devicePixelRatio||1)!==G.dpr))size()}
   if(G.an){const a=G.an,u=Math.min(1,(now-a.t0)/a.ms),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;V.lon=a.lon+a.dl*e;V.lat=a.lat+a.dla*e;V.k=a.k+a.dk*e;clamp();G.dirty=true;G.fast=u<1;if(u>=1)G.an=null}
   else if(!P.size&&(Math.abs(G.vx)>.002||Math.abs(G.vy)>.002)){V.lon+=G.vx*dt;V.lat+=G.vy*dt;clamp();const f=Math.exp(-dt/320);G.vx*=f;G.vy*=f;G.dirty=true;G.fast=true;G.ft=now}
   else if(G.fast&&!P.size&&now-G.ft>120){G.fast=false;G.dirty=true}
@@ -12136,8 +12146,8 @@ function geo(){if(GEO)return GEO;const col=gbGeo().by,cs=[];
 const PAL=["#a9dc9c","#f7e08e","#f6b98a","#c6e8b0","#f3cf8b","#9bdac8","#f3aaa0"];
 /* drapeau d'un pays trouvé : motif à la taille du pays, répété sur ses îles */
 const FL={};
-function flagP(ctx,o){const c=o.x.c;let f=FL[c];if(!f){f=FL[c]={};const im=new Image();im.onload=()=>{const w=320,h=Math.max(40,Math.round(w*(im.naturalHeight||3)/(im.naturalWidth||4))),k=document.createElement("canvas");k.width=w;k.height=h;try{k.getContext("2d").drawImage(im,0,0,w,h);f.k=k;if(V)V.dirty=true}catch(e){}};im.src=furl(c)}
- if(!f.k)return null;if(!f.p){f.p=ctx.createPattern(f.k,"repeat");const m=o.m,w=Math.max(.05,m[2]-m[0]),h=Math.max(.05,m[3]-m[1]),fa=f.k.width/f.k.height*Math.max(1/1.8,Math.min(1.8,(w/h)/(f.k.width/f.k.height))),H=Math.max(h,w/fa)*1.02,Wd=H*fa;
+function flagP(ctx,o){const c=o.x.c;let f=FL[c];if(!f){f=FL[c]={};const im=new Image();im.onload=()=>{const w=320,h=Math.max(40,Math.round(w*(im.naturalHeight||3)/(im.naturalWidth||4))),k=document.createElement("canvas");k.width=w;k.height=h;try{k.getContext("2d").drawImage(im,0,0,w,h);f.k=k;f.im=im;if(V)V.dirty=true}catch(e){}};im.src=furl(c)}
+ if(!f.k)return null;if(V&&f.im){const m=o.m;flNet(f,f.im,Math.max(m[2]-m[0],(m[3]-m[1])*1.33)*V.base*V.v.k*V.dpr,320,V.fast)}if(!f.p){f.p=ctx.createPattern(f.k,"repeat");const m=o.m,w=Math.max(.05,m[2]-m[0]),h=Math.max(.05,m[3]-m[1]),fa=f.k.width/f.k.height*Math.max(1/1.8,Math.min(1.8,(w/h)/(f.k.width/f.k.height))),H=Math.max(h,w/fa)*1.02,Wd=H*fa;
   try{f.p.setTransform(new DOMMatrix([Wd/f.k.width,0,0,H/f.k.height,(m[0]+m[2]-Wd)/2,(m[1]+m[3]-H)/2]))}catch(e){}}
  return f.p}
 let V=null; /* vue en cours */
