@@ -12979,16 +12979,18 @@ const TX={
  ch:["Coffre de la semaine","Weekly chest","صندوق الأسبوع","Cofre de la semana"],
  rw:["Récompense|gagnée !","Reward|won!","ربحت مكافأة!","¡Recompensa|ganada!"],
  rws:["Récompenses|gagnées !","Rewards|won!","ربحت مكافآت!","¡Recompensas|ganadas!"],
+ sr:["Série de {n} jours","{n}-day streak","سلسلة من {n} يومًا","Racha de {n} días"],
+ d7:["Cadeau du jour : 7e jour","Daily gift: day 7","هدية اليوم: اليوم السابع","Regalo del día: día 7"],
  tap:["Touche pour continuer","Tap to continue","اضغط للمتابعة","Toca para continuar"]
 };
 const t=(k,n)=>(TX[k][LI()]||TX[k][0]).split("{n}").join(n);
 const T_=s=>{try{return tr(s)}catch(e){return s}};
 const H=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const I=k=>{try{return V21I[k]?`<svg viewBox="0 0 48 48" aria-hidden="true">${V21I[k]}</svg>`:""}catch(e){return ""}};
-const IC={gm:()=>I("gem"),pk:i=>cpIco(i,34),ul:()=>I("rocket"),xb:()=>I("bolt"),bg:()=>I("pad"),fz:()=>I("fire"),ra:i=>rareSvg(i),bd:()=>I("medal"),tp:()=>I("plane"),lv:()=>I("podium"),x:()=>I("star")};
+const IC={gm:()=>I("gem"),pk:i=>cpIco(i,34),ul:()=>I("rocket"),xb:()=>I("bolt"),bg:()=>I("pad"),fz:()=>I("fire"),ra:i=>rareSvg(i),bd:()=>I("medal"),tp:()=>I("plane"),lv:()=>I("podium"),ti:()=>I("podium"),x:()=>I("star")};
 const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}};
 /* ----- 1a. ce que le joueur possède, puis la différence ----- */
-const snap=d=>{const now=tnow(),o=shOf(d).o||{};return{u:d.u,gm:gemsOf(d),pk:[...cdOf(d).pk],ul:Math.max(now,+d.up||0),xb:Math.max(now,xbOf(d)),bg:bgOf(d),fz:fzOf(d),ra:Object.keys(o).filter(k=>/^ra\d+$/.test(k)&&o[k]),bd:Object.keys(d.bd||{}),tp:Object.keys(d.tp||{}).length,x:+d.x||0}};
+const snap=d=>{const now=tnow(),o=shOf(d).o||{};return{u:d.u,gm:gemsOf(d),pk:[...cdOf(d).pk],ul:Math.max(now,+d.up||0),xb:Math.max(now,xbOf(d)),bg:bgOf(d),fz:fzOf(d),ra:Object.keys(o).filter(k=>/^ra\d+$/.test(k)&&o[k]),bd:Object.keys(d.bd||{}),tp:Object.keys(d.tp||{}).length,x:+d.x||0,sm:[...((d.sm&&d.sm.c)||[])],ev:Object.keys(d.ev||{}).filter(k=>d.ev[k]&&d.ev[k].c),dr:(d.dr&&d.dr.d)||"",cp:+(d.cd&&d.cd.p)||0,buy:(+d.gb||0)+(+d.gbl||0)+(d.pmg?1:0)}};
 let job=0;
 function diff(a,b){
  const r=[],add=(k,n,i)=>{if(n>0)r.push({k,n,i:i==null?"":i})};
@@ -13002,8 +13004,16 @@ function diff(a,b){
  add("tp",b.tp-a.tp);
  if(lvlOf(b.x)>lvlOf(a.x))r.push({k:"lv",n:lvlOf(b.x),i:""});
  if(b.x-a.x>=50)add("x",Math.max(1,Math.round((b.x-a.x)/100)));
+ // grandes récompenses (grand écran) : gemmes, avatar rare, pack or ou diamant, nouveau titre, mission de fête, série de 30 jours et plus. Un achat ou un échange n'en est pas une.
+ try{const w=[];let big=0;const na=titleOf(lvlOf(a.x)),nb=titleOf(lvlOf(b.x));
+  if(b.ev.some(k=>!a.ev.includes(k))){big=1;w.push(T_("Mission spéciale réussie"))}
+  const sm=b.sm.filter(k=>!a.sm.includes(k)&&k>=14);if(sm.length){big=1;w.push(t("sr",Math.max(...sm)))}
+  if(b.dr!==a.dr&&b.gm>a.gm)w.push(t("d7"));
+  if(na!==nb&&b.x>a.x){r.push({k:"ti",n:1,i:nb});w.push(T_("Nouveau titre"))}
+  let wl=0;try{wl=+(JSON.parse(localStorage.getItem("gq-v49gw")||"{}")[S.uid])||0}catch(e){} // gemmes d’avant le compte : simple report
+  if(b.buy===a.buy&&b.cp>=a.cp&&!wl)r.forEach(g=>{g.b=g.k!=="x"&&g.k!=="lv"&&(big||g.k==="gm"||g.k==="ra"||g.k==="ti"||g.k==="pk"&&g.i>=2)?1:0;g.s=w.join(" · ")})}catch(e){}
  return r}
-const lab=g=>g.k==="x"?`+${g.n} XP`:g.k==="gm"?T_("+"+pl(g.n,"gemme","gemmes")):g.k==="pk"?(g.n>1?g.n+" × ":"")+T_(CPK[g.i]):g.k==="bg"?T_("+"+pl(g.n,"partie offerte","parties offertes")):g.k==="ra"?T_(RARES[g.i]||"Avatar rare"):g.k==="bd"?(g.n>1||g.i===""?t("bds",g.n):t("bd",T_((BADGES.find(x=>x[0]===g.i)||[])[1]||""))):g.k==="tp"?t("tp"):g.k==="lv"?t("lv",g.n):g.k==="fz"?t("fz"):t(g.k,g.n);
+const lab=g=>g.k==="ti"?T_(g.i):g.k==="x"?`+${g.n} XP`:g.k==="gm"?T_("+"+pl(g.n,"gemme","gemmes")):g.k==="pk"?(g.n>1?g.n+" × ":"")+T_(CPK[g.i]):g.k==="bg"?T_("+"+pl(g.n,"partie offerte","parties offertes")):g.k==="ra"?T_(RARES[g.i]||"Avatar rare"):g.k==="bd"?(g.n>1||g.i===""?t("bds",g.n):t("bd",T_((BADGES.find(x=>x[0]===g.i)||[])[1]||""))):g.k==="tp"?t("tp"):g.k==="lv"?t("lv",g.n):g.k==="fz"?t("fz"):t(g.k,g.n);
 const ico=g=>{try{return IC[g.k](g.i)}catch(e){return ""}};
 /* ----- 1b. le bandeau ----- */
 let q=[],note="",last=0,box=null,cur=[],until=0,tm=0;
@@ -13011,9 +13021,9 @@ const has=i=>!!D.getElementById(i);
 // on attend que la partie, le coffre, les packs, la roue ou une grande fenêtre de victoire aient fini : le gain n'est pas dévoilé avant
 const busy=()=>{try{if(D.hidden||["play","dash"].includes(S.view)||S.adBusy)return true;if(["cho","cpo","tro","mso","vol","spl","gng"].some(has))return true;const w=D.getElementById("who");if(w&&!w.classList.contains("won"))return true;return !!D.querySelector(".v46bv.on")}catch(e){return false}};
 const real=a=>a.some(g=>g.k!=="x");
-function push(a,delay){if(!a.length)return;const n=performance.now();last=n;a.forEach(g=>q.push({...g,t:n,w:n+(delay||60)}));tick()}
+function push(a,delay,big){if(!a.length)return;const n=performance.now(),B=a.some(g=>g.b);last=n;a.forEach(g=>q.push({...g,t:n,w:n+(B&&big||delay||60)}));tick()}
 function merge(a){a.forEach(g=>{const o=cur.find(c=>c.k===g.k&&c.i===g.i);if(o){if(g.k==="lv")o.n=g.n;else o.n+=g.n;o.nw=1}else cur.push({...g,nw:1})})}
-const ORD=["gm","pk","ra","ul","xb","bg","fz","bd","tp","lv","x"];
+const ORD=["ti","gm","pk","ra","ul","xb","bg","fz","bd","tp","lv","x"];
 function draw(){
  cur.sort((a,b)=>ORD.indexOf(a.k)-ORD.indexOf(b.k));const xp=!real(cur)&&!note;
  if(!box){box=D.createElement("div");box.id="gnb";box.setAttribute("role","status");D.body.appendChild(box);void box.offsetWidth}
@@ -13027,7 +13037,9 @@ function tick(){clearTimeout(tm);tm=0;try{
  // de l'XP seule n'est plus une nouvelle après 15 s ; une vraie récompense attend
  q=q.filter(g=>g.k!=="x"&&g.k!=="lv"||n-g.t<15000);
  if(box&&n>=until)hide();
- if(!busy()){const a=q.filter(g=>g.w<=n);if(a.length){q=q.filter(g=>g.w>n);merge(a);draw();if(real(a)&&!job&&S.view!=="end")try{sfx("coin",3)}catch(e){}}}
+ const gr=q.some(g=>g.b&&g.w<=n);
+ if(gr&&!run&&!fst&&!busy()){const a=q;q=[];const s=[...new Set(a.map(g=>g.s).filter(Boolean))].join(" · ")||note;note="";if(box)hide();fest({g:a,sub:s})}
+ else if(!busy()){const a=q.filter(g=>g.w<=n&&!g.b);if(a.length){q=q.filter(g=>g.w>n||g.b);merge(a);draw();if(real(a)&&!job&&S.view!=="end")try{sfx("coin",3)}catch(e){}}}
  else if(box&&(S.view==="play"||S.view==="dash"))hide();
  }catch(e){q=[]}
  if(q.length||box)tm=setTimeout(tick,200)}
@@ -13037,7 +13049,7 @@ let cap=null;
 function hook(){try{if(!DB||DB.gnh)return;const c0=DB.collection;DB.collection=function(c){const C=c0.apply(this,arguments);if(c!=="players"||!C||typeof C.doc!=="function")return C;const d0=C.doc;
   return{...C,doc:function(id){const r=d0.apply(C,arguments);let a=null;return{...r,
    get:async function(){const sn=await r.get.apply(r,arguments);try{a=id===S.uid&&sn&&sn.exists?snap(sn.data()||{}):null}catch(e){a=null}return sn},
-   set:async function(o){const a0=a;a=null;const v=await r.set.apply(r,arguments);try{if(a0&&id===S.uid&&o){const b=snap(o);b.t=tnow();const g=diff(a0,b);if(cap)cap.push(...g);else push(g,job?700:0)}}catch(e){}return v}}}}};DB.gnh=1}catch(e){}}
+   set:async function(o){const a0=a;a=null;const v=await r.set.apply(r,arguments);try{if(a0&&id===S.uid&&o){const b=snap(o);b.t=tnow();const g=diff(a0,b);if(cap)cap.push(...g);else push(g,job?700:0,job?1800:week()?2400:450)}}catch(e){}return v}}}}};DB.gnh=1}catch(e){}}
 hook();setInterval(hook,1000);
 try{const f0=W.saveJob;if(typeof f0==="function")W.saveJob=async function(){job++;try{return await f0.apply(this,arguments)}finally{job--}}}catch(e){}
 /* les petits messages qui disaient déjà le même gain ne sont plus affichés en double ; leur raison (« Série de 7 jours ») devient le titre */
@@ -13059,13 +13071,15 @@ let run=0,hold=0;const wait={};
 const week=()=>{const o=D.getElementById("v26o");return !!(o&&!o.hidden)};
 const free=()=>{try{return !!(S.uid&&S.me&&DB&&!W.N54B&&!S.owA&&!(S.n54&&S.hgwl<4)&&navigator.onLine!==false&&!busy()&&!["tra","tuo","ppo","who","v57c"].some(has)&&(week()||S.view==="home"&&!D.querySelector("#app .ov,body>.ov")))}catch(e){return false}};
 async function auto(){
- if(run||!free()||performance.now()<hold||box&&real(cur))return;const n=performance.now(),todo=open(S.me).filter(k=>!(wait[k]>n));if(!todo.length)return;run=1;let got=0,L=[];
- const show=async()=>{const l=L;L=[];if(!l.length)return;if(week())try{W.v26Open()}catch(e){}await fest(l)};
+ if(run||fst||q.some(g=>g.b)||!free()||performance.now()<hold||box&&real(cur))return;const n=performance.now(),todo=open(S.me).filter(k=>!(wait[k]>n));if(!todo.length)return;run=1;let got=0,L=[];
+ const show=async()=>{const l=L;L=[];if(!l.length)return;if(week())try{W.v26Open()}catch(e){}
+  const g=[];l.forEach(({T,g:h})=>{g.push(...h);if(!h.some(x=>x.k!=="x"&&x.k!=="lv"))g.push({k:T[1]==="x"?"xb":T[1]==="u"?"ul":T[1]==="p"?"pk":"gm",n:T[1]==="p"?1:T[2],i:T[1]==="p"?T[2]:""})});
+  await fest({g,ks:l.map(x=>x.k),sub:t("pal",Math.max(...l.map(x=>x.T[0])))})};
  try{for(const k of todo){if(!free())break;const T=DQT[k],wk=week();wait[k]=performance.now()+20000;
    let g=[],r=null;await line;cap=g;try{r=await W.owClaim("t",dk(),k)}finally{cap=null}
    if(!r)continue;got++;
    if(T[1]==="c"){await show();if(wk)try{W.v26Close()}catch(e){}
-    await new Promise(ok=>chestAnim(0,t("ch"),r.g,{a:0,ul:0,pk:T[3]},ok));push(g);if(wk)setTimeout(()=>{try{W.v26Open()}catch(e){}},300)}
+    await new Promise(ok=>{const p=fest({g:g.length?g:[{k:"gm",n:T[2],i:""},{k:"pk",n:1,i:T[3]}],sub:t("ch"),ch:0});p.then(ok,ok)});if(wk)setTimeout(()=>{try{W.v26Open()}catch(e){}},300)}
    else L.push({T:[...T],k,g})}
  }catch(e){}
  try{await show()}catch(e){L.forEach(x=>push(x.g))}
@@ -13082,32 +13096,49 @@ W.GNOR=or;
 function arc(s){const ar=LI()===2,l=ar?[s]:s.toUpperCase().split("|"),mx=Math.max(...l.map(x=>x.length)),fs=ar?Math.min(46,innerWidth*.12):Math.min(50,innerWidth*.86/(mx*.68));let n=0;
  return{h:fs*1.36*l.length,s:`<div class="gnh" aria-hidden="true" style="font-size:${fs.toFixed(1)}px">${ar?`<span class="gna">${H(s)}</span>`:l.map(w=>`<span class="gnl" translate="no">${[...w].map((c,i,a)=>{const u=a.length>1?i/(a.length-1)*2-1:0,k=a.length/mx;return `<i style="--y:${(u*u*k*k*.42).toFixed(3)}em;--r:${(u*k*10).toFixed(1)}deg"><i${c===" "?' class="sp"':""} style="animation-delay:${(n++*22)}ms">${c===" "?"":H(c)}</i></i>`}).join("")}</span>`).join("")}</div>`}}
 /* « XP doublée · 15 min » : la quantité en grand, le nom dessous */
-const duo=g=>{const a=String(lab(g)).split(" · ");return a.length>1?[a.slice(1).join(" · "),a[0]]:g.k==="pk"?["x"+g.n,T_(CPK[g.i])]:g.k==="gm"?["x"+g.n,T_("Gemmes")]:["",a[0]]};
-/* l : paliers pris, [{T,g}]. Le gain est déjà enregistré ; l'écran ne fait que le montrer. */
-async function fest(l){
- const it=[],all=[];
- l.forEach(({T,g})=>{const r=g.filter(x=>x.k!=="x"&&x.k!=="lv");(r.length?r:[{k:T[1]==="x"?"xb":T[1]==="u"?"ul":T[1]==="p"?"pk":"gm",n:T[1]==="p"?1:T[2],i:T[1]==="p"?T[2]:""}]).forEach(x=>{const o=it.find(y=>y.k===x.k&&y.i===x.i);if(o)o.n+=x.n;else it.push({...x})});all.push(...g)});
- const top=Math.max(...l.map(x=>x.T[0])),tt=t(l.length>1?"rws":"rw"),A=arc(tt),o=D.createElement("div");
+const duo=g=>{const a=String(lab(g)).split(" · ");return a.length>1?[a.slice(1).join(" · "),a[0]]:g.k==="pk"?["x"+g.n,T_(CPK[g.i])]:(m=>m?["x"+m[1],m[2][0].toUpperCase()+m[2].slice(1)]:["",a[0]])(/^\+?(\d+)\s+(.+)$/.exec(a[0]))};
+/*grandes recompenses 29/12*/
+/* o : {g: gains, sub: raison, ks: paliers cochés, ch: coffre à ouvrir (0 or, 1 argent, 2 bronze), done}. Tout est déjà enregistré ; l'écran ne fait que le montrer. */
+let fst=0;
+async function fest(o){
+ if(fst)for(let i=0;i<30&&fst;i++)await nap(100);
+ fst=1;try{await fest1(o)}catch(e){try{if(o.done&&!o.dn){o.dn=1;o.done()}}catch(x){}D.querySelectorAll(".gng").forEach(x=>x.remove())}finally{fst=0}}
+async function fest1({g:all,sub,ks,ch,...O}){
+ const it=[],fin=()=>{if(O.done){const f=O.done;O.done=null;try{f()}catch(e){}}};
+ all.filter(x=>x.k!=="x"&&x.k!=="lv").forEach(x=>{const o=it.find(y=>y.k===x.k&&y.i===x.i);if(o)o.n+=x.n;else it.push({k:x.k,n:x.n,i:x.i})});
+ it.sort((a,b)=>ORD.indexOf(a.k)-ORD.indexOf(b.k));all=all.map(x=>({k:x.k,n:x.n,i:x.i}));
+ if(!it.length){fin();push(all);return}
+ const tt=t(it.length>1?"rws":"rw"),A=arc(tt),o=D.createElement("div"),C=ch>=0&&typeof CHB!=="undefined"&&CHB[ch];
  let tw="";for(let i=0;i<16;i++){const s=8+Math.random()*14;tw+=`<i class="gns" style="left:${(4+Math.random()*92).toFixed(1)}%;top:${(6+Math.random()*86).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-delay:${(Math.random()*1.8).toFixed(2)}s"></i>`}
- o.id="gng";o.className="gng";o.tabIndex=-1;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",tt.replace("|"," ")+" "+it.map(lab).join(", "));o.style.setProperty("--th",A.h.toFixed(0)+"px");
- o.innerHTML=`<div class="gnk"></div>${tw}${A.s}<p class="gnp" style="margin-bottom:0">${H(t("pal",top))}</p><div class="gni${it.length>1?" m":""}">${it.map((g,i)=>{const d=duo(g);return `<div class="gnt" style="animation-delay:${.3+i*.14}s"><span>${ico(g)}</span>${d[0]?`<b>${H(d[0])}</b>`:""}<small>${H(d[1])}</small></div>`}).join("")}</div><p class="gnc0" style="margin:0">${H(t("tap"))}</p>`;
+ o.id="gng";o.className="gng"+(C?" ch":"");o.tabIndex=-1;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",[tt.replace("|"," "),sub,it.map(lab).join(", ")].filter(Boolean).join(" · "));o.style.setProperty("--th",A.h.toFixed(0)+"px");
+ // #cho vide : les autres fenêtres du jeu attendent déjà la fermeture de cet élément
+ o.innerHTML=`<i id="cho" style="display:none!important"></i><div class="gnk"></div>${tw}${C?`<div class="gnx0"><img class="c0" src="${C[0]}" alt=""><img class="c1" src="${C[1]}" alt=""></div>`:""}${A.s}<p class="gnp" style="margin-bottom:0">${H(sub||"")}</p><div class="gni${it.length>3?" m l":it.length>1?" m":""}">${it.map((g,i)=>{const d=duo(g);return `<div class="gnt" style="animation-delay:${(.3+i*.14).toFixed(2)}s"><span>${ico(g)}</span>${d[0]?`<b>${H(d[0])}</b>`:""}<small>${H(d[1])}</small></div>`}).join("")}</div><p class="gnc0" style="margin:0">${H(t("tap"))}</p>`;
  D.body.appendChild(o);try{o.focus({preventScroll:true})}catch(e){}
  const k0=o.querySelector(".gnk");if(!calm()&&k0.animate)k0.animate([{opacity:0},{opacity:1}],{duration:260});
- try{sfx("badge")}catch(e){}
- if(!calm())setTimeout(()=>{if(o.isConnected&&!o.classList.contains("out"))o.querySelectorAll(".gnt>span").forEach(e=>{const r=e.getBoundingClientRect();or(r.left+r.width/2,r.top+r.height/2,14)})},560);
- const t0=performance.now();
+ let t0=performance.now(),op=!C;
+ const stars=n=>o.querySelectorAll(".gnt>span").forEach(e=>{const r=e.getBoundingClientRect();or(r.left+r.width/2,r.top+r.height/2,n)});
+ const show=()=>{t0=performance.now();if(!calm())setTimeout(()=>{if(o.isConnected&&!o.classList.contains("out"))stars(it.length>3?8:14)},560)};
+ // le coffre tremble, s'ouvre, puis laisse la place à ce qu'il contient
+ const ouvre=()=>{if(op)return;op=1;o.classList.add("op");try{sfx("win")}catch(e){}or(innerWidth/2,innerHeight*.47,26);setTimeout(()=>{if(o.isConnected){o.classList.remove("ch");show()}},calm()?0:620)};
+ if(C){try{sfx("chest")}catch(e){}setTimeout(ouvre,calm()?0:1150)}else{try{sfx("badge")}catch(e){}show()}
  const ok=await new Promise(res=>{let iv=0;const end=v=>{clearInterval(iv);D.removeEventListener("keydown",key,true);res(v)},
-   go=()=>{if(performance.now()-t0>550)end(1)},key=e=>{if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();go()}};
+   go=()=>{if(!op){ouvre();return}if(!o.classList.contains("ch")&&performance.now()-t0>550)end(1)},key=e=>{if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();go()}};
   o.addEventListener("click",e=>{e.stopPropagation();go()});D.addEventListener("keydown",key,true);
   iv=setInterval(()=>{if(["play","cd","dash"].includes(S.view))end(0)},400)});
- if(!ok){o.remove();push(all);return}
+ if(!ok){o.remove();fin();push(all);return}
  const from=[...o.querySelectorAll(".gnt>span")].map(e=>e.getBoundingClientRect());
- o.id="gngo";o.classList.add("out");setTimeout(()=>o.remove(),500);
- // la coche du palier apparaît sur la barre
- l.forEach(x=>{const c=D.querySelector(`#v56o [data-a="t:${x.k}"] .ck`);if(c&&c.animate&&!calm()){c.animate([{transform:"scale(0) rotate(-40deg)"},{transform:"scale(1.7)",offset:.6},{transform:"none"}],{duration:650,delay:150,fill:"backwards",easing:"ease-out"});setTimeout(()=>{const r=c.getBoundingClientRect();or(r.left+r.width/2,r.top+r.height/2,10)},480)}});
- const real_=all.filter(x=>x.k!=="x"&&x.k!=="lv").length;push(all);
- if(calm()||!real_){await nap(500);return}
+ o.id="gngo";const mk=o.querySelector("#cho");if(mk)mk.remove();o.classList.add("out");setTimeout(()=>o.remove(),500);
+ (ks||[]).forEach(k=>{const c=D.querySelector(`#v56o [data-a="t:${k}"] .ck`);if(c&&c.animate&&!calm()){c.animate([{transform:"scale(0) rotate(-40deg)"},{transform:"scale(1.7)",offset:.6},{transform:"none"}],{duration:650,delay:150,fill:"backwards",easing:"ease-out"});setTimeout(()=>{const r=c.getBoundingClientRect();or(r.left+r.width/2,r.top+r.height/2,10)},480)}});
+ push(all);setTimeout(fin,320);
+ if(calm()){await nap(500);return}
  await Promise.all(it.map((g,i)=>vol(g,from[i],i*160)))}
+/* tous les coffres du jeu (semaine, ligue, tournoi, album, coffre du jour…) passent par ce même écran */
+try{const f0=W.chestAnim;if(typeof f0==="function")W.chestAnim=function(i,title,gm,n,done){try{
+  const R=n&&typeof n==="object"?n:{a:+n||0},now=performance.now();
+  // ce que le joueur vient vraiment de recevoir ; à défaut, ce que le coffre annonce
+  let g=q.filter(x=>now-x.t<5000);q=q.filter(x=>now-x.t>=5000);
+  if(!g.some(x=>x.k!=="x"&&x.k!=="lv")){const a=(k,v,j)=>{if(v>0)g.push({k,n:v,i:j==null?"":j})};a("gm",(+gm||0)+(+R.gm||0));a("bg",+R.a||0);a("xb",+R.xb||0);a("ul",+R.ul||0);if(R.ra>=0)a("ra",1,R.ra);if(R.pk>=0)a("pk",+R.pn||1,R.pk)}
+  note="";if(box)hide();fest({g,sub:T_(title),ch:i,done})}catch(e){return f0.apply(this,arguments)}}}catch(e){}
 /* la récompense se partage en morceaux, qui montent un par un dans le bandeau du haut ; le nombre grimpe à chaque arrivée */
 async function vol(g,r,dl){
  const N=g.k==="pk"||g.n<4?Math.min(5,Math.max(3,g.n)):7,cx=r.left+r.width/2,cy=r.top+r.height/2,L=[],svg=ico(g);
@@ -13528,5 +13559,25 @@ if(P&&S.view==="home"&&S.uid&&S.me&&$("st"))home();
 @keyframes gntw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
 @media (max-height:620px){.gng .gnh,.gng .gnp{top:calc(env(safe-area-inset-top,0px) + 8vh)}.gng .gnp{top:calc(env(safe-area-inset-top,0px) + 8vh + var(--th))}.gng .gni{transform:translateY(-34%);gap:10px 22px}.gng .gni.m .gnt>span{width:70px;height:70px}.gng .gni.m .gnt>span svg,.gng .gni.m .gnt>span img{width:62px!important;height:62px!important}.gng .gni.m .gnt b{font-size:1.5rem}.gng .gnc0{bottom:calc(env(safe-area-inset-bottom,0px) + 5vh)}}
 @media (prefers-reduced-motion:reduce){.gng *,.gng .gnt>span:before{animation:none!important}.gng .gns{display:none}}
+</style>
+<style>/*grandes recompenses 29/12*/
+.gng .gnx0{position:absolute;left:50%;top:47%;width:min(52vw,210px);aspect-ratio:1;transform:translate(-50%,-50%);display:none}
+.gng.ch .gnx0{display:block}
+.gng.ch .gnh,.gng.ch .gnp,.gng.ch .gni,.gng.ch .gnc0{display:none}
+.gng .gnx0 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.gng .gnx0 .c0{animation:chshake 1.15s ease-in-out both}
+.gng .gnx0 .c1{opacity:0}
+.gng.op .gnx0 .c0{display:none}
+.gng.op .gnx0 .c1{opacity:1;filter:drop-shadow(0 0 34px rgba(255,205,90,.95));animation:gnop .64s ease-in both}
+@keyframes gnop{0%{transform:scale(.85)}35%{transform:scale(1.18);opacity:1}65%{transform:scale(1.1);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.gng .gni.l{gap:16px 12px}
+.gng .gni.l .gnt{min-width:0;width:29%}
+.gng .gni.l .gnt>span,.gng .gni.l .gnt>span svg,.gng .gni.l .gnt>span img{width:66px!important;height:66px!important}
+.gng .gni.l .gnt b{font-size:1.4rem}
+.gng .gni.l .gnt small{font-size:.86rem;overflow-wrap:anywhere}
+.gng .gnt .ava{width:84px!important;height:84px!important;margin:0!important;position:relative}
+.gng .gnt .ava svg,.gng .gnt .ava img{width:100%!important;height:100%!important}
+.gng .gni.l .gnt .ava{width:58px!important;height:58px!important}
+.gng .gnp{padding:0 18px}
 </style>
 </body></html>
