@@ -11226,7 +11226,7 @@ window.albLivre=k=>{const K=albK(),cd=cdOf(S.me||{}),sets=albumOf(cd.m),i=sets.f
   <div class="lvg">${t.cards.map((x,j)=>{const q=+cd.c[x.c.id]||0;return `<button class="lvk${q?"":" no"} s${x.st}" data-cz="${j}" style="--cc:${t.col}"><span class="lvi">${albArt(x.c)}</span><span class="lvn"><b translate="no">${esc(albNm(x.c))}</b></span><span class="lvs">${star.repeat(x.st)}</span><span class="lvf">${flag(x.c.c)}</span>${q>1?`<em translate="no">x${q}</em>`:q&&cNew(x.c.id)?`<em>Nouveau</em>`:""}</button>`}).join("")}</div></div></div></div>
   <div class="lvm"><button aria-label="Précédent" data-g="${sets[(i+8)%9].k}"><svg viewBox="0 0 30 40"><path d="M25 4L5 20L25 36Z"/></svg></button><span translate="no">${i+1}/9</span><button aria-label="Suivant" data-g="${sets[(i+1)%9].k}"><svg viewBox="0 0 30 40"><path d="M5 4L25 20L5 36Z"/></svg></button></div>
   <button class="slv${cd.p>=CTR[0][0]?" exo":""}" aria-label="${cd.p>=CTR[0][0]?"Échange possible":"Échange"}">${cd.p>=CTR[0][0]?`<em translate="no" aria-hidden="true">!</em>`:""}<span style="--p:${Math.min(100,Math.round(cd.p/CTR[0][0]*100))}"><svg viewBox="0 0 48 48"><g transform="rotate(-12 17 26)"><rect x="7" y="13" width="19" height="26" rx="4" fill="#8d86f5" stroke="#4a43b0" stroke-width="2"/><circle cx="16.500" cy="23" r="4.500" fill="#fff" opacity=".9"/></g><g transform="rotate(12 31 24)"><rect x="22" y="10" width="19" height="26" rx="4" fill="#ff9f5a" stroke="#b55a14" stroke-width="2"/><path d="M31.500 15.500l2 4.200 4.600.6-3.400 3.200.9 4.600-4.100-2.300-4.100 2.300.9-4.600-3.400-3.200 4.600-.6z" fill="#fff"/></g><path d="M9 9a17 17 0 0 1 22-5M31 4l-1.500 6M31 4l-6-.5M39 40a17 17 0 0 1-22 5M17 45l1.500-6M17 45l6 .5" fill="none" stroke="#2f9e55" stroke-width="3.200" stroke-linecap="round"/></svg></span><b>Échange</b><u translate="no">${cd.p} ${LANG==="ar"?"نقطة":"pts"}</u></button>`;
- document.body.append(o);o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>albLivre(b.dataset.g));o.querySelector(".lvx").onclick=()=>o.remove();o.querySelectorAll("[data-cz]").forEach(b=>b.onclick=()=>cardZoom(t,+b.dataset.cz))};
+ document.body.append(o);o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>albLivre(b.dataset.g));o.querySelector(".lvx").onclick=()=>o.remove();o.querySelectorAll("[data-cz]").forEach(b=>b.onclick=()=>{b.querySelectorAll(':scope>em:not([translate])').forEach(e=>e.remove());cardZoom(t,+b.dataset.cz)})};
 
 window.albArt=c=>c.ph?`<span class="lvq">?</span>`:c.svg?`<img class="cdi" src="data:image/svg+xml,${encodeURIComponent(c.svg)}" alt="" draggable="false">`:cardArt(c);
 window.albNm=c=>c.svg||c.ph?c.f:cmName(c);
@@ -11290,7 +11290,8 @@ themeScreen=function(k){const cd=cdOf(S.me||{}),t=albumOf(cd.m).find(s=>s.k===k)
  const o=document.getElementById("slo2");if(!o)return;if(LANG!=="fr")trNode(o);
  o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>themeScreen(b.dataset.g));o.querySelector(".lvx").onclick=()=>{S.th=null;o.remove()};
  const c=o.querySelector("[data-cs]");if(c)c.onclick=()=>cdClaim(k);const e=o.querySelector(".slv");if(e)e.onclick=()=>{S.th=null;o.remove();albSh("ex")};
- t.cards.forEach(x=>{if(cNew(x.c.id))cnDel(x.c.id)})};
+ t.cards.forEach(x=>{if(cNew(x.c.id))cnDel(x.c.id)});
+ /*album nouveau 31/12*/app.querySelectorAll(".slk[data-th]").forEach(b=>{if(b.dataset.th===k)b.querySelectorAll(":scope>em").forEach(e=>e.remove())})};
 window.albRe=()=>{S.th?themeScreen(S.th):albumScreen()};
 // le décor et le livre disparaissent dès que #app montre un autre écran
 new MutationObserver(()=>{if(!app.querySelector(".slh"))clean()}).observe(app,{childList:true});
