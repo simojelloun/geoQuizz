@@ -4952,7 +4952,7 @@ async function pickInv(clean){
  return best;
 }
 function closeOpen(){if(S.openOn){S.openOn=0;rput("open/"+S.uid,null).catch(()=>{})}}
-async function openDuel(){if(YG()){toast(tr("Les défis ouverts à tous sont réservés aux 15 ans et plus."),"lock");throw E("YOUNG")}const code=await newDuel();await rput("open/"+S.uid,{c:code,n:S.name,t:Date.now()});S.openOn=1;try{Object.keys((S.me&&S.me.fr)||{}).slice(0,20).forEach(u=>{if(u&&u!==S.uid)pushPost("/duel",{to:u,code,name:S.name})})}catch(e){}duelLobby(code,true,"open")}
+async function openDuel(){if(YG()){toast(tr("Les défis ouverts à tous sont réservés aux 15 ans et plus."),"lock");throw E("YOUNG")}const code=await newDuel();await rput("open/"+S.uid,{c:code,n:S.name,t:Date.now()});S.openOn=1;try{Object.keys((S.me&&S.me.fr)||{}).slice(0,30).forEach(u=>gqPD(u,code))}catch(e){}duelLobby(code,true,"open")}
 async function socialCheck(){
  if(!AUTH||!S.uid||S.scBusy||Date.now()-(S.scAt||0)<20000)return;S.scBusy=1;let ch=false;
  try{let best=await pickInv(true);if(best&&YG()&&(best.o||!((S.me&&S.me.fr)||{})[best.f]))best=null;if(JSON.stringify(best)!==JSON.stringify(S.inv||null)){S.inv=best;ch=true;if(best)try{sfx("badge");buzz([60,40,60,40,140])}catch(e){}}}catch(e){}
@@ -5424,7 +5424,7 @@ async function newDuel(){const code=mkCode(5),ds=dsGet(),base={h:S.uid,hn:S.name
  if(ds.m||ds.l!==2){try{await rput("duels/"+code,{...base,m:ds.m,l:ds.l});return code}catch(e){try{toast(tr("Réglages du duel indisponibles : duel classique."),"lock")}catch(x){}}}
  await rput("duels/"+code,base);return code}
 async function setFriends(fr){const ref=DB.collection("players").doc(S.uid),sn=await ref.get(),d=(sn.exists&&sn.data())||{};const nd={...d,fr};await wr(ref.set(nd));S.me=nd}
-async function challenge(uid){const code=await newDuel();await rput(`inbox/${uid}/${S.uid}`,{c:code,n:S.name,t:Date.now()});try{pushPost("/duel",{to:uid,code,name:S.name})}catch(e){}duelLobby(code,true,uid)}
+async function challenge(uid){const code=await newDuel();await rput(`inbox/${uid}/${S.uid}`,{c:code,n:S.name,t:Date.now()});try{gqPD(uid,code)}catch(e){}duelLobby(code,true,uid)}
 async function rematch(ch){
  const old=S.duel.code,g=ch||{m:S.duel.dm||"",l:S.duel.l||2};let rm=null;try{rm=await rget(`duels/${old}/rm`)}catch(e){}
  if(rm&&ch)gqCJ.pris();
@@ -5442,12 +5442,12 @@ function duelLobby(code,host,inv){
   <div class="card vs"><div><b>${PN(host?S.name:(d&&d.hn)||"…")}</b><small>${host?"toi":"hôte"}</small></div><span>VS</span><div><b>${host&&!opp?"En attente…":PN(host?opp:S.name)}</b><small>${host?(opp?"prêt":inv==="open"?"défi envoyé à tous":inv?"invitation envoyée":"partage le code"):"toi"}</small></div></div>
   <p class="mute dsi"><span>${dsName(d&&DUK.includes(d.m)?d.m:host&&!d?dsGet().m:"")}</span><span translate="no"> · </span><span>${LV[d&&LVS.includes(+d.l)?+d.l:host&&!d?dsGet().l:2].n}</span></p>
   ${host?`<button class="btn" id="go" ${opp?"":"disabled"}>${opp?"Lancer le duel":"En attente d’un adversaire…"}</button>`:`<p class="mute">En attente du lancement par ${esc((d&&d.hn)||"l’hôte")}…</p>`}`;
-  $("hm").onclick=()=>{stopPoll();closeOpen();duelScreen()};
+  $("hm").onclick=()=>{stopPoll();closeOpen();if(host&&(inv||d&&d.g))rpatch("duels/"+code,{st:"done"}).catch(()=>{});duelScreen()};
   const sh=$("sh");if(sh)sh.onclick=async()=>{try{if(!(await shareAny({title:"Geo Quizz",text:"Duel Geo Quizz : code "+code+(SHU()?"\n"+SHU():"")}))){await navigator.clipboard.writeText(code);$("ao").textContent=tr("Code copié.")}}catch(e){}};
   const go=$("go");if(go)go.onclick=async()=>{go.disabled=true;try{await rpatch("duels/"+code,{st:"play"})}catch(e){go.disabled=false}};
  };
  let last="";
- const tick=oneAtATime(async()=>{try{const d=await rget("duels/"+code);if(S.view!=="lobby"||!S.duel||S.duel.code!==code)return stopPoll();if(host&&d&&d.gn&&!S.duel.jn){S.duel.jn=1;NAMES.add(String(d.gn));toast(tr(`${d.gn} a rejoint ton duel`),"duel");sfx("pop");if(document.hidden)notify(tr(`${d.gn} a rejoint ton duel`),"gq-duel")}if(d&&d.st==="play"){stopPoll();closeOpen();if(!host&&document.hidden)notify(tr("Le duel commence !"),"gq-duel");return duelStart(code,host,d)}if(host&&inv==="open"&&d&&d.g){closeOpen();if(!S.autoGo){S.autoGo=code;rpatch("duels/"+code,{st:"play"}).catch(()=>{S.autoGo=null})}}else if(host&&inv==="open"&&d&&Date.now()-(+d.t||0)>OPEN_MS&&S.openOn){closeOpen();last=""}const sig=JSON.stringify([d&&d.gn,d&&d.hn]);if(sig!==last){last=sig;draw(d)}}catch(e){}});
+ const tick=oneAtATime(async()=>{try{const d=await rget("duels/"+code);if(S.view!=="lobby"||!S.duel||S.duel.code!==code)return stopPoll();if(host&&d&&d.gn&&!S.duel.jn){S.duel.jn=1;NAMES.add(String(d.gn));toast(tr(`${d.gn} a rejoint ton duel`),"duel");sfx("pop");if(document.hidden)notify(tr(`${d.gn} a rejoint ton duel`),"gq-duel")}if(!host&&d&&d.st==="done"){stopPoll();duelScreen();toast(tr(amsg({code:"DOLD"})),"lock");return}if(d&&d.st==="play"){stopPoll();closeOpen();if(!host&&document.hidden)notify(tr("Le duel commence !"),"gq-duel");return duelStart(code,host,d)}if(host&&inv==="open"&&d&&d.g){closeOpen();if(!S.autoGo){S.autoGo=code;rpatch("duels/"+code,{st:"play"}).catch(()=>{S.autoGo=null})}}else if(host&&inv==="open"&&d&&Date.now()-(+d.t||0)>OPEN_MS&&S.openOn){closeOpen();last=""}const sig=JSON.stringify([d&&d.gn,d&&d.hn]);if(sig!==last){last=sig;draw(d)}}catch(e){}});
   draw(null);stopPoll();S.dpoll=setInterval(tick,1500);tick();
 }
 function duelStart(code,host,d){
@@ -12970,7 +12970,7 @@ function lobby(code,k,d0,inv){
    try{if(!(await shareAny({title:"Geo Quizz",text:t+(SHU()?"\n"+SHU():"")}))){await navigator.clipboard.writeText(code);alertIn("ao",T("Code copié.","Code copied.","تم نسخ الرمز.","Código copiado."))}}catch(e){}};
   const go=$("go");if(go)go.onclick=async()=>{go.disabled=true;try{await rpatch("rooms/"+code,{st:"play"});tick()}catch(e){go.disabled=false;toast(tr(amsg(e)),"bad")}};
   app.querySelectorAll("[data-kk]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rput(`rooms/${code}/p/${b.dataset.kk}`,null);tick()}catch(e){b.disabled=false}});
-  app.querySelectorAll("[data-iu]").forEach(b=>b.onclick=async()=>{const u=b.dataset.iu;b.disabled=true;try{await rput(`inbox/${u}/${S.uid}`,{c:code,n:S.name,t:Date.now()});D.sent[u]=1;b.textContent=T("Invité ✓","Invited ✓","تمت الدعوة ✓","Invitado ✓");sfx("pop");try{pushPost("/duel",{to:u,code,name:S.name})}catch(e){}}catch(e){b.disabled=false;toast(tr(amsg(e)),"bad")}});
+  app.querySelectorAll("[data-iu]").forEach(b=>b.onclick=async()=>{const u=b.dataset.iu;b.disabled=true;try{await rput(`inbox/${u}/${S.uid}`,{c:code,n:S.name,t:Date.now()});D.sent[u]=1;b.textContent=T("Invité ✓","Invited ✓","تمت الدعوة ✓","Invitado ✓");sfx("pop");try{gqPD(u,code)}catch(e){}}catch(e){b.disabled=false;toast(tr(amsg(e)),"bad")}});
  };
  const bye=m=>{stopPoll();closeOpen();D.left=1;S.duel=null;duelScreen();toast(m,"duel")};
  const see=d=>{if(S.view!=="lobby"||S.duel!==D)return;
@@ -15025,6 +15025,36 @@ return{
  dit:(D,g,n)=>!g||g.m===(D.dm||"")&&g.l===(D.l||2)?"":T("{0} propose un autre jeu : {1}.","{0} suggests another game: {1}.","{0} يقترح لعبة أخرى: {1}.","{0} propone otro juego: {1}.").replace("{0}",()=>NM(n||"?")).replace("{1}",()=>`<b>${esc(nom(g))}</b>`),
  lie:pris=>{const b=$("gqcb2");if(b)b.onclick=show;if(pris&&$("gqcj"))shut()},
  pris:()=>toast(T("Un autre joueur a déjà choisi la suite.","Another player has already chosen what’s next.","اختار لاعب آخر اللعبة التالية بالفعل.","Otro jugador ya ha elegido la siguiente partida."),"duel")}
+})();
+</script>
+<script>/*notifs duels 31/12*/
+(()=>{
+const T=(f,e,a,s)=>({en:e,ar:a,es:s})[LANG]||f;
+/* envoi : rien à un joueur qui a bloqué l'expéditeur, ni à un moins de 15 ans qui ne l'a pas en ami */
+window.gqPD=async(u,code)=>{try{if(!u||u===S.uid||BL()[u])return;
+ try{const sn=await DB.collection("players").doc(u).get(),d=(sn.exists&&sn.data())||{};if((d.bl||{})[S.uid]||d.yg===1&&!(d.fr||{})[S.uid])return}catch(e){}
+ await pushPost("/duel",{to:u,code,name:S.name})}catch(e){}};
+/* l'invitation est retirée dès que le joueur a rejoint ce duel, par la notification ou autrement */
+const J=joinDuel;joinDuel=async function(c){const r=await J.apply(this,arguments);
+ (async()=>{const k=String(c||"").toUpperCase();if(S.inv&&S.inv.c===k)S.inv=null;const b=await rget("inbox/"+S.uid)||{};
+  for(const[f,v]of Object.entries(b))if(v&&v.c===k)await rput(`inbox/${S.uid}/${f}`,null);if(S.inv&&S.inv.c===k)S.inv=null})().catch(()=>{});return r};
+/* notification touchée */
+goPend=async function(){const c=S.pendDuel;if(!c||!AUTH||!S.uid||!["home","duel","end","lobby","dwait"].includes(S.view)||S.playing)return;S.pendDuel=null;
+ try{
+  if(YG()){const p=c[0]==="L"?"rooms/":"duels/",d=await rget(p+c)||await rget("rooms/"+c),h=d&&d.h;if(h&&h!==S.uid&&!((S.me&&S.me.fr)||{})[h]){toast(tr("Les défis ouverts à tous sont réservés aux 15 ans et plus."),"lock");return}}
+  await joinDuel(c)
+ }catch(x){const k=x&&x.code,t=k==="DFULL"?"OTAKEN":k==="DCODE"?"DOLD":k;try{toast(tr(amsg(t===k?x:{code:t})),"lock")}catch(e){}
+  S.opc=null;S.scAt=0;if(S.view==="home")socialCheck()}};
+setInterval(()=>{if(S.pendDuel)goPend()},1500);
+/* revanche ou autre jeu : prévenir aussi ceux qui ont déjà quitté l'écran de fin */
+const R=rematch;rematch=async function(){const D=S.duel,L=D?(D.room?(D.pl||[]).filter(p=>!p.me).map(p=>p.u):[D.opp]):[];const r=await R.apply(this,arguments);
+ try{const N=S.duel;if(N&&D&&N.code!==D.code&&S.view==="lobby"&&(N.room?N.k===0:N.host))for(const u of L)if(u&&u!==S.uid&&!BL()[u]){
+  rput(`inbox/${u}/${S.uid}`,{c:N.code,n:S.name,t:Date.now()}).catch(()=>{});gqPD(u,N.code)}}catch(e){}return r};
+/* duel à deux : après 45 s sans lancement, l'invité sait qu'il peut repartir */
+let at=0,cd="";setInterval(()=>{const D=S.duel;if(S.view!=="lobby"||!D||D.host||D.grp){cd="";return}
+ if(cd!==D.code){cd=D.code;at=Date.now()}
+ if(Date.now()-at<45000||$("gqnl"))return;
+ app.insertAdjacentHTML("beforeend",`<div class="card" id="gqnl" role="status" translate="no" style="text-align:center">${T("Ton adversaire ne répond pas. Tu peux revenir en arrière et lancer ton propre défi.","Your opponent is not responding. You can go back and start your own challenge.","خصمك لا يرد. يمكنك الرجوع وإطلاق تحديك الخاص.","Tu rival no responde. Puedes volver atrás y lanzar tu propio reto.")}</div>`)},1000);
 })();
 </script>
 </body></html>
