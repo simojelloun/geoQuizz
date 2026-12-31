@@ -2276,7 +2276,7 @@ html,body{overflow-x:clip}
 #xdr{z-index:0!important;height:30px!important;background-size:100% 30px!important;opacity:.95}
 #xdr .t{width:30px!important;height:42px!important}#xdr .t.t2{width:22px!important;height:30px!important;inset-inline-start:32px!important}#xdr .t.t3{width:24px!important;height:34px!important;inset-inline-end:34px!important}#xdr .m{width:28px!important;height:38px!important}#xdr i{bottom:6px!important}
 #app{padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))!important}
-:root.gq-play #app{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+:root.gq-play #app{padding-bottom:12px!important}
 /* 3. thème sombre : titres et boutons secondaires lisibles */
 :root[data-theme=dark] .stt{color:color-mix(in srgb,var(--sc,var(--mute)) 50%,#fff)!important}
 :root[data-theme=dark] #app .card b.h3,:root[data-theme=dark] #app .card>label,:root[data-theme=dark] .zhd{filter:brightness(2) saturate(1.1)}
@@ -3876,10 +3876,10 @@ function qFitOff(){try{const r=document.documentElement,a=document.getElementByI
 /*v35*/const qFitK=()=>{const a=document.getElementById("app"),i=a.querySelector(".pq img");return [innerWidth,innerHeight,S.i,S.locked?1:0,a.className,i?i.complete+":"+i.naturalWidth:"",document.fonts?document.fonts.status:""].join("|")};
 function qFit(keep){try{if(S.view!=="play")return;const r=document.documentElement,a=document.getElementById("app");r.classList.add("gq-play");a.classList.remove("v22s");{const k=qFitK();if(k!==S.fitK){S.fitK=k;S.fitN=3;keep=0}else if(S.fitN>0){S.fitN--;keep=0}}r.classList.add("gq-mes");try{qFitM(keep,r,a)}finally{r.classList.remove("gq-mes")}}catch(e){}}
 // gq-mes : pendant la mesure, les animations d'entrée (qui décalent l'écran et faisaient croire à un débordement) ne comptent pas
-function qFitM(keep,r,a){try{const se=document.scrollingElement,H=innerHeight,ov=()=>se.scrollHeight-H>1;if(!keep)qFitOff();if(!ov())return;r.classList.add("gq-fit");if(!ov())return;
+function qFitM(keep,r,a){try{const se=document.scrollingElement,H=innerHeight,cs=getComputedStyle(r),I=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),ov=()=>se.scrollHeight-H>1;if(!keep)qFitOff();if(!ov())return;r.classList.add("gq-fit");if(!ov())return;
  if(S.qs&&S.qs[S.i]&&S.qs[S.i].m==="fm"){const g=a.querySelector(".gbc");if(g){const h=g.getBoundingClientRect().height-(se.scrollHeight-H);if(h>150)g.style.height=h+"px"}return}
  {const p=a.querySelector(".mph");if(p){const h=p.getBoundingClientRect().height-(se.scrollHeight-H)-1;p.style.maxHeight=Math.max(150,h)+"px";if(!ov())return}}
- let z=parseFloat(a.style.zoom)||1;for(let n=0;n<5&&ov();n++){z=Math.max(.62,z*H/se.scrollHeight-.004);a.style.zoom=z;a.style.minHeight=(H/z)+"px"}}catch(e){}}
+ let z=parseFloat(a.style.zoom)||1;for(let n=0;n<5&&ov();n++){z=Math.max(.62,z*(H-I)/(se.scrollHeight-I)-.004);a.style.zoom=z;a.style.minHeight=((H-I)/z)+"px"}}catch(e){}}
 function ttlFit(){try{const hb=document.querySelector(".hb"),h=hb&&hb.querySelector("h1"),r=hb&&hb.querySelector(".hbr");if(!h)return;h.style.fontSize="";if(!r)return;let f=parseFloat(getComputedStyle(h).fontSize);const fit=()=>h.getBoundingClientRect().width+r.getBoundingClientRect().width+8<=hb.clientWidth;while(f>14&&!fit()){f-=1;h.style.fontSize=f+"px"}
  if(!window.gqTtl){window.gqTtl=1;addEventListener("resize",ttlFit);try{document.fonts.ready.then(ttlFit)}catch(e){}}}catch(e){}}
 // v18m Noël : Père Noël et cadeaux dans la partie vide du grand bouton Jouer (cachés si le texte prend la place)
@@ -4566,7 +4566,7 @@ const SJL='<div class="sjf" translate="no" role="img" aria-label="simojelloun"><
 function privacyScreen(back){
  S.view="privacy";const ct=(window.GQ_CONFIG&&window.GQ_CONFIG.contact)||"",sec=(t,x)=>`<div class="card pvc"><b class="h3">${t}</b>${x.map(v=>`<p>${v}</p>`).join("")}</div>`;
  app.innerHTML=`<div class="rh"><button class="bk" id="bk" aria-label="Retour">‹</button><h1>Confidentialité<span>.</span></h1></div>
- ${sec("Ce que le jeu enregistre",[REMOTE?"Ton pseudo, ton email, ta tranche d’âge, tes scores, ta progression (niveau, gemmes, badges, série), le thème et les articles que tu as choisis, tes amis, groupes et duels, et le nombre de parties que tu joues chaque jour.":"Ton pseudo, tes scores et ta progression, uniquement sur cet appareil.","Tes réglages (langue, sons, apparence) restent sur ton appareil.","Pour améliorer les premières parties, le jeu compte de façon anonyme les étapes franchies (jeu ouvert, première partie finie, compte créé, retour le lendemain, défi envoyé) : un simple +1, sans nom ni identifiant.","Un défi envoyé par lien contient les questions, les scores, les manches gagnées et ton prénom ou ton pseudo. Il n’est enregistré sur aucun serveur : c’est toi qui choisis à qui l’envoyer. Le pays que tu choisis est enregistré avec ta progression et n’est montré à personne d’autre ; la liste de tes réponses à revoir reste sur ton appareil.",...(REMOTE?["Dans un défi entre amis, ton pseudo, ton avatar et ton score sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel."]:[])])}
+ ${sec("Ce que le jeu enregistre",[REMOTE?"Ton pseudo, ton email, ta tranche d’âge, tes scores, ta progression (niveau, gemmes, badges, série), le thème et les articles que tu as choisis, tes amis, groupes et duels, et le nombre de parties que tu joues chaque jour.":"Ton pseudo, tes scores et ta progression, uniquement sur cet appareil.","Tes réglages (langue, sons, apparence) restent sur ton appareil.","Pour améliorer les premières parties, le jeu compte de façon anonyme les étapes franchies (jeu ouvert, première partie finie, compte créé, retour le lendemain, défi envoyé) : un simple +1, sans nom ni identifiant.","Un défi envoyé par lien contient les questions, les scores, les manches gagnées et ton prénom ou ton pseudo. Il n’est enregistré sur aucun serveur : c’est toi qui choisis à qui l’envoyer. Le pays que tu choisis est enregistré avec ta progression et n’est montré à personne d’autre ; la liste de tes réponses à revoir reste sur ton appareil.",...(REMOTE?["Dans un défi entre amis, ton pseudo, ton avatar, ton score et ton nombre de bonnes réponses sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel."]:[])])}
  ${REMOTE?sec("Qui voit quoi",["Les autres joueurs voient ton pseudo, ton niveau et tes scores dans les classements.","Dans l’Agent secret, si tu attrapes l’agent, ton pseudo, ton avatar, tes heures d’avance et ton temps sont enregistrés dans le classement de la semaine, visible par les joueurs connectés. Ils sont effacés avec ton compte.",...(PHOTOS?["Si tu ajoutes une photo personnelle, elle est visible par tous les joueurs. Tu peux la retirer à tout moment."]:[]),"Ton email n’est jamais affiché aux autres joueurs. Il sert à te connecter et à vérifier ton compte.","L’administrateur du jeu voit aussi ton email et tes statistiques de jeu, jamais ton mot de passe."])+sec("Où sont les données",["Elles sont stockées chez Firebase (Google), sur des serveurs situés en Europe.",ADS()?"Nous ne vendons pas tes données. Les publicités sont expliquées plus bas.":"Le jeu ne contient ni publicité ni traceur publicitaire.","Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées. Nous gardons seulement le nombre de gemmes achetées et les signalements, pour les achats et la sécurité."]):""}
  ${NATIVE?sec("Notifications",["Elles sont facultatives. Les rappels sont programmés sur ton appareil : aucune donnée n’est envoyée pour cela.",...(REMOTE?["Avec un compte, un jeton de notification est enregistré sur notre serveur d’envoi (Cloudflare). Il sert à te prévenir d’un duel ou d’un record battu, par le service d’Apple ou de Google. Pour le faire effacer, écris-nous."]:[])])+sec("Achats et Game Center",["Les achats (gemmes, Pass) sont payés à Apple ou à Google : nous ne voyons jamais ta carte bancaire. Le service RevenueCat reçoit l’identifiant de ton compte et tes achats, pour te les donner.",...(PLAT()==="ios"?["Si Game Center est activé sur ton iPhone, ton score Général et ton XP sont envoyés à Apple pour ses classements."]:[])]):""}
  ${sec("Services externes",[NATIVE?"Les photos de monuments sont chargées depuis Wikimedia Commons, qui reçoit l’adresse IP de ton appareil. Tout le reste du jeu est dans l’application.":"Les drapeaux, les photos de monuments, les cartes et les polices sont chargés depuis flagcdn.com, Wikimedia Commons, jsDelivr et Google Fonts. Comme pour tout site web, ces services reçoivent l’adresse IP de ton appareil."])}
@@ -5456,16 +5456,12 @@ function duelStart(code,host,d){
 }
 function duelLead(){const D=S.duel;if(!D||S.mode!=="duel")return;const o=+(D.os&&D.os.s)||0,l=S.score>o?1:S.score<o?-1:0;if(l&&l!==(D.lead||0)){toast(l>0?tr("Tu passes devant"):tr(`${D.on||"Ton adversaire"} passe devant`),"lead");sfx("pop")}D.lead=l}
 function duelSay(pv,sc){
- const D=S.duel;if(!D)return;if(sc.et&&sc.et!==pv.et&&Math.abs(Date.now()-sc.et)<20000)rxShow(+sc.e);const n=D.on||tr("Ton adversaire");
+ const D=S.duel;if(!D)return;const n=D.on||tr("Ton adversaire");
  if((+sc.i||0)>(+pv.i||0)){const g=(+sc.s||0)-(+pv.s||0);toast(g>0?tr(`${n} a bien répondu`)+" · +"+fmt(g):tr(`${n} s’est trompé`),g>0?"good":"bad")}
  if(sc.f&&!pv.f&&gqParti())toast(gqParti(),"duel");else if(sc.f&&!pv.f){toast(tr(`${n} a terminé`)+" · "+fmt(+sc.s||0)+" "+tr("pts"),"duel");if(document.hidden)notify(tr(`${n} a terminé`),"gq-duel")}
  duelLead();
 }
-const DRX=["👏","😅","🔥","😎","🤝"];
-function duelReact(k){const D=S.duel;if(!D||!S.uid)return;const now=Date.now();if(now-(D.rxAt||0)<2500)return;D.rxAt=now;rpatch(`duels/${D.code}/sc/${S.uid}`,{e:k,et:now}).catch(()=>{});rxShow(k,true)}
-function rxShow(k,mine){try{const e=document.createElement("div");e.className="rxf"+(mine?" me":"");e.setAttribute("aria-hidden","true");e.innerHTML=`<b translate="no">${DRX[k]||""}</b>${mine?"":`<small translate="no">${esc((S.duel&&S.duel.on)||"")}</small>`}`;document.body.appendChild(e);setTimeout(()=>e.remove(),2200);if(!mine)sfx("pop")}catch(x){}}
-document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-rx]");if(t)duelReact(+t.dataset.rx)});
-function duelBar(){const D=S.duel,o=D.os||{},n=S.qs.length;return `<div class="card dbar" id="dbar"><div><b>Toi</b><span>${fmt(S.score)} pts · ${Math.min(S.i+(S.locked?1:0),n)}/${n}</span></div><div><b>${D.on?PN(D.on):"Adversaire"}</b><span>${fmt(o.s||0)} pts · ${o.f?"terminé":(o.i||0)+"/"+n}</span></div><div class="rxb">${DRX.map((e,k)=>`<button data-rx="${k}" translate="no" aria-label="Réaction">${e}</button>`).join("")}</div></div>`}
+function duelBar(){const D=S.duel,o=D.os||{},n=S.qs.length;return `<div class="card dbar" id="dbar"><div><b>Toi</b><span>${fmt(S.score)} pts · ${Math.min(S.i+(S.locked?1:0),n)}/${n}</span></div><div><b>${D.on?PN(D.on):"Adversaire"}</b><span>${fmt(o.s||0)} pts · ${o.f?"terminé":(o.i||0)+"/"+n}</span></div></div>`}
 function duelProgress(){if(!S.duel)return;duelLead();rpatch(`duels/${S.duel.code}/sc/${S.uid}`,{s:S.score,i:S.i+1,f:false}).catch(()=>{})}
 async function duelFinish(){
  S.view="dwait";try{await rpatch(`duels/${S.duel.code}/sc/${S.uid}`,{s:S.score,i:S.qs.length,f:true})}catch(e){}
@@ -11029,7 +11025,7 @@ function want(k){const H=innerHeight,big=H>=780,b4=big&&k.n<=4,pic=k.img||k.hl||
  const c=k.mon?[cl(200,.37*H,340)+(H<700?84:100),190]:k.hl&&!k.img?[b4?cl(240,.37*H,340):cl(196,.34*H,265),172]:pic?[b4?cl(240,.37*H,340):big?cl(253,.3*H,300):cl(196,.34*H,265),k.nm?132:112]:[b4?150:big?cl(200,.27*H,253):cl(120,.27*H,192),76];
  const T={t:[b4?84:big?68:64,46],c:[b4?88:big?78:74,66],p:[b4?88:big?78:74,60],d:[b4?100:92,80]};let o=[0,0];k.o.forEach(x=>{const t=T[x];if(t)o=[Math.max(o[0],t[0]),Math.max(o[1],t[1])]});
  return{c,o,b4}}
-const vars=(a,c,o,k,w)=>{const st=a.style,g=w.b4?12:10;st.setProperty("--gqc",c+"px");st.setProperty("--gqp",(c<170?8:c<230?12:22)+"px");st.setProperty("--gqo",o+"px");st.setProperty("--gqg",(o<58?8:g)+"px");st.setProperty("--gqm",k.rows*o+(k.rows-1)*(o<58?8:g)+"px");st.setProperty("--gqf",w.b4?"1.15rem":"1.02rem")};
+const vars=(a,c,o,k,w)=>{const st=a.style,g=w.b4?12:10;st.setProperty("--gqc",c+"px");st.setProperty("--gqp",(k.mon?10:c<170?8:c<230?12:22)+"px");st.setProperty("--gqo",o+"px");st.setProperty("--gqg",(o<58?8:g)+"px");st.setProperty("--gqm",k.rows*o+(k.rows-1)*(o<58?8:g)+"px");st.setProperty("--gqf",w.b4?"1.15rem":"1.02rem")};
 /* texte trop long : la police diminue, la place ne bouge pas */
 const setF=(e,f)=>e.style.setProperty("font-size",f+"px","important");
 function one(e,min){e.style.whiteSpace="nowrap";e.style.maxWidth="100%";const cs=getComputedStyle(e);let f=parseFloat(cs.fontSize);if(!e.style.lineHeight||!e.dataset.gl){e.dataset.gl=1;e.style.setProperty("line-height",cs.lineHeight,"important")}while(e.scrollWidth>e.clientWidth+1&&f>min){f-=.5;setF(e,f)}if(e.scrollWidth>e.clientWidth+1)e.style.whiteSpace="normal"}
@@ -11046,8 +11042,8 @@ function gqSt(){if(S.view!=="play"||!S.qs||!S.qs[S.i])return;const a=document.ge
  if(gk!==KK){KK=gk;KM={}}KV=KM[key];
  try{const w=want(k);if(S.mode==="rev"&&innerHeight<780)w.c=[cl(130,.23*innerHeight,180),112];
   if(!KV){qFitOff();let c=w.c[0],o=w.o[0];vars(a,c,o,k,w);const se=document.scrollingElement,ov=()=>{const x=se.scrollHeight-innerHeight;return x>1?x:0};
-   const cut=(t,n)=>{let x=ov();if(!x)return;if(t==="c")c=Math.max(n,c-x);else o=Math.max(n,o-Math.ceil(x/k.rows));vars(a,c,o,k,w)};
-   if(!k.own)cut("c",Math.max(w.c[1],w.c[0]*.78));if(!k.o.has("m"))cut("o",Math.round((w.o[0]+w.o[1])/2));if(!k.own)cut("c",w.c[1]);if(!k.o.has("m"))cut("o",w.o[1]);
+   const cut=(t,n)=>{let x=ov();if(!x)return;if(t==="c")c=Math.max(n,c-x);else o=Math.min(o,Math.max(n,o-Math.ceil(x/k.rows)));vars(a,c,o,k,w)};
+   if(k.mon&&!k.o.has("m"))cut("o",w.o[1]-4);if(!k.own)cut("c",Math.max(w.c[1],w.c[0]*.78));if(!k.o.has("m"))cut("o",Math.round((w.o[0]+w.o[1])/2));if(!k.own)cut("c",w.c[1]);if(!k.o.has("m"))cut("o",w.o[1]);
    KV=KM[key]=[c,o];S.fitK=""}
   else vars(a,KV[0],KV[1],k,w);
   texts(a)}finally{r.classList.remove("gq-mes")}}
@@ -12858,7 +12854,7 @@ window.trqOut=(o,card,k)=>{
 .gjf button b.s{font-size:clamp(.52rem,2.5vw,.7rem)}
 </style>
 <script>
-addTr([["Dans un défi entre amis, ton pseudo, ton avatar et ton score sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel.", "In a challenge with friends, your username, avatar and score are stored in the room and visible to signed-in players who have the code. The room is deleted from the next day, when one of its players opens the Duel screen.", "في التحدي مع الأصدقاء، يُحفظ اسمك المستعار وصورتك الرمزية ونتيجتك في الغرفة، ويراها اللاعبون المتصلون الذين لديهم الرمز. تُحذف الغرفة ابتداءً من اليوم التالي عندما يفتح أحد لاعبيها شاشة المبارزة."], ["Défi entre amis", "Challenge with friends", "تحدٍّ مع الأصدقاء"], ["t’invite à un défi entre amis", "invites you to a challenge with friends", "يدعوك إلى تحدٍّ مع الأصدقاء"], ["20 questions, jusqu’à 8 joueurs, en direct.", "20 questions, up to 8 players, live.", "20 سؤالاً، حتى 8 لاعبين، مباشرة."], ["Cette salle est complète.", "This room is full.", "هذه الغرفة ممتلئة."], ["Cette partie a déjà commencé.", "This game has already started.", "بدأت هذه اللعبة بالفعل."], ["Impossible de créer la salle pour le moment. Réessaie plus tard.", "The room can’t be created right now. Try again later.", "تعذّر إنشاء الغرفة حاليًا. حاول لاحقًا."], ["Un peu de tout", "A bit of everything", "القليل من كل شيء"], ["Familles de jeux", "Game families", "عائلات الألعاب"]]);addEs({"Dans un défi entre amis, ton pseudo, ton avatar et ton score sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel.": "En un reto entre amigos, tu apodo, tu avatar y tu puntuación se guardan en la sala y los ven los jugadores conectados que tienen el código. La sala se borra a partir del día siguiente, cuando uno de sus jugadores abre la pantalla Duelo.", "Défi entre amis": "Reto entre amigos", "t’invite à un défi entre amis": "te invita a un reto entre amigos", "20 questions, jusqu’à 8 joueurs, en direct.": "20 preguntas, hasta 8 jugadores, en directo.", "Cette salle est complète.": "Esta sala está completa.", "Cette partie a déjà commencé.": "Esta partida ya ha empezado.", "Impossible de créer la salle pour le moment. Réessaie plus tard.": "No se puede crear la sala por ahora. Inténtalo más tarde.", "Un peu de tout": "Un poco de todo", "Familles de jeux": "Familias de juegos"});
+addTr([["Dans un défi entre amis, ton pseudo, ton avatar, ton score et ton nombre de bonnes réponses sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel.", "In a challenge with friends, your username, avatar, score and number of right answers are stored in the room and visible to signed-in players who have the code. The room is deleted from the next day, when one of its players opens the Duel screen.", "في التحدي مع الأصدقاء، يُحفظ اسمك المستعار وصورتك الرمزية ونتيجتك وعدد إجاباتك الصحيحة في الغرفة، ويراها اللاعبون المتصلون الذين لديهم الرمز. تُحذف الغرفة ابتداءً من اليوم التالي عندما يفتح أحد لاعبيها شاشة المبارزة."], ["Défi entre amis", "Challenge with friends", "تحدٍّ مع الأصدقاء"], ["t’invite à un défi entre amis", "invites you to a challenge with friends", "يدعوك إلى تحدٍّ مع الأصدقاء"], ["20 questions, jusqu’à 8 joueurs, en direct.", "20 questions, up to 8 players, live.", "20 سؤالاً، حتى 8 لاعبين، مباشرة."], ["Cette salle est complète.", "This room is full.", "هذه الغرفة ممتلئة."], ["Cette partie a déjà commencé.", "This game has already started.", "بدأت هذه اللعبة بالفعل."], ["Impossible de créer la salle pour le moment. Réessaie plus tard.", "The room can’t be created right now. Try again later.", "تعذّر إنشاء الغرفة حاليًا. حاول لاحقًا."], ["Un peu de tout", "A bit of everything", "القليل من كل شيء"], ["Familles de jeux", "Game families", "عائلات الألعاب"]]);addEs({"Dans un défi entre amis, ton pseudo, ton avatar, ton score et ton nombre de bonnes réponses sont enregistrés dans la salle et visibles par les joueurs connectés qui ont le code. La salle est effacée à partir du lendemain, quand un de ses joueurs ouvre l’écran Duel.": "En un reto entre amigos, tu apodo, tu avatar, tu puntuación y tu número de aciertos se guardan en la sala y los ven los jugadores conectados que tienen el código. La sala se borra a partir del día siguiente, cuando uno de sus jugadores abre la pantalla Duelo.", "Défi entre amis": "Reto entre amigos", "t’invite à un défi entre amis": "te invita a un reto entre amigos", "20 questions, jusqu’à 8 joueurs, en direct.": "20 preguntas, hasta 8 jugadores, en directo.", "Cette salle est complète.": "Esta sala está completa.", "Cette partie a déjà commencé.": "Esta partida ya ha empezado.", "Impossible de créer la salle pour le moment. Réessaie plus tard.": "No se puede crear la sala por ahora. Inténtalo más tarde.", "Un peu de tout": "Un poco de todo", "Familles de jeux": "Familias de juegos"});
 /*défi à plusieurs 27/12 : choix du jeu et de la difficulté dans les duels (à deux et entre amis) */
 (()=>{
 const FAM=[["d","Drapeaux",["flag","pf","fc","blur"]],["c","Capitales",["cap","cp"]],["m","Cartes",["cm","mc","fm"]],["u","Culture",["mon","lan","nei","pop","hl","sup"]],["x","Défis",["ct","tf","odd"]]];
@@ -12887,7 +12883,7 @@ window.GQDJ={FAM,BASE};
   Une salle = rooms/<code> {h,t,seed,m,l,n,mx,st,rm,p:{0..7:{u,n,a,s,i,f,g,e,et}}}. Chaque joueur n'écrit que sa place ; tous lisent la salle d'un coup.
   Les duels d'avant restent dans duels/<code>, inchangés. */
 (()=>{
-const MAX=8,NQ=20,DAY=864e5,IDLE=45000,OLD={screen:duelScreen,bar:duelBar,prog:duelProgress,fin:duelFinish,react:duelReact,create:newDuel,join:joinDuel,lobby:duelLobby,rematch:rematch,quit:quitGame,start:start};
+const MAX=8,NQ=20,DAY=864e5,IDLE=45000,OLD={screen:duelScreen,bar:duelBar,prog:duelProgress,fin:duelFinish,create:newDuel,join:joinDuel,lobby:duelLobby,rematch:rematch,quit:quitGame,start:start};
 const T=(f,e,a,s)=>({en:e,ar:a,es:s})[LANG]||f;
 const R=()=>S.duel&&S.duel.room?S.duel:null,G=()=>{const D=R();return D&&D.grp?D:null},mine=()=>{const D=R();return D&&D.pl.find(p=>p.me)};
 const seats=d=>Object.entries((d&&d.p)||{}).filter(x=>x[1]&&x[1].u).map(([k,v])=>[+k,v]).sort((a,b)=>a[0]-b[0]);
@@ -13002,18 +12998,21 @@ start=async function(s,l){const D=R();
  if(D&&S.mode==="duel"&&["cm","mc","fm"].includes(D.dm)&&!MAPS){S.view="load";app.innerHTML=`<div class="card"><p class="mute">Chargement des cartes…</p></div>`;
   if(!await loadMap()){if(S.duel===D){D.on1=1;leave();toast(tr("Impossible de charger les cartes. Vérifie ta connexion internet puis réessaie."),"bad");duelScreen()}return}if(S.duel!==D)return}
  return OLD.start(s,l)};
+function bons(p,v,n){const s=+v.s||0,i=Math.min(+v.i||0,n||NQ);
+ if(typeof v.et==="number"&&v.et>=0&&v.et<=i){p.ok=v.et;return}
+ if(p.ok===undefined)p.ok=0;
+ if(s===0)p.ok=0;else if(p.ok!==null&&s>p.s){if(i-p.i===1)p.ok++;else p.ok=null}} // plusieurs réponses d'un coup : on ne sait pas, donc on n'affiche rien
 function read(D,d){
  const now=Date.now(),nap=now-D.at>10000;D.at=now;if(nap)D.pl.forEach(p=>{p.seen=now});
  const by=new Map(seats(d).map(x=>[x[1].u,x[1]]));
  if(d)for(const p of D.pl){const v=by.get(p.u);
   if(p.me){if(v&&p.f&&!v.f)push(D);continue}
   if(!v){if(!p.f&&!p.gone){p.gone=1;gone(D,p)}continue}
-  const pv={s:p.s,i:p.i,f:p.f,et:p.et};
+  const pv={s:p.s,i:p.i,f:p.f};
   if(+v.i!==p.i||+v.s!==p.s||!!v.f!==!!p.f)p.seen=now;
-  p.s=+v.s||0;p.i=+v.i||0;p.f=!!v.f;
-  if(v.et&&v.et!==p.et){p.et=v.et;if(Math.abs(now-v.et)<60000){p.rx=DRX[+v.e]||"";p.rt=now}}
+  bons(p,v,D.n);p.s=+v.s||0;p.i=+v.i||0;p.f=!!v.f;
   if(v.g&&!p.f&&!p.gone){p.gone=1;gone(D,p)}
-  if(!D.grp){D.os={s:p.s,i:p.i,f:p.f,e:v.e,et:v.et};try{duelSay(pv,D.os)}catch(e){}}}
+  if(!D.grp){D.os={s:p.s,i:p.i,f:p.f};try{duelSay(pv,D.os)}catch(e){}}}
  // sans nouvelle depuis 45 s : on n'attend plus ce joueur ; s'il revient, son score reprend
  D.pl.forEach(p=>{p.away=!p.me&&!p.f&&!p.gone&&now-p.seen>IDLE});
  if(!D.grp){const b=$("dbar");if(b)b.outerHTML=duelBar();if(S.view==="dwait"&&done(D.pl.find(p=>!p.me)||{gone:1}))duelResult();return}
@@ -13025,27 +13024,28 @@ function tickUi(D){
  D.rk=n;const b=$("dbar");if(b&&S.view==="play")place(b);
  if(S.view==="dwait"){if(D.pl.every(done))podium();else waitList()}}
 /* mon score : écrit à chaque réponse ; la fin est renvoyée tant que la salle ne la montre pas */
-const push=async D=>{const m=D.pl.find(p=>p.me);if(!m)return;if(D.busy){D.more=1;return}D.busy=1;do{D.more=0;try{await rpatch(seatPath(D),{s:m.s,i:m.i,f:!!m.f})}catch(e){}}while(D.more);D.busy=0};
+const push=async D=>{const m=D.pl.find(p=>p.me);if(!m)return;if(D.busy){D.more=1;return}D.busy=1;do{D.more=0;const v={s:m.s,i:m.i,f:!!m.f};try{await rpatch(seatPath(D),D.noet>1?v:{...v,et:m.ok||0});if(D.noet<2)D.noet=0}catch(e){if(!(D.noet>1))try{await rpatch(seatPath(D),v);D.noet=(D.noet||0)+1}catch(x){}}}while(D.more);D.busy=0};
 quitGame=function(){leave();return OLD.quit.apply(this,arguments)};
 
 /* classement en direct : les têtes glissent quand l'ordre change */
 const lft=(i,n)=>(document.documentElement.dir==="rtl"?n-1-i:i)*100/n+"%";
 duelBar=function(){const D=G();if(!D)return OLD.bar();const n=D.pl.length,o=D.ord&&D.ord.length===n?D.ord:rank().map(p=>p.k);
  setTimeout(()=>{const b=$("dbar");if(b&&G())place(b)},20);
- return `<div class="card dbar gqdb" id="dbar" translate="no"><div class="gqdl" style="${n<6?`max-width:${n*64}px;margin:0 auto`:""}">${o.map((k,i)=>{const p=D.pl.find(x=>x.k===k);return `<div class="gqdk" data-k="${k}" style="--w:${100/n}%;left:${lft(i,n)}"><i class="a">${av(p)}<em></em></i><b>${p.me?you():NM(p.n)}</b><span></span></div>`}).join("")}</div><div class="rxb">${DRX.map((e,k)=>`<button data-rx="${k}" aria-label="${T("Réaction","Reaction","تفاعل","Reacción")}">${e}</button>`).join("")}</div></div>`};
+ return `<div class="card dbar gqdb" id="dbar" translate="no"><div class="gqdl" style="${n<6?`max-width:${n*64}px;margin:0 auto`:""}">${o.map((k,i)=>{const p=D.pl.find(x=>x.k===k);return `<div class="gqdk" data-k="${k}" style="--w:${100/n}%;left:${lft(i,n)}"><i class="a">${av(p)}<em></em></i><b>${p.me?you():NM(p.n)}</b><span></span></div>`}).join("")}</div></div>`};
 const gtxt=p=>p.gone?T("parti","left","غادر","se fue"):p.away?T("absent","away","غائب","ausente"):fmt(p.s);
 function place(b){const D=G(),r=rank(),n=r.length;D.ord=r.map(p=>p.k);
  r.forEach((p,i)=>{const e=b.querySelector(`[data-k="${p.k}"]`);if(!e)return;e.style.left=lft(i,n);e.className=`gqdk${p.me?" me":""}${out(p)?" gone":""}${i===0&&p.s?" gqd1":""}`;
-  e.querySelector("em").textContent=i+1;e.querySelector("span").textContent=gtxt(p);
-  if(p.rx&&Date.now()-p.rt<2000&&!e.querySelector("u")){const u=document.createElement("u");u.textContent=p.rx;u.style.animationDelay=(p.rt-Date.now())+"ms";e.append(u);setTimeout(()=>u.remove(),2000)}})}
-duelReact=function(k){const D=G();if(!D)return OLD.react(k);const m=mine();if(m.f||Date.now()-(m.rt||0)<2500)return;m.rx=DRX[k];m.rt=Date.now();rpatch(seatPath(D),{e:k,et:m.rt}).catch(()=>{});const b=$("dbar");if(b)place(b)};
-duelProgress=function(){const D=R();if(!D)return OLD.prog();const m=mine();m.s=S.score;m.i=S.i+1;if(D.grp)tickUi(D);else duelLead();push(D)};
+  e.querySelector("em").textContent=i+1;e.querySelector("span").textContent=gtxt(p);})}
+duelProgress=function(){const D=R();if(!D)return OLD.prog();const m=mine();m.s=S.score;m.i=S.i+1;m.ok=S.good||0;if(D.grp)tickUi(D);else duelLead();push(D)};
 
 /* 4. fin : attente des autres, podium, revanche avec le même groupe */
 const stat=(p,n)=>p.f?T("a terminé","finished","أنهى","ha terminado"):p.gone?T("a quitté la partie","left the game","غادر اللعبة","ha salido de la partida"):p.away?T("absent","away","غائب","ausente"):`${T("question","question","السؤال","pregunta")} <bdi dir="ltr">${Math.min(p.i+1,n)}/${n}</bdi>`;
-const row=(p,i,n)=>`<div class="gqdr${p.me?" me":""}${out(p)?" gone":""}"><em>${i+1}</em>${av(p)}<div><b>${p.me?you():NM(p.n)}</b><small>${stat(p,n)}</small></div><strong>${fmt(p.s)}</strong></div>`;
-function waitList(){const e=$("gqdw");if(e)e.innerHTML=rank().map((p,i)=>row(p,i,R().n)).join("")}
-duelFinish=async function(){const D=R();if(!D)return OLD.fin();const m=mine();m.s=S.score;m.i=S.qs.length;m.f=true;
+const pct=(p,n)=>{const g=p.s?p.ok:0;return typeof g==="number"&&n?Math.round(100*Math.min(g,n)/n):null},PC=v=>`<bdi dir="ltr">${v}${LANG==="fr"||LANG==="es"?"\u00a0":""}%</bdi>`;
+const row=(p,i,n)=>{const v=pct(p,n);return `<div class="gqdr${p.me?" me":""}${out(p)?" gone":""}" data-k="${p.k}"><i class="gqpb" aria-hidden="true"><i style="width:${v||0}%"></i></i><em>${i+1}</em>${av(p)}<div><b>${p.me?you():NM(p.n)}</b><small>${stat(p,n)}</small></div><strong>${fmt(p.s)}${v===null?"":`<small aria-label="${T("bonnes réponses","right answers","إجابات صحيحة","aciertos")}">${PC(v)}</small>`}</strong></div>`};
+function waitList(){const e=$("gqdw");if(!e)return;const w={};e.querySelectorAll(".gqdr").forEach(x=>w[x.dataset.k]=x.querySelector(".gqpb>i").style.width);
+ e.innerHTML=rank().map((p,i)=>row(p,i,R().n)).join("");
+ e.querySelectorAll(".gqdr").forEach(x=>{const b=x.querySelector(".gqpb>i"),t=b.style.width;b.style.width=w[x.dataset.k]||"0%";b.getBoundingClientRect();b.style.width=t})}
+duelFinish=async function(){const D=R();if(!D)return OLD.fin();const m=mine();m.s=S.score;m.i=S.qs.length;m.ok=S.good||0;m.f=true;
  if(!D.grp){push(D);S.view="dwait";const o=D.pl.find(p=>!p.me);if(!o||done(o))return duelResult();
   app.innerHTML=`<div class="rh ebh"><button class="bk" id="ebk" aria-label="Retour">‹</button><h1>Bien joué<span>.</span></h1></div><div class="card" style="text-align:center"><div class="big">${fmt(S.score)}</div><p class="mute">En attente de ${NM(D.on||"…")}…</p>${duelBar()}</div><button class="btn alt" id="qy">Arrêter d’attendre</button>`;
   const stop=f=>()=>{stopPoll();S.duelWin=0;S.duelLog=null;S.view="end";save().then(f)};$("qy").onclick=stop(()=>{S.view="home";home()});$("ebk").onclick=stop(()=>duelScreen());return}
@@ -13056,7 +13056,7 @@ duelFinish=async function(){const D=R();if(!D)return OLD.fin();const m=mine();m.
 function podium(){
  const D=G();stopPoll();S.view="end";let still=0,sig="",ended=Date.now();const w0=rank().findIndex(p=>p.me)+1;
  const draw=()=>{const r=rank(),n=r.findIndex(p=>p.me)+1,A=r.slice(0,3);
-  const col=k=>{const p=A[k-1];return p?`<div class="p${k}${p.me?" me":""}" style="--t:${[1.3,.75,.3][k-1]}s"><span class="pa">${k===1?`<svg class="cr" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 24 2 7l10 7 8-12 8 12 10-7-2 17z"/></svg>`:""}${av(p)}</span><b>${p.me?you():NM(p.n)}</b><small>${fmt(p.s)}</small><span class="st">${k}</span></div>`:""};
+  const col=k=>{const p=A[k-1];return p?`<div class="p${k}${p.me?" me":""}" style="--t:${[1.3,.75,.3][k-1]}s"><span class="pa">${k===1?`<svg class="cr" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 24 2 7l10 7 8-12 8 12 10-7-2 17z"/></svg>`:""}${av(p)}</span><b>${p.me?you():NM(p.n)}</b><small>${fmt(p.s)}</small>${pct(p,D.n)===null?"":`<small class="gqpp">${PC(pct(p,D.n))}</small>`}<span class="st">${k}</span></div>`:""};
   const x=$("gqdx"),keep=x?x.innerHTML:"";
   app.innerHTML=`<div class="rh ebh"><button class="bk" id="ebk" aria-label="Retour">‹</button><h1 translate="no">${n===1?tr("Victoire"):T(`${nth(n)} sur ${r.length}`,`${nth(n)} of ${r.length}`,`${n} من ${r.length}`,`${nth(n)} de ${r.length}`)}<span>.</span></h1></div>
   <div translate="no">${wood(T("Podium","Podium","منصة التتويج","Podio"),`<div class="gqdpo${A.length<3?" duo":""}${still?" still":""}">${[2,1,3].map(col).join("")}</div><div class="gqdpb"></div>${r.slice(3).map((p,i)=>row(p,i+3,D.n)).join("")}`)}
@@ -13070,7 +13070,7 @@ function podium(){
  // un absent qui revient, ou une revanche proposée, se voient ici ; on arrête de lire au bout de 5 minutes
  S.dpoll=setInterval(oneAtATime(async()=>{if(S.view!=="end"||S.duel!==D||Date.now()-ended>3e5)return stopPoll();
   try{const d=await rget("rooms/"+D.code);if(S.view!=="end"||S.duel!==D||!d)return;
-   for(const p of D.pl){const v=seats(d).find(x=>x[1].u===p.u);if(p.me){if(v&&!v[1].f)push(D);continue}if(v&&!p.f){p.s=+v[1].s||0;p.i=+v[1].i||0;p.f=!!v[1].f;if(p.f)p.gone=p.away=0}}
+   for(const p of D.pl){const v=seats(d).find(x=>x[1].u===p.u);if(p.me){if(v&&!v[1].f)push(D);continue}if(v&&!p.f){bons(p,v[1],D.n);p.s=+v[1].s||0;p.i=+v[1].i||0;p.f=!!v[1].f;if(p.f)p.gone=p.away=0}}
    if(d.rm&&!D.rm){D.rm=String(d.rm);try{const q=await rget("rooms/"+D.rm),h=q&&seats(q).find(x=>x[1].u===q.h);if(h)D.rmn=String(h[1].n||"")}catch(e){}if(S.view!=="end"||S.duel!==D)return;sfx("pop")}
    if(JSON.stringify([rank().map(p=>[p.k,p.s,p.f,p.gone,p.away]),D.rm])!==sig)draw()}catch(e){}}),3000);
  (async()=>{const r=S.res=await D.save;if(!r||r.best===undefined||S.view!=="end"||S.duel!==D)return;const x=$("gqdx");
@@ -13397,16 +13397,13 @@ async function vol(g,r,dl){
 </style>
 <script>
 (()=>{
-const row=()=>{if(S.mode!=="duel"||!["play","dwait"].includes(S.view))return null;const b=document.getElementById("dbar"),r=b&&b.querySelector(".rxb");return r?{b,r:r.getBoundingClientRect()}:null};
-// un seul message à la fois pendant un duel et dans sa salle d'attente ; en partie, il s'affiche sur la ligne des réactions
+const row=()=>{if(S.mode!=="duel"||S.view!=="play")return null;const r=document.querySelector("#app .gqcb");return r?{r:r.getBoundingClientRect()}:null};
+// un seul message à la fois pendant un duel et dans sa salle d'attente ; en partie, il s'affiche sur le bandeau du haut
 const t0=toast;toast=function(){const p=row(),x=document.getElementById("toasts");
  if(x&&(p||S.view==="lobby"))x.textContent="";
  const v=t0.apply(this,arguments),box=document.getElementById("toasts");
  if(box){box.classList.toggle("dut",!!p);if(p)box.style.setProperty("--dut",Math.round(p.r.top+p.r.height/2)+"px")}
  return v};
-// réaction (duel à deux) : sur le score de celui qui l'envoie
-const x0=rxShow;rxShow=function(k,mine){const v=x0.apply(this,arguments);try{const b=document.getElementById("dbar"),c=b&&b.children[mine?0:1],e=document.querySelector(".rxf:last-of-type");
- if(c&&e&&e.classList.contains("rxf")&&!b.classList.contains("gqdb")){const r=c.getBoundingClientRect();e.classList.add("dur");e.style.setProperty("--dul",Math.round(r.left+r.width/2)+"px");e.style.setProperty("--dur",Math.round(r.top+r.height/2)+"px")}}catch(x){}return v};
 })();
 </script>
 <script>
@@ -14985,4 +14982,15 @@ D.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.clos
 try{const c=MAND.find(x=>x[0][1]==='Competitions');if(c){const k=c[c.length-1];for(let i=0;i<4;i++)k[i]+=REGLE[i]}}catch(e){}
 }catch(e){}})();
 </script>
+<style>/*duels taille 31/12*/
+/* tableau d'attente et bas du podium : le fond de la ligne se remplit avec les bonnes réponses */
+.gqdr{position:relative;isolation:isolate;overflow:hidden;background:#fff6ea}
+.gqpb{position:absolute;inset:0;z-index:-1}
+.gqpb>i{position:absolute;inset-block:0;inset-inline-start:0;background:#ffc98f;transition:width .7s cubic-bezier(.3,1,.4,1)}
+.gqdr>strong{text-align:end}.gqdr>strong small{display:block;margin-top:4px;font:800 .8rem/1 var(--D);color:#7a4a26}
+.gqdpo small.gqpp{font-size:.8rem;opacity:.9}
+@media (prefers-reduced-motion:reduce){.gqpb>i{transition:none}}
+/* message pendant un duel : sur le bandeau du haut, à sa taille */
+#toasts.dut .tst{padding:6px 12px;font-size:.82rem}
+</style>
 </body></html>
