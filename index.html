@@ -3465,6 +3465,7 @@ const curName=k=>dnOf("currency",k),lngName=k=>DIA[k]?DIA[k][LANG]||DIA[k].fr:dn
 const BYC={};
 const popTxt=c=>{const p=POP[c];if(!p)return"";return p>=1?(p>=10?Math.round(p):p.toFixed(1).replace(".",LANG==="en"?".":","))+" M":fmt(Math.round(p*1000)*1000)};
 /*population 01/01*/const popLong=c=>{const p=+POP[c];if(!p)return"";const L=LANG;if(p<1)return fmt(Math.round(p*1000)*1000)+" "+(L==="en"?"people":L==="ar"?"نسمة":"hab.");const n=p>=10?String(Math.round(p)):p.toFixed(1).replace(/\.0$/,"").replace(".",L==="en"?".":",");return (+n>=1000?fmt(+n):n)+" "+(L==="en"?"million":L==="ar"?"مليون":L==="es"?(n==="1"?"millón":"millones"):p<2&&n!=="2"?"million":"millions")};
+/*population echelle 01/01*/const popMan=(o,q)=>{const m=Math.max(...q.o.map(x=>+POP[x.c]||0)),k=Math.sqrt((+POP[o.c]||0)/m);return `<i class="ppm" aria-hidden="true">${S.locked?`<svg viewBox="0 0 40 64" style="height:${Math.max(4,k*100).toFixed(1)}%"><circle cx="20" cy="11" r="10"/><path d="M8 25h24a6 6 0 0 1 6 6v13a3.5 3.5 0 0 1-7 0V34h-1v27a3 3 0 0 1-3 3h-4V47h-2v17h-4a3 3 0 0 1-3-3V34H9v10a3.5 3.5 0 0 1-7 0V31a6 6 0 0 1 6-6z"/></svg>`:q.o.length<3?`<b class="ppz">?</b>`:""}</i>`};
 const popSolo=()=>S.mode!=="rev"&&!!S.qs&&S.qs.length>0&&S.qs.every(q=>q.m==="pop");
 // superficie en km² (source : world-countries / Natural Earth ; Maroc avec le Sahara)
 const AREA={};"FR551695,DE357114,ES505992,IT301336,PT92090,GB242900,US9372610,CA9984670,BR8515767,AR2780400,MX1964375,JP377930,CN9706961,IN3287590,RU17098242,MA712550,DZ2381741,TN163610,EG1002450,SN196722,ZA1221037,AU7692024,TR783562,SA2149690,BE30528,CH41284,NL41850,SE450295,GR131990,KR100210,CI322463,NG923768,CM475442,CO1141748,IE70273,PL312679,NO323802,DK43094,FI338424,AT83871,CZ78865,HU93028,RO238391,UA603500,HR56594,RS88361,IR1648195,IQ438317,JO89342,LB10452,QA11586,AE83600,PK881912,TH513120,VN331212,ID1904569,PH342353,NZ270467,CL756102,PE1285216,VE916445,CU109884,KE580367,GH238533,ET1104300,IS103000,LU2586,MT316,EE45227,LV64559,LT65300,SK49037,SI20273,BG110879,AL28748,GE69700,AM29743,AZ86600,KZ2724900,MN1564110,NP147181,LK65610,BD147570,MM676578,KH181035,MG587041,ML1240192,TD1284000,NE1267000,BO1098581,PY406752,UY181034,EC276841,PG462840,FJ18272,SB28896,VU12189,PA75417,CR51100,GT108889,HN112492,NI130373,SV21041,DO48671,HT27750,JM10991,BY207600,BA51209,CY9251,MC2.02,AF652230,KP120538,KW17818,MY330803,SG710,SY185180,YE527968,AO1246700,BF272967,CD2344858,LY1759540,MR1030700,SD1886068,TZ945087,UG241550,ZW390757,AD468,LI160,MD33846,ME13812,MK25713,SM61,BH765,BT38394,BN5765,KG199951,LA236800,MV300,OM309500,TJ143100,TL14874,TM488100,UZ447400,KI811,MH181,FM702,NR21,PW459,WS2842,TO747,TV26,AG442,BS13943,BB430,BZ22966,DM751,GD344,KN261,LC616,VC389,TT5130,GY214969,SR163820,BJ112622,BW582000,BI27834,CV4033,CF622984,KM1862,CG342000,DJ23200,GQ28051,ER117600,SZ17364,GA267668,GM10689,GN245857,GW36125,LS30355,LR111369,MW118484,MU2040,MZ801590,NA825615,RW26338,ST964,SC452,SL71740,SO637657,SS619745,TG56785,ZM752612".split(",").forEach(s=>AREA[s.slice(0,2)]=+s.slice(2));
@@ -3498,6 +3499,7 @@ function buildCult(M,r,L,lv){
    return ans?{a,m:M,ans,o:shuf([ans,...pick(src,Math.min(L.ch,6)-1)],r)}:null}).filter(Boolean);
  }else if(M==="pop"){
   const pool=C.filter(x=>POP[x.c]&&x.t<=Math.max(2,L.pool)),ratio=lv>=3?1.35:lv===2?1.8:2.5;
+  if(S.mode!=="duel"){const r2=lv>=4?1.2:lv===3?1.35:lv===2?1.7:2.3;for(let k=0;k<600&&qs.length<20;k++){const o=pick(pool,2).sort((u,v)=>POP[v.c]-POP[u.c]);if(POP[o[0].c]/POP[o[1].c]<r2||qs.some(q=>q.a===o[0]))continue;qs.push({a:o[0],m:M,ans:o[0],o:shuf(o,r)})}}else
   for(let k=0;k<400&&qs.length<20;k++){const o=pick(pool,4).sort((u,v)=>POP[v.c]-POP[u.c]);if(POP[o[0].c]/POP[o[1].c]<ratio||(k<320&&qs.some(q=>q.a===o[0])))continue;qs.push({a:o[0],m:M,ans:o[0],o:shuf(o,r)})}
  }else if(M==="hl"){
   // Plus ou moins : le pays affiché a-t-il plus ou moins d'habitants que le pays de référence ?
@@ -3828,7 +3830,7 @@ function lvHint(){
  const p=LV[S.lv].h.split(" · "),m=S.mode,t=TTm(m),tt=t?t+" s":"sans chrono";
  if(m==="lan"&&S.lv>=4)p[0]="Dialectes";
  if(m==="lan"||m==="nei")p.forEach((v,i)=>{p[i]=v.replace(/^8 choix/,"6 choix")});
- if(m==="pf"||m==="pop")p.forEach((v,i)=>{p[i]=v.replace(/^\d choix/,"4 choix")});
+ if(m==="pf"||m==="pop"){const n=m==="pop"?"2 choix":"4 choix";p.forEach((v,i)=>{p[i]=v.replace(/^\d choix/,n)})}
  if(m==="chr")return p.map(v=>/^\d+ s$/.test(v)?"60 s au total":v).join(" · ");
  if(m==="ct")return p.map(v=>/^\d choix/.test(v)?"5 choix":v).join(" · ");
  if(m==="wf"||m==="wc")return p[0]+" · réponse écrite · "+tt;
@@ -7369,7 +7371,7 @@ function play(){
  const BIG=t=>`<div class="qnm" style="font:800 1.9rem/1.2 ${F};padding:6px 0">${esc(t)}</div>`,SM=t=>`<div style="font:500 .95rem/1.3 'DM Sans','IBM Plex Sans Arabic',sans-serif;color:var(--mute)">${t}</div>`;
  const cw=o=>`<span class="cfl">${flag(o.c)}</span>${esc(o.n)}`;
  const mph=m==="mon"&&q.x.img&&!q.noimg,head=m==="mon"?(mph?mphH(q.x)+`<a class="mcr" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(q.x.img)}" target="_blank" rel="noopener"${MCR[q.x.id]?` translate="no">© ${esc(MCR[q.x.id])}`:">Photo : Wikimedia Commons"}</a>`:"")+`<div id="mnm">${BIG(cmName(q.x))}</div>`:m==="pop"?(popSolo()?`<b class="ppq">Lequel de ces pays est le plus peuplé ?</b>`:BIG("Population")):m==="odd"?BIG("L’intrus")+(S.locked?SM(`<span>Les autres pays :</span> <b>${esc(ZONES[q.zo])}</b>`):""):m==="hl"||m==="sup"?(vt=>`<div class="hlq${m==="sup"?" sup":""}"><div class="hlc">${flagS(q.ref.c)}<b>${esc(q.ref.n)}</b><em translate="no">${vt(q.ref.c)}</em></div><i class="hlv">VS</i><div class="hlc on">${flagS(q.a.c)}<b>${esc(q.a.n)}</b><em translate="no">${S.locked?vt(q.a.c):"?"}</em></div></div>`)(m==="sup"?supTxt:popTxt):CULT.includes(m)?flagS(q.a.c)+BIG(q.a.n):m==="tf"?(q.kind==="flag"?flagS(q.a.c)+BIG(q.claim.n):q.kind==="cap"?BIG(q.claim.k)+SM("capitale de")+BIG(q.a.n):BIG(q.a.n)+SM("se trouve en")+BIG(ZONES[q.claim])):m==="fm"||m==="wc"?BIG(q.a.n):(S.mode==="blur"||S.mode==="duel"&&S.duel&&S.duel.dm==="blur")?`<span class="fs"><img class="fi blurimg" id="fimg" src="${furl(q.a.c)}" alt="" draggable="false" style="filter:blur(${S.locked?0:16}px)"></span>`:m==="mc"?mapSvg(q.a,true,false):m==="pf"||m==="cp"||m==="cm"?`<div class="qnm" style="font:800 2rem ${F};padding:14px 0">${esc(m==="cp"?q.a.k:q.a.n)}</div>`:flagS(q.a.c)+(m==="cap"||m==="ct"?`<div class="qnm" style="font:800 1.5rem ${F};margin-top:6px">${esc(q.a.n)}</div>`:"");
- const lab=o=>m==="odd"?`${flagS(o.c)}<small class="odn">${S.lv<3||S.locked?esc(o.n):"&nbsp;"}</small>`:m==="pop"?cw(o)+`<small class="ppn${S.locked?" on":""}" translate="no">${S.locked?popLong(o.c):"&nbsp;"}</small>`:m==="mon"||m==="nei"?cw(o):m==="cur"?esc(curName(o)):m==="lan"?esc(lngName(o)):m==="cm"?mapSvg(o,true,true):m==="pf"?flagS(o.c):m==="cp"?`<span style="display:block;font-size:2rem;line-height:1.3;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${flag(o.c)}</span>${esc(o.n)}`:m==="ct"?esc(ZONES[o]):esc(m==="cap"||m==="fc"?o.k:o.n);
+ const lab=o=>m==="odd"?`${flagS(o.c)}<small class="odn">${S.lv<3||S.locked?esc(o.n):"&nbsp;"}</small>`:m==="pop"?cw(o)+(q.o.length<3?popMan(o,q):"")+`<small class="ppn${S.locked?" on":""}" translate="no">${S.locked?popLong(o.c):"&nbsp;"}</small>`:m==="mon"||m==="nei"?cw(o):m==="cur"?esc(curName(o)):m==="lan"?esc(lngName(o)):m==="cm"?mapSvg(o,true,true):m==="pf"?flagS(o.c):m==="cp"?`<span style="display:block;font-size:2rem;line-height:1.3;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${flag(o.c)}</span>${esc(o.n)}`:m==="ct"?esc(ZONES[o]):esc(m==="cap"||m==="fc"?o.k:o.n);
  const fixed=!["rev","surv","chr","wm","ws","lie"].includes(S.mode)&&S.qs.length<=30,mk6=S.marks||[],sg6=fixed?S.qs.map((_,i)=>i<mk6.length?(mk6[i]?"ok":"no"):i===S.i?"cur":""):(l=>{l=l.slice(-19).map(x=>x?"ok":"no");if(l.length<=S.i||!S.locked)l.push("cur");while(l.length<20)l.push("");return l.slice(-20)})(mk6),segs=`<div class="segs" aria-hidden="true">${sg6.map(c=>`<i class="${c}"></i>`).join("")}</div>`,scol=S.special||!SEC[S.sec]||!SEC[S.sec].includes(S.mode)?"var(--acc)":SG[S.sec][0];
  app.innerHTML=`<div class="top ptop"><button class="qx" id="qt" aria-label="${S.mode==="rev"?"Arrêter la révision":"Quitter la partie"}" ${S.locked&&S.mode!=="rev"?"disabled":""}>${sv("x")}</button><span>${S.mode==="rev"?`Révision · ${S.i+1}/${S.qs.length}`:S.mode==="surv"?`Survie · question ${S.i+1}`:S.mode==="chr"?`Chrono · question ${S.i+1}`:`Question ${S.i+1}/${S.qs.length}`}${rstOk()?rstB("rstp",S.me):""}</span>${window.gqCmp?gqCmp():""}<div class="rcb" id="rcb"${S.recAbs?"":" hidden"}>${recLine()}</div><span>${S.combo>=2?`<span class="combo ${S.combo>=5?"hot":""}">${sv("fire")}${S.combo}</span>`:""}<b>${fmt(S.score)}</b> pts${S.locked&&S.gain?`<span class="gain">+${S.gain}</span>`:""}</span></div>
  ${TT()?`<div class="bar"><i id="tm" style="width:${S.left/TT()*100}%"></i></div>`:""}
@@ -7780,7 +7782,7 @@ musicStart();
 try{if(!(AREA.PS>0))AREA.PS=6020}catch(e){}
 window.NO=()=>LANG==="ar"?"رقم ":LANG==="en"?"#":LANG==="es"?"n.º ":"n° ";
 [["Enregistrement en attente : ton score sera renvoyé automatiquement.","Saving is pending: your score will be sent again automatically.","الحفظ قيد الانتظار: ستُرسَل نتيجتك تلقائيًا.","Guardado pendiente: tu puntuación se enviará de nuevo automáticamente."],
- ["4 choix piégés","4 tricky choices","4 خيارات خادعة","4 opciones trampa"],["Tous les pays · 4 choix piégés · 7 s","All countries · 4 tricky choices · 7 s","كل الدول · 4 خيارات خادعة · 7 ث","Todos los países · 4 opciones trampa · 7 s"],
+ ["2 choix piégés","2 tricky choices","خياران خادعان","2 opciones trampa"],["4 choix piégés","4 tricky choices","4 خيارات خادعة","4 opciones trampa"],["Tous les pays · 4 choix piégés · 7 s","All countries · 4 tricky choices · 7 s","كل الدول · 4 خيارات خادعة · 7 ث","Todos los países · 4 opciones trampa · 7 s"],
  ["Ta partie en attente est enregistrée.","Your pending game is saved.","تم حفظ مباراتك المعلّقة.","Tu partida pendiente se ha guardado."],
  ["jours de suite","days in a row","أيام متتالية","días seguidos"],["jour de suite","day in a row","يوم متتالٍ","día seguido"],
  ["Venir jouer aujourd’hui","Come and play today","تعالَ والعب اليوم","Ven a jugar hoy"],
@@ -11023,6 +11025,9 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(app,{chil
 .trqo{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 <style>/*population 01/01*/
+.ppm{display:flex;align-items:flex-end;justify-content:center;height:calc(var(--gqo)*.24);margin:4px 0 2px}.ppm svg{display:block;width:auto;fill:#f08c00;transform-origin:50% 100%;animation:ppm .6s cubic-bezier(.2,1.4,.4,1) backwards}.opt.ok .ppm svg{fill:#ffd43b}.opt.no .ppm svg{fill:#fff}
+.ppz{font:800 4rem/1 var(--D);opacity:.16;align-self:center}
+@keyframes ppm{from{transform:scale(0)}to{transform:none}}@media(prefers-reduced-motion:reduce){.ppm svg{animation:none}}
 .ppn{display:block;font:800 .92rem/1.25 var(--D);color:inherit;min-height:1.25em;white-space:nowrap}
 .ppn.on{animation:ppn .3s cubic-bezier(.2,1.3,.4,1)}
 @keyframes ppn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -11036,6 +11041,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(app,{chil
 #app#app>.card.pqp~.opts.gs>.opt .ppn{font-size:1.1em;margin-top:3px}
 @media(max-width:350px){#app#app>.card.pqp~.opts.gs>.opt .ppn{font-size:.86em}}
 @media (any-pointer:coarse) and (min-width:900px) and (min-height:600px) and (orientation:landscape){:root.gq-play #app#app:has(>.card.pqp):has(>.opts){display:flex;max-width:620px}:root.gq-play #app#app:has(>.opts)>.card.pqp{align-self:stretch;margin:auto 0 0!important}}
+#app#app>.card.pqp~.opts.gs:not(:has(>.opt:nth-child(3)))>.opt .cfl{font-size:min(calc(var(--gqo)*.24),4.2rem);margin-bottom:3px}#app#app>.card.pqp~.opts.gs:not(:has(>.opt:nth-child(3)))>.opt .ppm{height:calc(var(--gqo)*.38)}
 </style>
 <script>/*drapeaux stables*/
 /* La carte de question et les réponses ont la même taille pendant toute la partie. Calcul une seule fois par partie et par taille d'écran, sur toutes ses questions. */
@@ -11047,7 +11053,7 @@ const kinds=()=>{if(KG&&KG.q===S.qs)return KG;const k={q:S.qs,img:0,hl:0,mon:0,n
  return KG=k};
 const cl=(a,x,b)=>Math.max(a,Math.min(x,b));
 /* [taille voulue, taille mini] de la carte et d'une réponse */
-function want(k){const H=innerHeight;if(popSolo())return{c:[64,54],o:[cl(112,.215*H,190),74],b4:1};const big=H>=780,b4=big&&k.n<=4,pic=k.img||k.hl||k.mon;
+function want(k){const H=innerHeight;if(popSolo())return{c:[64,54],o:S.qs[0].o.length<3?[cl(230,.42*H,380),180]:[cl(112,.215*H,190),74],b4:1};const big=H>=780,b4=big&&k.n<=4,pic=k.img||k.hl||k.mon;
  const c=k.mon?[cl(200,.37*H,340)+(H<700?84:100),190]:k.hl&&!k.img?[b4?cl(240,.37*H,340):cl(196,.34*H,265),172]:pic?[b4?cl(240,.37*H,340):big?cl(253,.3*H,300):cl(196,.34*H,265),k.nm?132:112]:[b4?150:big?cl(200,.27*H,253):cl(120,.27*H,192),76];
  const T={t:[b4?84:big?68:64,46],c:[b4?88:big?78:74,66],p:[b4?88:big?78:74,60],d:[b4?100:92,80]};let o=[0,0];k.o.forEach(x=>{const t=T[x];if(t)o=[Math.max(o[0],t[0]),Math.max(o[1],t[1])]});
  return{c,o,b4}}
